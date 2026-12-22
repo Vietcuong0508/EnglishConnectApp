@@ -92,45 +92,82 @@ void main() {
     });
   });
 
-  group('WordLookupService free MyMemory translation & caching', () {
+  group('WordLookupService multi-meaning translation & caching', () {
     setUp(() {
       WordLookupService.instance.clearCache();
     });
 
-    test('translates via MyMemory HTTPS API, decodes entities, and caches result', () async {
+    test('returns rich multi-meaning Vietnamese from Google dictionary and caches result', () async {
       var requestCount = 0;
       final mockClient = MockClient((request) async {
         requestCount++;
         expect(request.url.scheme, 'https');
-        expect(request.url.host, 'api.mymemory.translated.net');
-        expect(request.url.queryParameters['q'], 'apple');
-        expect(request.url.queryParameters['langpair'], 'en|vi');
+        expect(request.url.host, 'translate.googleapis.com');
         return http.Response(
-          jsonEncode({
-            'responseStatus': 200,
-            'responseData': {'translatedText': 'quả táo &amp; lê'},
-          }),
+          jsonEncode([
+            [
+              ['anh trai', 'brother', null, null, 1],
+            ],
+            [
+              [
+                'noun',
+                ['anh trai', 'em trai', 'anh em', 'người anh em'],
+              ],
+            ],
+          ]),
           200,
           headers: {'content-type': 'application/json; charset=utf-8'},
         );
       });
 
       final first = await WordLookupService.instance.fetchTranslation(
-        'apple',
+        'brother',
         client: mockClient,
       );
       final second = await WordLookupService.instance.fetchTranslation(
-        'Apple',
+        'Brother',
         client: mockClient,
       );
 
-      expect(first, 'quả táo & lê');
-      expect(second, 'quả táo & lê');
+      expect(first, 'anh trai, em trai, anh em, người anh em');
+      expect(second, 'anh trai, em trai, anh em, người anh em');
       expect(requestCount, 1);
     });
 
-    test('ignores MyMemory quota warning or non-200 responseStatus', () async {
-      final mockClient = MockClient((_) async {
+    test('falls back to MyMemory matches and skips verbatim English echoes', () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.host == 'translate.googleapis.com') {
+          return http.Response('error', 503);
+        }
+        expect(request.url.host, 'api.mymemory.translated.net');
+        return http.Response(
+          jsonEncode({
+            'responseStatus': 200,
+            'responseData': {'translatedText': 'brother'},
+            'matches': [
+              {'translation': 'brother'},
+              {'translation': 'anh trai'},
+              {'translation': 'em trai'},
+              {'translation': 'anh trai'},
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      final result = await WordLookupService.instance.fetchTranslation(
+        'brother',
+        client: mockClient,
+      );
+      expect(result, 'anh trai, em trai');
+    });
+
+    test('ignores MyMemory quota warning when primary fails', () async {
+      final mockClient = MockClient((request) async {
+        if (request.url.host == 'translate.googleapis.com') {
+          return http.Response('error', 503);
+        }
         return http.Response(
           jsonEncode({
             'responseStatus': 200,

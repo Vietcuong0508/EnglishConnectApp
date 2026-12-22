@@ -20,14 +20,15 @@ class _AddWordPopupState extends State<AddWordPopup> {
   final pronunciationController = TextEditingController();
   final meaningController = TextEditingController();
 
-  // Cờ kiểm soát để không tự động ghi đè nếu user đã sửa
   bool _userEditedMeaning = false;
   bool _userEditedPronunciation = false;
 
-  // Cờ để biết code đang tự điền, tránh trigger listener
   bool _isAutoFillingMeaning = false;
   bool _isAutoFillingPronunciation = false;
   bool _isProgrammaticWordUpdate = false;
+
+  bool _loadingMeaning = false;
+  bool _loadingPronunciation = false;
 
   int _lookupSeq = 0;
   Timer? _debounce;
@@ -38,6 +39,8 @@ class _AddWordPopupState extends State<AddWordPopup> {
 
     wordController.addListener(() {
       if (_isProgrammaticWordUpdate) return;
+      _userEditedMeaning = false;
+      _userEditedPronunciation = false;
       _onWordChangedDebounced(wordController.text);
     });
 
@@ -102,9 +105,11 @@ class _AddWordPopupState extends State<AddWordPopup> {
 
   Future<void> _fillShortMeaning(String word, int requestId) async {
     if (!mounted) return;
+    setState(() => _loadingMeaning = true);
     final vn = await context.read<TopicViewModel>().fetchTranslation(word);
 
     if (!mounted || requestId != _lookupSeq) return;
+    setState(() => _loadingMeaning = false);
 
     if (vn != null && vn.isNotEmpty) {
       if (!_userEditedMeaning) {
@@ -112,16 +117,16 @@ class _AddWordPopupState extends State<AddWordPopup> {
         meaningController.text = vn;
         _isAutoFillingMeaning = false;
       }
-    } else {
-      _showMsg("Không tìm thấy bản dịch cho '$word'");
     }
   }
 
   Future<void> _fillPronunciation(String word, int requestId) async {
     if (!mounted) return;
+    setState(() => _loadingPronunciation = true);
     final p = await context.read<TopicViewModel>().fetchPronunciation(word);
 
     if (!mounted || requestId != _lookupSeq) return;
+    setState(() => _loadingPronunciation = false);
 
     if (p != null && p.isNotEmpty) {
       if (!_userEditedPronunciation) {
@@ -129,8 +134,6 @@ class _AddWordPopupState extends State<AddWordPopup> {
         pronunciationController.text = p;
         _isAutoFillingPronunciation = false;
       }
-    } else {
-      _showMsg("Không tìm thấy phiên âm cho '$word'");
     }
   }
 
@@ -153,38 +156,70 @@ class _AddWordPopupState extends State<AddWordPopup> {
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
 
-    // Reuse parent TopicViewModel passed via ChangeNotifierProvider.value
     return Consumer<TopicViewModel>(
       builder: (context, viewModel, _) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(14),
           ),
           backgroundColor: theme.cardColor,
           title: Text(Strings.addVocabulary),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                WordSuggestField(
-                  controller: wordController,
-                  hintText: Strings.vocabulary,
-                  onSelected: _onSelectedSuggestion,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: pronunciationController,
-                  maxLength: TopicViewModel.maxPronunciationLength,
-                  decoration: InputDecoration(labelText: Strings.pronunciation),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: meaningController,
-                  maxLength: TopicViewModel.maxMeaningLength,
-                  maxLines: 4,
-                  decoration: InputDecoration(labelText: Strings.meaning),
-                ),
-              ],
+          content: SizedBox(
+            width: 320,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  WordSuggestField(
+                    controller: wordController,
+                    hintText: Strings.vocabulary,
+                    onSelected: _onSelectedSuggestion,
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: pronunciationController,
+                    maxLength: TopicViewModel.maxPronunciationLength,
+                    decoration: InputDecoration(
+                      labelText: Strings.pronunciation,
+                      suffixIcon:
+                          _loadingPronunciation
+                              ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                              : null,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: meaningController,
+                    maxLength: TopicViewModel.maxMeaningLength,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      labelText: Strings.meaning,
+                      suffixIcon:
+                          _loadingMeaning
+                              ? const Padding(
+                                padding: EdgeInsets.all(12),
+                                child: SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                ),
+                              )
+                              : null,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [

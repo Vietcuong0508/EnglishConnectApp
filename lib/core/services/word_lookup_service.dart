@@ -2,17 +2,19 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-/// Service for translating English words to Vietnamese and fetching IPA phonetics.
+/// Service for translating English words to rich Vietnamese meanings and fetching IPA phonetics.
 ///
-/// Uses the free, keyless MyMemory HTTPS API by default (no Firebase/billing required).
-/// Optionally supports:
-/// - `--dart-define=MYMEMORY_EMAIL=you@example.com` (raises MyMemory free tier to 50k chars/day)
-/// - `--dart-define=TRANSLATE_API_URL=https://...` & `--dart-define=TRANSLATE_API_TOKEN=...`
-///   to route through a custom HTTPS translation backend instead.
+/// Translation pipeline (free, no billing/API key required):
+/// 1. Optional custom HTTPS backend (`--dart-define=TRANSLATE_API_URL=https://...`).
+/// 2. Google Translate public dictionary endpoint (`translate.googleapis.com`, `dt=t&dt=bd`)
+///    which returns both primary translation AND multiple bilingual dictionary meanings.
+/// 3. Fallback to MyMemory HTTPS API (`api.mymemory.translated.net`) aggregating
+///    distinct non-echo Vietnamese translations from `responseData` + `matches`.
 class WordLookupService {
   WordLookupService._internal();
   static final WordLookupService instance = WordLookupService._internal();
 
+  static const String _googleTranslateHost = 'translate.googleapis.com';
   static const String _myMemoryHost = 'api.mymemory.translated.net';
   static const String _myMemoryEmail = String.fromEnvironment(
     'MYMEMORY_EMAIL',
@@ -29,6 +31,7 @@ class WordLookupService {
   static const String _dictionaryHost = 'api.dictionaryapi.dev';
   static const int _maxQueryLength = 100;
   static const int _maxCacheEntries = 100;
+  static const int _maxMeaningsPerWord = 5;
 
   final http.Client _client = http.Client();
   final Map<String, String> _translationCache = {};
@@ -57,6 +60,15 @@ class WordLookupService {
         .replaceAll('&amp;', '&');
   }
 
+  bool _isUsefulTranslation(String candidate, String original) {
+    final cleaned = candidate.trim();
+    if (cleaned.isEmpty) return false;
+    if (cleaned.toUpperCase().startsWith('MYMEMORY WARNING:')) return false;
+    // Reject verbatim echoes of the English input word (e.g., "brother" -> "brother").
+    if (cleaned.toLowerCase() == original.trim().toLowerCase()) return false;
+    return true;
+  }
+
   Future<String?> fetchTranslation(
     String text, {
     http.Client? client,
@@ -73,10 +85,17 @@ class WordLookupService {
     final overrideUrl = (customTranslateUrl ?? _customTranslateBaseUrl).trim();
 
     try {
-      final String? translated =
-          overrideUrl.isNotEmpty
-              ? await _fetchFromCustomBackend(trimmed, overrideUrl, httpClient)
-              : await _fetchFromMyMemory(trimmed, httpClient);
+      String? translated;
+      if (overrideUrl.isNotEmpty) {
+        translated = await _fetchFromCustomBackend(
+          trimmed,
+          overrideUrl,
+          httpClient,
+        );
+      } else {
+        translated = await _fetchFromGoogleDictionary(trimmed, httpClient);
+        translated ??= await _fetchFromMyMemory(trimmed, httpClient);
+      }
 
       if (translated != null && translated.isNotEmpty) {
         _putCache(_translationCache, cacheKey, translated);
@@ -88,35 +107,135 @@ class WordLookupService {
     return null;
   }
 
-  Future<String?> _fetchFromMyMemory(String text, http.Client client) async {
-    final params = <String, String>{'q': text, 'langpair': 'en|vi'};
-    if (_myMemoryEmail.isNotEmpty) {
-      params['de'] = _myMemoryEmail;
-    }
+  /// Fetches primary + multi-meaning dictionary translations (e.g. "anh trai, em trai, anh em").
+  Future<String?> _fetchFromGoogleDictionary(
+    String text,
+    http.Client client,
+  ) async {
+    try {
+      final uri = Uri(
+        scheme: 'https',
+        host: _googleTranslateHost,
+        path: '/translate_a/single',
+        queryParameters: {
+          'client': 'gtx',
+          'sl': 'en',
+          'tl': 'vi',
+          'dt': ['t', 'bd'],
+          'q': text,
+        },
+      );
+      final res = await client.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
 
-    final uri = Uri.https(_myMemoryHost, '/get', params);
-    final res = await client.get(uri).timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(res.body);
+      if (decoded is! List || decoded.isEmpty) return null;
 
-    if (res.statusCode != 200) return null;
+      final meanings = <String>[];
+      final seen = <String>{};
 
-    final decoded = jsonDecode(res.body);
-    if (decoded is! Map) return null;
+      void addMeaning(String raw) {
+        final cleaned = _decodeHtmlEntities(raw).trim();
+        if (!_isUsefulTranslation(cleaned, text)) return;
+        final key = cleaned.toLowerCase();
+        if (seen.add(key)) {
+          meanings.add(cleaned);
+        }
+      }
 
-    final status = decoded['responseStatus'];
-    if (status != 200 && status != '200') return null;
+      // 1. Primary translation segments (index 0)
+      final sentences = decoded[0];
+      if (sentences is List) {
+        final buffer = StringBuffer();
+        for (final seg in sentences) {
+          if (seg is List && seg.isNotEmpty && seg[0] is String) {
+            buffer.write(seg[0] as String);
+          }
+        }
+        if (buffer.isNotEmpty) {
+          addMeaning(buffer.toString());
+        }
+      }
 
-    final responseData = decoded['responseData'];
-    if (responseData is! Map) return null;
+      // 2. Bilingual dictionary entries with full synonyms/meanings (index 1)
+      if (decoded.length > 1 && decoded[1] is List) {
+        final dictGroups = decoded[1] as List;
+        for (final group in dictGroups) {
+          if (group is! List || group.length < 2) continue;
+          final terms = group[1];
+          if (terms is List) {
+            for (final term in terms) {
+              if (term is String) {
+                addMeaning(term);
+                if (meanings.length >= _maxMeaningsPerWord) break;
+              }
+            }
+          }
+          if (meanings.length >= _maxMeaningsPerWord) break;
+        }
+      }
 
-    final rawTranslated = responseData['translatedText'];
-    if (rawTranslated is! String) return null;
-
-    final cleaned = _decodeHtmlEntities(rawTranslated).trim();
-    if (cleaned.isEmpty ||
-        cleaned.toUpperCase().startsWith('MYMEMORY WARNING:')) {
+      if (meanings.isEmpty) return null;
+      return meanings.take(_maxMeaningsPerWord).join(', ');
+    } catch (_) {
       return null;
     }
-    return cleaned;
+  }
+
+  /// Fallback translation using MyMemory, aggregating distinct non-echo Vietnamese matches.
+  Future<String?> _fetchFromMyMemory(String text, http.Client client) async {
+    try {
+      final params = <String, String>{'q': text, 'langpair': 'en|vi'};
+      if (_myMemoryEmail.isNotEmpty) {
+        params['de'] = _myMemoryEmail;
+      }
+
+      final uri = Uri.https(_myMemoryHost, '/get', params);
+      final res = await client.get(uri).timeout(const Duration(seconds: 8));
+      if (res.statusCode != 200) return null;
+
+      final decoded = jsonDecode(res.body);
+      if (decoded is! Map) return null;
+
+      final status = decoded['responseStatus'];
+      if (status != 200 && status != '200') return null;
+
+      final meanings = <String>[];
+      final seen = <String>{};
+
+      void addCandidate(String raw) {
+        final cleaned = _decodeHtmlEntities(raw).trim();
+        if (!_isUsefulTranslation(cleaned, text)) return;
+        // Skip noisy full-sentence TM entries when translating a short word.
+        if (text.length <= 20 && cleaned.length > 40) return;
+        final key = cleaned.toLowerCase();
+        if (seen.add(key)) {
+          meanings.add(cleaned);
+        }
+      }
+
+      final responseData = decoded['responseData'];
+      if (responseData is Map && responseData['translatedText'] is String) {
+        addCandidate(responseData['translatedText'] as String);
+      }
+
+      final matches = decoded['matches'];
+      if (matches is List) {
+        for (final m in matches) {
+          if (m is! Map) continue;
+          final raw = m['translation'];
+          if (raw is String) {
+            addCandidate(raw);
+            if (meanings.length >= _maxMeaningsPerWord) break;
+          }
+        }
+      }
+
+      if (meanings.isEmpty) return null;
+      return meanings.take(_maxMeaningsPerWord).join(', ');
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String?> _fetchFromCustomBackend(
@@ -145,8 +264,8 @@ class WordLookupService {
 
     final decoded = jsonDecode(res.body);
     if (decoded is Map && decoded['result'] is String) {
-      final translated = (decoded['result'] as String).trim();
-      if (translated.isNotEmpty) return translated;
+      final translated = _decodeHtmlEntities(decoded['result'] as String).trim();
+      if (_isUsefulTranslation(translated, text)) return translated;
     }
     return null;
   }

@@ -18,8 +18,8 @@ class WordSuggestField extends StatefulWidget {
     required this.controller,
     this.hintText = 'Nhập từ...',
     this.onSelected,
-    this.maxSuggestions = 8,
-    this.itemHeight = 56.0,
+    this.maxSuggestions = 6,
+    this.itemHeight = 44.0,
     this.suggestionBoxDecoration,
   });
 
@@ -32,12 +32,10 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
 
   final FocusNode _focusNode = FocusNode();
   final FocusNode _keyboardFocusNode = FocusNode(skipTraversal: true);
-  final LayerLink _layerLink = LayerLink();
 
-  OverlayEntry? _overlayEntry;
   Timer? _debounce;
-
   List<String> _suggestions = [];
+  bool _showSuggestions = false;
   bool _loading = false;
   int _selectedIndex = -1;
   int _requestSeq = 0;
@@ -46,24 +44,8 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
   final Map<String, List<String>> _cache = {};
 
   @override
-  void initState() {
-    super.initState();
-    _focusNode.addListener(_onFocusChange);
-  }
-
-  void _onFocusChange() {
-    if (!_focusNode.hasFocus) {
-      _removeOverlay();
-    } else if (_suggestions.isNotEmpty) {
-      _showOverlay();
-    }
-  }
-
-  @override
   void dispose() {
     _debounce?.cancel();
-    _removeOverlay();
-    _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     _keyboardFocusNode.dispose();
     super.dispose();
@@ -79,7 +61,7 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
   void _onTextChanged(String v) {
     _debounce?.cancel();
     _debounce = Timer(
-      const Duration(milliseconds: 300),
+      const Duration(milliseconds: 280),
       () => _fetchSuggestions(v),
     );
   }
@@ -97,14 +79,10 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
       if (mounted) {
         setState(() {
           _suggestions = _cache[cacheKey]!;
+          _showSuggestions = _suggestions.isNotEmpty;
           _loading = false;
           _selectedIndex = -1;
         });
-        if (_focusNode.hasFocus && _suggestions.isNotEmpty) {
-          _showOverlay();
-        } else {
-          _removeOverlay();
-        }
       }
       return;
     }
@@ -124,15 +102,10 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
 
       setState(() {
         _suggestions = filteredList;
+        _showSuggestions = filteredList.isNotEmpty;
         _loading = false;
         _selectedIndex = -1;
       });
-
-      if (_focusNode.hasFocus && _suggestions.isNotEmpty) {
-        _showOverlay();
-      } else {
-        _removeOverlay();
-      }
     } catch (_) {
       if (!mounted || requestId != _requestSeq) return;
       _clearSuggestions();
@@ -143,14 +116,23 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
     if (mounted) {
       setState(() {
         _suggestions = [];
+        _showSuggestions = false;
         _loading = false;
         _selectedIndex = -1;
       });
     }
-    _removeOverlay();
   }
 
-  // highlight matched substring (case-insensitive)
+  void _hideSuggestions() {
+    if (mounted && _showSuggestions) {
+      setState(() {
+        _showSuggestions = false;
+        _selectedIndex = -1;
+      });
+    }
+  }
+
+  // Highlight matched substring (case-insensitive)
   Widget _highlightText(
     String text,
     String query,
@@ -183,22 +165,23 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
     return RichText(text: TextSpan(children: spans));
   }
 
-  void _showOverlay() {
-    _removeOverlay();
-    if (_suggestions.isEmpty || !mounted) return;
+  void _selectSuggestion(int index) {
+    if (index < 0 || index >= _suggestions.length) return;
+    final selected = _suggestions[index];
+    _debounce?.cancel();
+    _requestSeq++;
+    _clearSuggestions();
+    widget.onSelected?.call(selected);
+    if (widget.controller.text != selected) {
+      widget.controller.text = selected;
+      widget.controller.selection = TextSelection.fromPosition(
+        TextPosition(offset: selected.length),
+      );
+    }
+  }
 
-    final overlay = Overlay.of(context);
-
-    final renderBox = context.findRenderObject() as RenderBox?;
-    final size = renderBox?.size ?? const Size(300, 50);
-    final offset = renderBox?.localToGlobal(Offset.zero) ?? Offset.zero;
-
-    final mq = MediaQuery.of(context);
-    final keyboardHeight = mq.viewInsets.bottom;
-    final availableHeight =
-        mq.size.height - offset.dy - size.height - keyboardHeight - 24;
-    final maxHeight = (availableHeight * 0.6).clamp(120.0, 420.0);
-
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final boxDecoration =
         widget.suggestionBoxDecoration ??
@@ -207,174 +190,154 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 12,
-              offset: const Offset(0, 6),
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
           ],
           border: Border.all(
-            color: theme.dividerColor.withValues(alpha: 0.6),
-            width: 0.6,
+            color: theme.dividerColor.withValues(alpha: 0.5),
+            width: 0.8,
           ),
         );
 
-    _overlayEntry = OverlayEntry(
-      builder: (context) {
-        return Positioned(
-          left: offset.dx,
-          top: offset.dy + size.height + 8,
-          width: size.width,
-          child: CompositedTransformFollower(
-            link: _layerLink,
-            showWhenUnlinked: false,
-            offset: Offset(0, size.height + 8),
-            child: Material(
-              color: Colors.transparent,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: maxHeight),
-                child: ClipRRect(
+    // Inline suggestion box inside TapRegion avoids mobile browser blur-before-tap
+    // issues caused by floating OverlayEntry widgets losing TextField focus on touchstart.
+    return TapRegion(
+      onTapOutside: (_) => _hideSuggestions(),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          KeyboardListener(
+            focusNode: _keyboardFocusNode,
+            onKeyEvent: (event) {
+              if (!_showSuggestions || _suggestions.isEmpty) return;
+              if (event is KeyDownEvent) {
+                if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+                  setState(() {
+                    _selectedIndex = (_selectedIndex + 1) % _suggestions.length;
+                  });
+                } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+                  setState(() {
+                    _selectedIndex =
+                        _selectedIndex - 1 < 0
+                            ? _suggestions.length - 1
+                            : _selectedIndex - 1;
+                  });
+                } else if (event.logicalKey == LogicalKeyboardKey.enter) {
+                  if (_selectedIndex >= 0 &&
+                      _selectedIndex < _suggestions.length) {
+                    _selectSuggestion(_selectedIndex);
+                  }
+                }
+              }
+            },
+            child: TextField(
+              controller: widget.controller,
+              focusNode: _focusNode,
+              maxLength: 30,
+              decoration: InputDecoration(
+                hintText: widget.hintText,
+                counterText: '',
+                filled: true,
+                fillColor:
+                    theme.inputDecorationTheme.fillColor ?? theme.canvasColor,
+                suffix:
+                    _loading
+                        ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                        : null,
+                border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    decoration: boxDecoration,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shrinkWrap: true,
-                      itemCount: _suggestions.length,
-                      separatorBuilder:
-                          (_, __) => Divider(
-                            height: 1,
-                            color: theme.dividerColor.withValues(alpha: 0.12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
+              ),
+              textInputAction: TextInputAction.done,
+              onChanged: _onTextChanged,
+              onTap: () {
+                if (_suggestions.isNotEmpty && !_showSuggestions) {
+                  setState(() => _showSuggestions = true);
+                }
+              },
+              onSubmitted: (value) {
+                _hideSuggestions();
+                final v = value.trim();
+                if (v.isNotEmpty) widget.onSelected?.call(v);
+              },
+            ),
+          ),
+          if (_showSuggestions && _suggestions.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              constraints: const BoxConstraints(maxHeight: 190),
+              decoration: boxDecoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ListView.separated(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  shrinkWrap: true,
+                  itemCount: _suggestions.length,
+                  separatorBuilder:
+                      (_, __) => Divider(
+                        height: 1,
+                        color: theme.dividerColor.withValues(alpha: 0.15),
+                      ),
+                  itemBuilder: (context, index) {
+                    final s = _suggestions[index];
+                    final isSelected = index == _selectedIndex;
+                    return Material(
+                      color:
+                          isSelected
+                              ? theme.colorScheme.primary.withValues(
+                                alpha: 0.10,
+                              )
+                              : Colors.transparent,
+                      child: InkWell(
+                        onTap: () => _selectSuggestion(index),
+                        child: Container(
+                          height: widget.itemHeight,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: _highlightText(
+                                  s,
+                                  widget.controller.text.trim(),
+                                  theme.textTheme.bodyLarge ??
+                                      const TextStyle(fontSize: 15),
+                                  (theme.textTheme.bodyLarge ??
+                                          const TextStyle(fontSize: 15))
+                                      .copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: theme.colorScheme.primary,
+                                      ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.north_west_rounded,
+                                size: 16,
+                                color: theme.colorScheme.primary.withValues(
+                                  alpha: 0.55,
+                                ),
+                              ),
+                            ],
                           ),
-                      itemBuilder: (context, index) {
-                        final s = _suggestions[index];
-                        final isSelected = index == _selectedIndex;
-                        return InkWell(
-                          onTap: () => _selectSuggestion(index),
-                          child: Container(
-                            height: widget.itemHeight,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            alignment: Alignment.centerLeft,
-                            color:
-                                isSelected
-                                    ? theme.colorScheme.primary.withValues(
-                                      alpha: 0.08,
-                                    )
-                                    : Colors.transparent,
-                            child: _highlightText(
-                              s,
-                              widget.controller.text.trim(),
-                              theme.textTheme.bodyLarge ??
-                                  const TextStyle(fontSize: 16),
-                              (theme.textTheme.bodyLarge ??
-                                      const TextStyle(fontSize: 16))
-                                  .copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
-          ),
-        );
-      },
-    );
-
-    overlay.insert(_overlayEntry!);
-  }
-
-  void _removeOverlay() {
-    try {
-      _overlayEntry?.remove();
-    } catch (_) {}
-    _overlayEntry = null;
-  }
-
-  void _selectSuggestion(int index) {
-    if (index < 0 || index >= _suggestions.length) return;
-    final s = _suggestions[index];
-    _clearSuggestions();
-    widget.onSelected?.call(s);
-    if (widget.controller.text != s) {
-      widget.controller.text = s;
-      widget.controller.selection = TextSelection.fromPosition(
-        TextPosition(offset: s.length),
-      );
-    }
-    _focusNode.requestFocus();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: KeyboardListener(
-        focusNode: _keyboardFocusNode,
-        onKeyEvent: (event) {
-          if (_suggestions.isEmpty) return;
-          if (event is KeyDownEvent) {
-            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-              setState(() {
-                _selectedIndex = (_selectedIndex + 1) % _suggestions.length;
-              });
-              _showOverlay();
-            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-              setState(() {
-                _selectedIndex =
-                    _selectedIndex - 1 < 0
-                        ? _suggestions.length - 1
-                        : _selectedIndex - 1;
-              });
-              _showOverlay();
-            } else if (event.logicalKey == LogicalKeyboardKey.enter) {
-              if (_selectedIndex >= 0 && _selectedIndex < _suggestions.length) {
-                _selectSuggestion(_selectedIndex);
-              }
-            }
-          }
-        },
-        child: TextField(
-          controller: widget.controller,
-          focusNode: _focusNode,
-          maxLength: 30,
-          decoration: InputDecoration(
-            hintText: widget.hintText,
-            counterText: '',
-            filled: true,
-            fillColor:
-                theme.inputDecorationTheme.fillColor ?? theme.canvasColor,
-            suffix:
-                _loading
-                    ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                    : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-          ),
-          textInputAction: TextInputAction.done,
-          onChanged: _onTextChanged,
-          onTap: () {
-            if (!_focusNode.hasFocus) _focusNode.requestFocus();
-            if (_suggestions.isNotEmpty) _showOverlay();
-          },
-          onSubmitted: (value) {
-            _removeOverlay();
-            final v = value.trim();
-            if (v.isNotEmpty) widget.onSelected?.call(v);
-          },
-        ),
+        ],
       ),
     );
   }
