@@ -1,3 +1,4 @@
+import 'package:english_connect/core/utils/wordle_logic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -19,7 +20,7 @@ class AchievementItem {
   });
 }
 
-/// Persisted player progression, XP, streaks, mastered vocabulary, and achievements.
+/// Persisted player progression, XP, streaks, mode records, mastered vocabulary, and achievements.
 class PlayerStatsService extends ChangeNotifier {
   static final PlayerStatsService instance = PlayerStatsService._internal();
   PlayerStatsService._internal();
@@ -36,6 +37,9 @@ class PlayerStatsService extends ChangeNotifier {
   static const String _gamesCompletedKey = 'player_games_completed';
   static const String _customTopicsKey = 'player_custom_topics_created';
   static const String _customWordsKey = 'player_custom_words_created';
+  static const String _bestBlitzScoreKey = 'player_best_blitz_score';
+  static const String _dailyCompletedDateKey = 'player_daily_completed_date';
+  static const String _dailyStreakKey = 'player_daily_streak';
 
   static const int maxPlayerNameLength = 24;
   static const int xpPerLevel = 100;
@@ -62,6 +66,9 @@ class PlayerStatsService extends ChangeNotifier {
   int _gamesCompleted = 0;
   int _customTopicsCreated = 0;
   int _customWordsCreated = 0;
+  int _bestBlitzScore = 0;
+  String _dailyCompletedDate = '';
+  int _dailyStreak = 0;
   Set<String> _masteredWords = {};
 
   String get playerName => _playerName;
@@ -77,6 +84,10 @@ class PlayerStatsService extends ChangeNotifier {
   int get gamesCompleted => _gamesCompleted;
   int get customTopicsCreated => _customTopicsCreated;
   int get customWordsCreated => _customWordsCreated;
+  int get bestBlitzScore => _bestBlitzScore;
+  int get dailyStreak => _dailyStreak;
+  bool get isDailyCompletedToday =>
+      _dailyCompletedDate == formatDateKey(DateTime.now());
   Set<String> get masteredWords => Set<String>.unmodifiable(_masteredWords);
 
   int get level => (_totalXp ~/ xpPerLevel) + 1;
@@ -140,6 +151,22 @@ class PlayerStatsService extends ChangeNotifier {
       progress: (_gamesCompleted / 1).clamp(0.0, 1.0),
     ),
     AchievementItem(
+      id: 'blitz_pro',
+      titleKey: 'ach_blitz_pro_title',
+      descriptionKey: 'ach_blitz_pro_desc',
+      emoji: '⚡',
+      unlocked: _bestBlitzScore >= 150,
+      progress: (_bestBlitzScore / 150).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
+      id: 'daily_winner',
+      titleKey: 'ach_daily_winner_title',
+      descriptionKey: 'ach_daily_winner_desc',
+      emoji: '🧩',
+      unlocked: _dailyStreak >= 1,
+      progress: (_dailyStreak / 1).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
       id: 'topic_creator',
       titleKey: 'ach_creator_title',
       descriptionKey: 'ach_creator_desc',
@@ -174,6 +201,9 @@ class PlayerStatsService extends ChangeNotifier {
       _gamesCompleted = prefs.getInt(_gamesCompletedKey) ?? 0;
       _customTopicsCreated = prefs.getInt(_customTopicsKey) ?? 0;
       _customWordsCreated = prefs.getInt(_customWordsKey) ?? 0;
+      _bestBlitzScore = prefs.getInt(_bestBlitzScoreKey) ?? 0;
+      _dailyCompletedDate = prefs.getString(_dailyCompletedDateKey) ?? '';
+      _dailyStreak = prefs.getInt(_dailyStreakKey) ?? 0;
       _masteredWords = (prefs.getStringList(_masteredKey) ?? const []).toSet();
       notifyListeners();
     } catch (e) {
@@ -196,6 +226,9 @@ class PlayerStatsService extends ChangeNotifier {
         prefs.setInt(_gamesCompletedKey, _gamesCompleted),
         prefs.setInt(_customTopicsKey, _customTopicsCreated),
         prefs.setInt(_customWordsKey, _customWordsCreated),
+        prefs.setInt(_bestBlitzScoreKey, _bestBlitzScore),
+        prefs.setString(_dailyCompletedDateKey, _dailyCompletedDate),
+        prefs.setInt(_dailyStreakKey, _dailyStreak),
         prefs.setStringList(_masteredKey, _masteredWords.toList()),
       ]);
     } catch (e) {
@@ -235,7 +268,8 @@ class PlayerStatsService extends ChangeNotifier {
     final int baseXp = usedHint ? 10 : 20;
     final int streakBonus = (_currentStreak.clamp(0, 10) - 1) * 2;
     final int newWordBonus = isNewMastery ? 5 : 0;
-    final int earnedXp = baseXp + (streakBonus > 0 ? streakBonus : 0) + newWordBonus;
+    final int earnedXp =
+        baseXp + (streakBonus > 0 ? streakBonus : 0) + newWordBonus;
     _totalXp += earnedXp;
 
     notifyListeners();
@@ -252,9 +286,52 @@ class PlayerStatsService extends ChangeNotifier {
 
   Future<void> recordRoundCompleted() async {
     _gamesCompleted++;
-    _totalXp += 30; // Round completion bonus
+    _totalXp += 30;
     notifyListeners();
     await _persist();
+  }
+
+  Future<bool> recordBlitzFinished(int score) async {
+    _gamesCompleted++;
+    final isNewRecord = score > _bestBlitzScore;
+    if (isNewRecord) {
+      _bestBlitzScore = score;
+    }
+    _totalXp += (score ~/ 5).clamp(10, 80);
+    notifyListeners();
+    await _persist();
+    return isNewRecord;
+  }
+
+  Future<int> recordDailyChallengeCompleted(String word) async {
+    final today = formatDateKey(DateTime.now());
+    final yesterday = formatDateKey(
+      DateTime.now().subtract(const Duration(days: 1)),
+    );
+    int bonusXp = 35;
+
+    if (_dailyCompletedDate != today) {
+      if (_dailyCompletedDate == yesterday) {
+        _dailyStreak++;
+      } else {
+        _dailyStreak = 1;
+      }
+      _dailyCompletedDate = today;
+      _gamesCompleted++;
+      _totalXp += bonusXp;
+    } else {
+      bonusXp = 15;
+      _totalXp += bonusXp;
+    }
+
+    final normalized = word.trim().toLowerCase();
+    if (normalized.isNotEmpty) {
+      _masteredWords.add(normalized);
+    }
+
+    notifyListeners();
+    await _persist();
+    return bonusXp;
   }
 
   Future<void> recordCustomTopicCreated() async {
@@ -281,6 +358,9 @@ class PlayerStatsService extends ChangeNotifier {
     _gamesCompleted = 0;
     _customTopicsCreated = 0;
     _customWordsCreated = 0;
+    _bestBlitzScore = 0;
+    _dailyCompletedDate = '';
+    _dailyStreak = 0;
     _masteredWords.clear();
     notifyListeners();
     await _persist();

@@ -1,3 +1,4 @@
+import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
@@ -88,6 +89,52 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
+  Widget _buildQuickModePill({
+    required String emoji,
+    required String label,
+    required ThemeColors theme,
+    required VoidCallback onTap,
+    bool highlight = false,
+  }) {
+    return Material(
+      color:
+          highlight
+              ? theme.primaryColor.withValues(alpha: 0.94)
+              : theme.cardColor.withValues(alpha: 0.93),
+      borderRadius: BorderRadius.circular(18),
+      elevation: 4,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: theme.borderColor.withValues(alpha: 0.65),
+              width: 1.5,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 16)),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: theme.textColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showHowToPlayDialog(BuildContext context, ThemeColors theme) {
     showDialog(
       context: context,
@@ -140,52 +187,117 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
 
-              // Nút PLAY ở giữa
+              // Center Play Button + Quick Trending Modes Dock
               Align(
                 alignment: Alignment.center,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.pushNamed(context, '/game');
-                    },
-                    child: Container(
-                      width: 112,
-                      height: 112,
-                      decoration: BoxDecoration(
-                        color: theme.buttonColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: theme.borderColor, width: 4),
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.shadowColor,
-                            blurRadius: 14,
-                            spreadRadius: 2,
-                            offset: const Offset(0, 6),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ScaleTransition(
+                        scale: _scaleAnimation,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(context, RouteNames.gameView);
+                          },
+                          child: Container(
+                            width: 112,
+                            height: 112,
+                            decoration: BoxDecoration(
+                              color: theme.buttonColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: theme.borderColor,
+                                width: 4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: theme.shadowColor,
+                                  blurRadius: 14,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: 46,
+                                    color: theme.iconColor,
+                                  ),
+                                  Text(
+                                    Strings.play,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.textColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildQuickModePill(
+                            emoji: '⚡',
+                            label: Strings.modeBlitzShort,
+                            theme: theme,
+                            onTap:
+                                () => Navigator.pushNamed(
+                                  context,
+                                  RouteNames.speedBlitzView,
+                                ),
+                          ),
+                          _buildQuickModePill(
+                            emoji: '🎧',
+                            label: Strings.modeListeningShort,
+                            theme: theme,
+                            onTap:
+                                () => Navigator.pushNamed(
+                                  context,
+                                  RouteNames.listeningView,
+                                ),
+                          ),
+                          _buildQuickModePill(
+                            emoji: '🧩',
+                            label:
+                                stats.isDailyCompletedToday
+                                    ? '${Strings.modeWordleShort} ✓'
+                                    : Strings.modeWordleShort,
+                            theme: theme,
+                            onTap:
+                                () => Navigator.pushNamed(
+                                  context,
+                                  RouteNames.wordleView,
+                                  arguments: {'dailyMode': true},
+                                ),
                           ),
                         ],
                       ),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.play_arrow_rounded,
-                              size: 46,
-                              color: theme.iconColor,
+                      const SizedBox(height: 10),
+                      _buildQuickModePill(
+                        emoji: '🎮',
+                        label: Strings.gameModes,
+                        theme: theme,
+                        highlight: true,
+                        onTap:
+                            () => Navigator.pushNamed(
+                              context,
+                              RouteNames.gameModesView,
                             ),
-                            Text(
-                              Strings.play,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: theme.textColor,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -202,7 +314,11 @@ class _HomeScreenState extends State<HomeScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.pushNamed(context, '/profile'),
+                        onTap:
+                            () => Navigator.pushNamed(
+                              context,
+                              RouteNames.profileView,
+                            ),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -290,7 +406,10 @@ class _HomeScreenState extends State<HomeScreen>
                             size: 42,
                             iconSize: 21,
                             onTap: () {
-                              Navigator.pushNamed(context, '/settings');
+                              Navigator.pushNamed(
+                                context,
+                                RouteNames.settingsView,
+                              );
                             },
                           ),
                         ],
@@ -315,7 +434,7 @@ class _HomeScreenState extends State<HomeScreen>
                         icon: Icons.manage_accounts_rounded,
                         label: Strings.profile,
                         onTap: () {
-                          Navigator.pushNamed(context, '/profile');
+                          Navigator.pushNamed(context, RouteNames.profileView);
                         },
                       ),
                       _buildCircleButton(
@@ -323,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen>
                         icon: Icons.menu_book_rounded,
                         label: Strings.topic,
                         onTap: () {
-                          Navigator.pushNamed(context, '/topic');
+                          Navigator.pushNamed(context, RouteNames.topicView);
                         },
                       ),
                     ],

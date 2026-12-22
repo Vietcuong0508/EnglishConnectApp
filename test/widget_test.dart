@@ -265,6 +265,76 @@ void main() {
     });
   });
 
+  group('Wordle evaluation & Daily Challenge logic', () {
+    test('handles duplicate letters accurately per official Wordle rules', () {
+      // Target: APPLE (two P's). Guess: PUPPY (three P's).
+      // Index 0 'P' -> present (matches index 1), Index 2 'P' -> correct (index 2), Index 3 'P' -> absent!
+      final eval = evaluateWordleGuess('puppy', 'apple');
+      expect(eval, [
+        LetterMatchState.present,
+        LetterMatchState.absent,
+        LetterMatchState.correct,
+        LetterMatchState.absent,
+        LetterMatchState.absent,
+      ]);
+
+      final exact = evaluateWordleGuess('Apple', 'apple');
+      expect(exact, List.filled(5, LetterMatchState.correct));
+    });
+
+    test('selectDailyWord is deterministic for the same date and respects 4-7 char bounds', () {
+      final pool = [
+        WordModel(id: 1, word: 'Cat', pronunciation: '', meaning: 'Mèo'),
+        WordModel(id: 2, word: 'Apple', pronunciation: '', meaning: 'Táo'),
+        WordModel(id: 3, word: 'Tiger', pronunciation: '', meaning: 'Hổ'),
+        WordModel(id: 4, word: 'Hippopotamus', pronunciation: '', meaning: 'Hà mã'),
+      ];
+      final date = DateTime(2026, 12, 22);
+      final w1 = selectDailyWord(date, pool);
+      final w2 = selectDailyWord(date, pool);
+      expect(w1, isNotNull);
+      expect(w1!.word, w2!.word);
+      expect(normalizeAlphaWord(w1.word).length, inInclusiveRange(4, 7));
+    });
+
+    test('PlayerStatsService records Blitz high score and Daily completion', () async {
+      final stats = PlayerStatsService.instance;
+      await stats.resetStats();
+
+      expect(await stats.recordBlitzFinished(160), isTrue);
+      expect(stats.bestBlitzScore, 160);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'blitz_pro').unlocked,
+        isTrue,
+      );
+      expect(await stats.recordBlitzFinished(100), isFalse);
+      expect(stats.bestBlitzScore, 160);
+
+      final xp = await stats.recordDailyChallengeCompleted('Apple');
+      expect(xp, 35);
+      expect(stats.isDailyCompletedToday, isTrue);
+      expect(stats.dailyStreak, 1);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'daily_winner').unlocked,
+        isTrue,
+      );
+    });
+
+    test('AppRouter handles all new mode routes safely with null/invalid arguments', () {
+      for (final routeName in [
+        RouteNames.gameModesView,
+        RouteNames.speedBlitzView,
+        RouteNames.listeningView,
+        RouteNames.wordleView,
+      ]) {
+        final route = AppRouter.onGenerateRoute(
+          RouteSettings(name: routeName, arguments: 'unexpected'),
+        );
+        expect(route, isA<CupertinoPageRoute<dynamic>>());
+      }
+    });
+  });
+
   group('WordModel serialization', () {
     test('round-trips JSON accurately', () {
       final word = WordModel(

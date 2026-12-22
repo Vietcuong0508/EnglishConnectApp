@@ -7,12 +7,23 @@ class RouteNames {
   static const tabbarView = "/tabbar";
   static const homeView = "/home";
   static const gameView = "/game";
+  static const gameModesView = "/modes";
+  static const speedBlitzView = "/speed-blitz";
+  static const listeningView = "/listening";
+  static const wordleView = "/wordle";
   static const settingsView = "/settings";
   static const profileView = "/profile";
   static const topicView = "/topic";
 }
 
 class AppRouter {
+  static String? _extractTopicName(Object? arguments) {
+    if (arguments is Map && arguments['topicName'] is String) {
+      return arguments['topicName'] as String;
+    }
+    return null;
+  }
+
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? arguments = settings.arguments;
     switch (settings.name) {
@@ -21,12 +32,33 @@ class AppRouter {
       case RouteNames.homeView:
         return CupertinoPageRoute(builder: (_) => const HomeScreen());
       case RouteNames.gameView:
-        String? topicName;
-        if (arguments is Map && arguments['topicName'] is String) {
-          topicName = arguments['topicName'] as String;
-        }
         return CupertinoPageRoute(
-          builder: (_) => GameScreen(topicName: topicName),
+          builder: (_) => GameScreen(topicName: _extractTopicName(arguments)),
+        );
+      case RouteNames.gameModesView:
+        return CupertinoPageRoute(builder: (_) => const GameModesScreen());
+      case RouteNames.speedBlitzView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => SpeedBlitzScreen(topicName: _extractTopicName(arguments)),
+        );
+      case RouteNames.listeningView:
+        return CupertinoPageRoute(
+          builder:
+              (_) =>
+                  ListeningQuizScreen(topicName: _extractTopicName(arguments)),
+        );
+      case RouteNames.wordleView:
+        final bool dailyMode =
+            arguments is Map && arguments['dailyMode'] is bool
+                ? arguments['dailyMode'] as bool
+                : false;
+        return CupertinoPageRoute(
+          builder:
+              (_) => WordGuessScreen(
+                topicName: _extractTopicName(arguments),
+                dailyMode: dailyMode,
+              ),
         );
       case RouteNames.settingsView:
         return CupertinoPageRoute(builder: (_) => const SettingsScreen());
