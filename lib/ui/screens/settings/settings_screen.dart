@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,8 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentTheme = context.watch<ThemeManager>().currentTheme;
+    final settings = context.watch<GameSettingsService>();
+    final isVietnamese = context.locale.languageCode == 'vi';
 
     return Stack(
       children: [
@@ -19,19 +22,283 @@ class SettingsScreen extends StatelessWidget {
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             backgroundColor: Colors.transparent,
-            title: const Text('Cài đặt'),
+            title: Text(Strings.settingsTab),
           ),
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: CustomButton(
-              title: 'Chọn Giao Diện',
-              onPressed: () => _showThemeSelection(context),
-              icon: Icons.color_lens,
-              // padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 32),
+                  children: [
+                    // Theme selector
+                    CustomButton(
+                      title: Strings.chooseTheme,
+                      description: currentTheme.name,
+                      onPressed: () => _showThemeSelection(context),
+                      icon: Icons.color_lens_rounded,
+                    ),
+
+                    // Language switcher
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.language_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.language,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        trailing: SegmentedButton<String>(
+                          segments: const [
+                            ButtonSegment(value: 'vi', label: Text('VI')),
+                            ButtonSegment(value: 'en', label: Text('EN')),
+                          ],
+                          selected: {isVietnamese ? 'vi' : 'en'},
+                          onSelectionChanged: (selection) {
+                            final code = selection.first;
+                            context.setLocale(Locale(code));
+                          },
+                        ),
+                      ),
+                    ),
+
+                    // Gameplay audio & haptic settings
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.volume_up_rounded,
+                              color: currentTheme.iconColor,
+                            ),
+                            title: Text(
+                              Strings.soundEffects,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: currentTheme.textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              Strings.soundEffectsDesc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: currentTheme.textColor.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                            value: settings.soundEnabled,
+                            onChanged: settings.setSoundEnabled,
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.vibration_rounded,
+                              color: currentTheme.iconColor,
+                            ),
+                            title: Text(
+                              Strings.hapticFeedback,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: currentTheme.textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              Strings.hapticFeedbackDesc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: currentTheme.textColor.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                            value: settings.hapticsEnabled,
+                            onChanged: settings.setHapticsEnabled,
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            secondary: Icon(
+                              Icons.record_voice_over_rounded,
+                              color: currentTheme.iconColor,
+                            ),
+                            title: Text(
+                              Strings.autoPronounce,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: currentTheme.textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              Strings.autoPronounceDesc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: currentTheme.textColor.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                            value: settings.autoPronounce,
+                            onChanged: settings.setAutoPronounce,
+                          ),
+                          const Divider(height: 1),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.speed_rounded,
+                                          color: currentTheme.iconColor,
+                                          size: 22,
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Text(
+                                          Strings.speechRate,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            color: currentTheme.textColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      _speechRateLabel(settings.speechRate),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: currentTheme.iconColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Slider(
+                                  value: settings.speechRate,
+                                  min: 0.25,
+                                  max: 0.85,
+                                  divisions: 6,
+                                  activeColor: currentTheme.iconColor,
+                                  onChanged: settings.setSpeechRate,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Help & Info
+                    CustomButton(
+                      title: Strings.howToPlay,
+                      onPressed:
+                          () => _showHowToPlayDialog(context, currentTheme),
+                      icon: Icons.help_outline_rounded,
+                    ),
+
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.info_outline_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.appVersion,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        trailing: Text(
+                          'v1.0.0',
+                          style: TextStyle(
+                            color: currentTheme.textColor.withValues(
+                              alpha: 0.75,
+                            ),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  String _speechRateLabel(double rate) {
+    if (rate <= 0.35) return Strings.speechSlow;
+    if (rate >= 0.65) return Strings.speechFast;
+    return Strings.speechNormal;
+  }
+
+  Widget _buildSettingsCard({
+    required ThemeColors theme,
+    required Widget child,
+  }) {
+    return Container(
+      margin: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: theme.cardColor.withValues(alpha: 0.94),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withValues(alpha: 0.25),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  void _showHowToPlayDialog(BuildContext context, ThemeColors theme) {
+    showDialog(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            backgroundColor: theme.cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            title: Row(
+              children: [
+                Icon(Icons.sports_esports_rounded, color: theme.iconColor),
+                const SizedBox(width: 8),
+                Expanded(child: Text(Strings.howToPlay)),
+              ],
+            ),
+            content: Text(
+              Strings.howToPlayBody,
+              style: TextStyle(height: 1.5, color: theme.textColor),
+            ),
+            actions: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.buttonColor,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(Strings.ok),
+              ),
+            ],
+          ),
     );
   }
 
@@ -51,15 +318,18 @@ class SettingsScreen extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (_) {
+      builder: (sheetContext) {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Chọn Giao Diện',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                Strings.chooseTheme,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 16),
               SingleChildScrollView(
@@ -75,7 +345,7 @@ class SettingsScreen extends StatelessWidget {
                           child: GestureDetector(
                             onTap: () {
                               themeManager.setTheme(theme);
-                              Navigator.pop(context);
+                              Navigator.pop(sheetContext);
                             },
                             child: Column(
                               children: [
@@ -94,7 +364,7 @@ class SettingsScreen extends StatelessWidget {
                                 Text(
                                   theme.name,
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     color:
                                         isSelected
                                             ? theme.primaryColor

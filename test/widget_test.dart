@@ -8,8 +8,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('AppRouter security & argument safety', () {
     test('handles /game route with null or invalid arguments without crashing', () {
       final routeWithNull = AppRouter.onGenerateRoute(
@@ -38,6 +45,7 @@ void main() {
       expect(await service.getBuiltInTopicWords('../pubspec'), isNull);
       expect(await service.getBuiltInTopicWords('../../etc/passwd'), isNull);
       expect(await service.getBuiltInTopicWords('unknown_topic'), isNull);
+      expect(await service.getBuiltInTopicWords('animals'), isNotEmpty);
     });
   });
 
@@ -155,6 +163,45 @@ void main() {
       );
       expect(result, isNull);
       expect(called, isFalse);
+    });
+  });
+
+  group('PlayerStatsService & GameSettingsService', () {
+    test('tracks XP, streaks, mastered words, and unlocks achievements', () async {
+      final stats = PlayerStatsService.instance;
+      await stats.resetStats();
+
+      final xp1 = await stats.recordCorrectWord('Apple');
+      expect(xp1, greaterThan(0));
+      expect(stats.wordsSolved, 1);
+      expect(stats.currentStreak, 1);
+      expect(stats.isWordMastered('apple'), isTrue);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'first_word').unlocked,
+        isTrue,
+      );
+
+      await stats.recordWrongAttempt();
+      expect(stats.currentStreak, 0);
+      expect(stats.bestStreak, 1);
+      expect(stats.accuracy, closeTo(50.0, 0.1));
+
+      await stats.updateProfile(name: 'Cuong', avatarIndex: 2);
+      expect(stats.playerName, 'Cuong');
+      expect(stats.avatarEmoji, PlayerStatsService.availableAvatars[2]);
+    });
+
+    test('persists gameplay settings and clamps speech rate', () async {
+      final settings = GameSettingsService.instance;
+      await settings.setSoundEnabled(false);
+      await settings.setHapticsEnabled(false);
+      await settings.setAutoPronounce(false);
+      await settings.setSpeechRate(2.0);
+
+      expect(settings.soundEnabled, isFalse);
+      expect(settings.hapticsEnabled, isFalse);
+      expect(settings.autoPronounce, isFalse);
+      expect(settings.speechRate, 0.85);
     });
   });
 

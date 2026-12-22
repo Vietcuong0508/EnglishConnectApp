@@ -14,6 +14,8 @@ void main() async {
   final themeManager = ThemeManager();
   await Future.wait([
     themeManager.loadThemeFromPrefs(),
+    GameSettingsService.instance.load(),
+    PlayerStatsService.instance.load(),
     EasyLocalization.ensureInitialized(),
   ]);
   ServiceLocator.instance.registerDependencies();
@@ -25,7 +27,6 @@ void main() async {
       fallbackLocale: const Locale('en'),
       child: ChangeNotifierProvider.value(
         value: themeManager,
-        // Initialize the theme manager with a default theme
         child: const EnglishConnectApp(),
       ),
     ),
@@ -42,6 +43,8 @@ class EnglishConnectApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: DataShared.instance),
+        ChangeNotifierProvider.value(value: GameSettingsService.instance),
+        ChangeNotifierProvider.value(value: PlayerStatsService.instance),
       ],
       child: MaterialApp(
         title: Strings.appName,

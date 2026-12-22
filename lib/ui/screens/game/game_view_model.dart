@@ -16,10 +16,26 @@ final class GameViewModel extends BaseViewModel {
   List<WordModel> words = [];
   int currentLevel = 0;
 
+  // Session gameplay state
+  int sessionScore = 0;
+  int sessionSolvedCount = 0;
+  int sessionCurrentStreak = 0;
+  int sessionBestStreak = 0;
+  bool usedHintOnCurrentWord = false;
+  int revealedHintCount = 0;
+  final Set<int> _solvedLevels = {};
+
   WordModel? get currentWord =>
       words.isNotEmpty && currentLevel < words.length
           ? words[currentLevel]
           : null;
+
+  /// Strips spaces and hyphens so multi-word vocabulary entries (e.g. "Land Rover")
+  /// produce playable letter circles without blank tiles.
+  String get targetPlayableWord =>
+      currentWord?.word.replaceAll(RegExp(r'[\s\-]'), '') ?? '';
+
+  bool get isLastLevel => words.isNotEmpty && currentLevel >= words.length - 1;
 
   List<String> letters = [];
   final List<Offset> points = [];
@@ -42,6 +58,13 @@ final class GameViewModel extends BaseViewModel {
   void resetGameData() {
     words.clear();
     currentLevel = 0;
+    sessionScore = 0;
+    sessionSolvedCount = 0;
+    sessionCurrentStreak = 0;
+    sessionBestStreak = 0;
+    usedHintOnCurrentWord = false;
+    revealedHintCount = 0;
+    _solvedLevels.clear();
     letters.clear();
     selectedIndexes.clear();
     points.clear();
@@ -68,13 +91,13 @@ final class GameViewModel extends BaseViewModel {
   }
 
   Future<List<WordModel>> _loadFromTopic(String topicName) async {
-    // 1. Check strict allowlist of built-in asset topics (prevents path traversal).
+    // 1. Check strict allowlist of built-in topics.
     final builtInWords = await _randomService.getBuiltInTopicWords(topicName);
     if (builtInWords != null) {
       return builtInWords;
     }
 
-    // 2. Fallback to user-created local topics (File on Mobile/Desktop, SharedPreferences on Web).
+    // 2. Fallback to user-created local topics.
     try {
       final topics = await LocalTopicStorage.loadTopics();
       final normalizedTarget = topicName.trim().toLowerCase();
@@ -102,10 +125,19 @@ final class GameViewModel extends BaseViewModel {
   void initializeLevel() {
     if (currentWord == null) return;
 
-    letters = currentWord!.word.split('')..shuffle();
+    final playable = targetPlayableWord;
+    letters = playable.split('')..shuffle();
+    // Avoid trivial identical order when possible for words > 2 chars.
+    if (letters.length > 2 &&
+        letters.join().toLowerCase() == playable.toLowerCase()) {
+      letters = letters.reversed.toList();
+    }
+
     selectedIndexes.clear();
     points.clear();
     keyMap.clear();
+    usedHintOnCurrentWord = false;
+    revealedHintCount = 0;
 
     for (int i = 0; i < letters.length; i++) {
       keyMap[i] = GlobalKey();
@@ -114,10 +146,70 @@ final class GameViewModel extends BaseViewModel {
 
   void resetLevel() {
     if (currentWord == null) return;
-    letters = currentWord!.word.split('')..shuffle();
+    letters = targetPlayableWord.split('')..shuffle();
+    selectedIndexes.clear();
+    points.clear();
+    revealedHintCount = 0;
+    notifyListeners();
+  }
+
+  void shuffleLetters() {
+    if (letters.length <= 1) return;
+    letters.shuffle();
     selectedIndexes.clear();
     points.clear();
     notifyListeners();
+  }
+
+  void clearSelection() {
+    selectedIndexes.clear();
+    points.clear();
+    notifyListeners();
+  }
+
+  /// Toggles letter selection in tap mode (tap last letter to undo, or tap new letter to append).
+  void tapLetter(int index, Offset letterCenter) {
+    if (index < 0 || index >= letters.length) return;
+    if (selectedIndexes.isNotEmpty && selectedIndexes.last == index) {
+      selectedIndexes.removeLast();
+      if (points.isNotEmpty) points.removeLast();
+    } else if (!selectedIndexes.contains(index)) {
+      selectedIndexes.add(index);
+      points.add(letterCenter);
+    }
+    if (GameSettingsService.instance.hapticsEnabled) {
+      HapticFeedback.selectionClick();
+    }
+    notifyListeners();
+  }
+
+  /// Reveals the next prefix letter of the answer and selects matching letters on the circle.
+  /// Returns true if a new letter was revealed.
+  bool revealNextLetter(Offset Function(int index) centerForIndex) {
+    final target = targetPlayableWord;
+    if (target.isEmpty || revealedHintCount >= target.length) return false;
+
+    usedHintOnCurrentWord = true;
+    revealedHintCount++;
+
+    selectedIndexes.clear();
+    points.clear();
+
+    final used = <int>{};
+    for (int pos = 0; pos < revealedHintCount; pos++) {
+      final expectedChar = target[pos].toLowerCase();
+      for (int i = 0; i < letters.length; i++) {
+        if (!used.contains(i) && letters[i].toLowerCase() == expectedChar) {
+          used.add(i);
+          selectedIndexes.add(i);
+          points.add(centerForIndex(i));
+          break;
+        }
+      }
+    }
+
+    notifyListeners();
+    return true;
   }
 
   void nextLevel() {
@@ -144,28 +236,74 @@ final class GameViewModel extends BaseViewModel {
   }
 
   bool isCorrectAnswer() {
-    return currentWord != null &&
-        getSelectedWord().toLowerCase() == currentWord!.word.toLowerCase();
+    final target = targetPlayableWord;
+    return target.isNotEmpty &&
+        getSelectedWord().toLowerCase() == target.toLowerCase();
+  }
+
+  /// Records a solved word into PlayerStatsService & session score, and auto-speaks if enabled.
+  Future<int> handleCorrectAnswer() async {
+    int earnedXp = 0;
+    if (currentWord != null && _solvedLevels.add(currentLevel)) {
+      earnedXp = await PlayerStatsService.instance.recordCorrectWord(
+        currentWord!.word,
+        usedHint: usedHintOnCurrentWord,
+      );
+      sessionScore += earnedXp;
+      sessionSolvedCount++;
+      sessionCurrentStreak++;
+      if (sessionCurrentStreak > sessionBestStreak) {
+        sessionBestStreak = sessionCurrentStreak;
+      }
+      notifyListeners();
+    }
+
+    if (GameSettingsService.instance.autoPronounce) {
+      speakWord();
+    }
+    return earnedXp;
+  }
+
+  Future<void> handleWrongAnswer() async {
+    sessionCurrentStreak = 0;
+    notifyListeners();
+    await PlayerStatsService.instance.recordWrongAttempt();
+  }
+
+  Future<void> completeRound() async {
+    await PlayerStatsService.instance.recordRoundCompleted();
+    sessionScore += 30;
+    notifyListeners();
   }
 
   Future<void> playSoundCorrect() async {
-    try {
-      await audioPlayer.stop();
-      await audioPlayer.play(AssetSource('sounds/correct.mp3'));
-    } catch (e) {
-      debugPrint('Audio error: $e');
+    final settings = GameSettingsService.instance;
+    if (settings.soundEnabled) {
+      try {
+        await audioPlayer.stop();
+        await audioPlayer.play(AssetSource('sounds/correct.mp3'));
+      } catch (e) {
+        debugPrint('Audio error: $e');
+      }
     }
-    HapticFeedback.lightImpact();
+    if (settings.hapticsEnabled) {
+      HapticFeedback.lightImpact();
+    }
   }
 
   Future<void> playSoundWrong() async {
-    try {
-      await audioPlayer.stop();
-      await audioPlayer.play(AssetSource('sounds/wrong.mp3'));
-    } catch (e) {
-      debugPrint('Audio error: $e');
+    final settings = GameSettingsService.instance;
+    if (settings.soundEnabled) {
+      try {
+        await audioPlayer.stop();
+        await audioPlayer.play(AssetSource('sounds/wrong.mp3'));
+      } catch (e) {
+        debugPrint('Audio error: $e');
+      }
     }
-    HapticFeedback.heavyImpact();
+    if (settings.hapticsEnabled) {
+      HapticFeedback.heavyImpact();
+    }
   }
 
   Future<void> speakWord() async {
@@ -177,6 +315,7 @@ final class GameViewModel extends BaseViewModel {
         await tts.setPitch(1.0);
         _ttsConfigured = true;
       }
+      await tts.setSpeechRate(GameSettingsService.instance.speechRate);
       await tts.speak(word);
     } catch (e) {
       debugPrint('TTS error: $e');

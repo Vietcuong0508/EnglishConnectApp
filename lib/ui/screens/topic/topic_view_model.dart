@@ -42,6 +42,26 @@ final class TopicViewModel extends BaseViewModel {
     _localTopicIds = localTopics.map((t) => t.id).toSet();
   }
 
+  /// Returns all words belonging to either a built-in or user-created topic.
+  List<WordModel> getWordsForTopic(TopicModel topic) {
+    if (isLocalTopic(topic.id)) {
+      return topic.listWord
+              ?.map(
+                (w) => WordModel(
+                  id: w.id,
+                  word: w.word,
+                  pronunciation: w.pronunciation,
+                  meaning: w.meaning,
+                  image: w.image,
+                ),
+              )
+              .toList() ??
+          const [];
+    }
+    final normalized = topic.name.trim().toLowerCase();
+    return BuiltInVocabulary.wordsByTopic[normalized] ?? const [];
+  }
+
   void setTopicName(String value) {
     if (topicName == value) return;
     topicName = value;
@@ -68,10 +88,7 @@ final class TopicViewModel extends BaseViewModel {
     notifyListeners();
 
     try {
-      // Load default topics from compile-time bundled data
       defaultTopics = BuiltInVocabulary.getDefaultTopics();
-
-      // Load local topics via cross-platform storage (File on Mobile/Desktop, SharedPreferences on Web)
       localTopics = await LocalTopicStorage.loadTopics();
     } catch (e) {
       debugPrint('Lỗi khi load topics: $e');
@@ -107,6 +124,7 @@ final class TopicViewModel extends BaseViewModel {
     _rebuildTopicCache();
 
     await saveTopicsToFile();
+    await PlayerStatsService.instance.recordCustomTopicCreated();
     notifyListeners();
     return newTopic;
   }
@@ -145,6 +163,20 @@ final class TopicViewModel extends BaseViewModel {
       ),
     );
 
+    _rebuildTopicCache();
+    await saveTopicsToFile();
+    await PlayerStatsService.instance.recordCustomWordCreated();
+    notifyListeners();
+  }
+
+  Future<void> deleteWordFromTopic({
+    required String topicId,
+    required int wordId,
+  }) async {
+    final index = localTopics.indexWhere((t) => t.id == topicId);
+    if (index == -1) return;
+
+    localTopics[index].listWord?.removeWhere((w) => w.id == wordId);
     _rebuildTopicCache();
     await saveTopicsToFile();
     notifyListeners();

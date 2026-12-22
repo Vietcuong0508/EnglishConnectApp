@@ -36,12 +36,12 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
-  Widget buildCircleButton({
+  Widget _buildCircleButton({
     required IconData icon,
     required VoidCallback onTap,
     required ThemeColors theme,
-    double size = 60,
-    double iconSize = 30,
+    double size = 48,
+    double iconSize = 24,
     String? label,
   }) {
     return Column(
@@ -68,20 +68,64 @@ class _HomeScreenState extends State<HomeScreen>
           ),
         ),
         if (label != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Text(
               label,
-              style: TextStyle(color: theme.textColor, fontSize: 12),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
       ],
     );
   }
 
+  void _showHowToPlayDialog(BuildContext context, ThemeColors theme) {
+    showDialog(
+      context: context,
+      builder:
+          (dialogContext) => AlertDialog(
+            backgroundColor: theme.cardColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            title: Row(
+              children: [
+                Icon(Icons.sports_esports_rounded, color: theme.iconColor),
+                const SizedBox(width: 8),
+                Expanded(child: Text(Strings.howToPlay)),
+              ],
+            ),
+            content: Text(
+              Strings.howToPlayBody,
+              style: TextStyle(height: 1.5, color: theme.textColor),
+            ),
+            actions: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: theme.buttonColor,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(Strings.ok),
+              ),
+            ],
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
+    final stats = context.watch<PlayerStatsService>();
 
     return BaseView<HomeViewModel>(
       onViewModelReady: (_) {},
@@ -95,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen>
                   fit: BoxFit.cover,
                 ),
               ),
+
               // Nút PLAY ở giữa
               Align(
                 alignment: Alignment.center,
@@ -105,8 +150,8 @@ class _HomeScreenState extends State<HomeScreen>
                       Navigator.pushNamed(context, '/game');
                     },
                     child: Container(
-                      width: 100,
-                      height: 100,
+                      width: 112,
+                      height: 112,
                       decoration: BoxDecoration(
                         color: theme.buttonColor,
                         shape: BoxShape.circle,
@@ -114,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen>
                         boxShadow: [
                           BoxShadow(
                             color: theme.shadowColor,
-                            blurRadius: 12,
+                            blurRadius: 14,
                             spreadRadius: 2,
                             offset: const Offset(0, 6),
                           ),
@@ -125,14 +170,14 @@ class _HomeScreenState extends State<HomeScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.play_arrow,
-                              size: 40,
+                              Icons.play_arrow_rounded,
+                              size: 46,
                               color: theme.iconColor,
                             ),
                             Text(
                               Strings.play,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 15,
                                 fontWeight: FontWeight.bold,
                                 color: theme.textColor,
                               ),
@@ -145,51 +190,144 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
 
-              // Nút Cài đặt
-              Positioned(
-                top: 40,
-                right: 16,
-                child: buildCircleButton(
-                  theme: theme,
-                  icon: Icons.settings,
-                  size: 40,
-                  iconSize: 20,
-                  onTap: () {
-                    Navigator.pushNamed(context, '/settings');
-                  },
-                  // label: "Cài đặt",
+              // Top bar: Player HUD pill + Help & Settings buttons
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pushNamed(context, '/profile'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.cardColor.withValues(alpha: 0.92),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: theme.borderColor.withValues(alpha: 0.6),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: theme.shadowColor.withValues(
+                                  alpha: 0.35,
+                                ),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                stats.avatarEmoji,
+                                style: const TextStyle(fontSize: 22),
+                              ),
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    stats.playerName,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: theme.textColor,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'LV ${stats.level} • ${stats.totalXp} ${Strings.xp}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: theme.iconColor,
+                                        ),
+                                      ),
+                                      if (stats.currentStreak > 0) ...[
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          '🔥${stats.currentStreak}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.deepOrange,
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          _buildCircleButton(
+                            theme: theme,
+                            icon: Icons.help_outline_rounded,
+                            size: 42,
+                            iconSize: 21,
+                            onTap: () => _showHowToPlayDialog(context, theme),
+                          ),
+                          const SizedBox(width: 10),
+                          _buildCircleButton(
+                            theme: theme,
+                            icon: Icons.settings_rounded,
+                            size: 42,
+                            iconSize: 21,
+                            onTap: () {
+                              Navigator.pushNamed(context, '/settings');
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
 
-              // Nút chọn chủ đề (phải)
+              // Bottom corner buttons with clear labels
               Positioned(
-                bottom: 40,
-                right: 16,
-                child: buildCircleButton(
-                  theme: theme,
-                  icon: Icons.menu_book_rounded,
-                  size: 40,
-                  iconSize: 20,
-                  onTap: () {
-                    Navigator.pushNamed(context, '/topic');
-                  },
-                  // label: "Chủ đề",
-                ),
-              ),
-
-              // Nút chọn chủ đề (trái - có thể thay bằng nút khác)
-              Positioned(
-                bottom: 40,
                 left: 16,
-                child: buildCircleButton(
-                  theme: theme,
-                  icon: Icons.manage_accounts_rounded,
-                  size: 40,
-                  iconSize: 20,
-                  onTap: () {
-                    Navigator.pushNamed(context, '/profile');
-                  },
-                  // label: "Tài khoản",
+                right: 16,
+                bottom: 24,
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildCircleButton(
+                        theme: theme,
+                        icon: Icons.manage_accounts_rounded,
+                        label: Strings.profile,
+                        onTap: () {
+                          Navigator.pushNamed(context, '/profile');
+                        },
+                      ),
+                      _buildCircleButton(
+                        theme: theme,
+                        icon: Icons.menu_book_rounded,
+                        label: Strings.topic,
+                        onTap: () {
+                          Navigator.pushNamed(context, '/topic');
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

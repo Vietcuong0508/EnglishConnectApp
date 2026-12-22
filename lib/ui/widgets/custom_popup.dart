@@ -101,7 +101,7 @@ class CustomPopup extends StatelessWidget {
         ],
       ),
       actions: [
-        if (currentLevel < totalLevels && textBtnleft != null)
+        if (textBtnleft != null && onBtnLeft != null)
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: theme.buttonColor,
@@ -115,7 +115,7 @@ class CustomPopup extends StatelessWidget {
               Navigator.pop(context);
               onBtnLeft!();
             },
-            child: Text(textBtnleft ?? ''),
+            child: Text(textBtnleft!),
           ),
         OutlinedButton(
           style: OutlinedButton.styleFrom(
