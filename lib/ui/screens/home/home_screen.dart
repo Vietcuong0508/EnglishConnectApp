@@ -135,44 +135,11 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  void _showHowToPlayDialog(BuildContext context, ThemeColors theme) {
-    showDialog(
-      context: context,
-      builder:
-          (dialogContext) => AlertDialog(
-            backgroundColor: theme.cardColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            title: Row(
-              children: [
-                Icon(Icons.sports_esports_rounded, color: theme.iconColor),
-                const SizedBox(width: 8),
-                Expanded(child: Text(Strings.howToPlay)),
-              ],
-            ),
-            content: Text(
-              Strings.howToPlayBody,
-              style: TextStyle(height: 1.5, color: theme.textColor),
-            ),
-            actions: [
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.buttonColor,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(Strings.ok),
-              ),
-            ],
-          ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
     final stats = context.watch<PlayerStatsService>();
+    final econ = context.watch<MonetizationService>();
 
     return BaseView<HomeViewModel>(
       onViewModelReady: (_) {},
@@ -243,12 +210,32 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         ),
                       ),
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 20),
                       Wrap(
                         alignment: WrapAlignment.center,
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          _buildQuickModePill(
+                            emoji: '⚔️',
+                            label: Strings.modePkShort,
+                            theme: theme,
+                            onTap:
+                                () => Navigator.pushNamed(
+                                  context,
+                                  RouteNames.pkArenaView,
+                                ),
+                          ),
+                          _buildQuickModePill(
+                            emoji: '🃏',
+                            label: Strings.modeMatchShort,
+                            theme: theme,
+                            onTap:
+                                () => Navigator.pushNamed(
+                                  context,
+                                  RouteNames.matchPairsView,
+                                ),
+                          ),
                           _buildQuickModePill(
                             emoji: '⚡',
                             label: Strings.modeBlitzShort,
@@ -302,94 +289,101 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
 
-              // Top bar: Player HUD pill + Help & Settings buttons
+              // Top bar: Player HUD pill (with Coins & PRO) + Help & Settings buttons
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 14,
                     vertical: 12,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      GestureDetector(
-                        onTap:
-                            () => Navigator.pushNamed(
-                              context,
-                              RouteNames.profileView,
-                            ),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: theme.cardColor.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: theme.borderColor.withValues(alpha: 0.6),
-                              width: 1.5,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: theme.shadowColor.withValues(
-                                  alpha: 0.35,
-                                ),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
+                      Flexible(
+                        child: GestureDetector(
+                          onTap:
+                              () => Navigator.pushNamed(
+                                context,
+                                RouteNames.profileView,
                               ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                stats.avatarEmoji,
-                                style: const TextStyle(fontSize: 22),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 11,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.cardColor.withValues(alpha: 0.92),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: theme.borderColor.withValues(alpha: 0.6),
+                                width: 1.5,
                               ),
-                              const SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    stats.playerName,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: theme.textColor,
-                                    ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: theme.shadowColor.withValues(
+                                    alpha: 0.35,
                                   ),
-                                  Row(
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  stats.avatarEmoji,
+                                  style: const TextStyle(fontSize: 22),
+                                ),
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              stats.playerName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.bold,
+                                                color: theme.textColor,
+                                              ),
+                                            ),
+                                          ),
+                                          if (econ.isPro) ...[
+                                            const SizedBox(width: 4),
+                                            const Text(
+                                              '👑',
+                                              style: TextStyle(fontSize: 12),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
                                       Text(
-                                        'LV ${stats.level} • ${stats.totalXp} ${Strings.xp}',
+                                        'LV ${stats.level} • 🪙 ${econ.coins}${stats.currentStreak > 0 ? ' • 🔥${stats.currentStreak}' : ''}',
                                         style: TextStyle(
                                           fontSize: 11,
                                           fontWeight: FontWeight.w600,
                                           color: theme.iconColor,
                                         ),
                                       ),
-                                      if (stats.currentStreak > 0) ...[
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          '🔥${stats.currentStreak}',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.deepOrange,
-                                          ),
-                                        ),
-                                      ],
                                     ],
                                   ),
-                                ],
-                              ),
-                            ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Row(
                         children: [
                           _buildCircleButton(
@@ -397,9 +391,9 @@ class _HomeScreenState extends State<HomeScreen>
                             icon: Icons.help_outline_rounded,
                             size: 42,
                             iconSize: 21,
-                            onTap: () => _showHowToPlayDialog(context, theme),
+                            onTap: () => ModeGuideSheet.showAllModes(context),
                           ),
-                          const SizedBox(width: 10),
+                          const SizedBox(width: 8),
                           _buildCircleButton(
                             theme: theme,
                             icon: Icons.settings_rounded,
@@ -419,11 +413,11 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
 
-              // Bottom corner buttons with clear labels
+              // Bottom dock: Profile, Leaderboard, Store, Topics
               Positioned(
-                left: 16,
-                right: 16,
-                bottom: 24,
+                left: 14,
+                right: 14,
+                bottom: 20,
                 child: SafeArea(
                   top: false,
                   child: Row(
@@ -435,6 +429,25 @@ class _HomeScreenState extends State<HomeScreen>
                         label: Strings.profile,
                         onTap: () {
                           Navigator.pushNamed(context, RouteNames.profileView);
+                        },
+                      ),
+                      _buildCircleButton(
+                        theme: theme,
+                        icon: Icons.emoji_events_rounded,
+                        label: Strings.leaderboard,
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            RouteNames.leaderboardView,
+                          );
+                        },
+                      ),
+                      _buildCircleButton(
+                        theme: theme,
+                        icon: Icons.storefront_rounded,
+                        label: Strings.shop,
+                        onTap: () {
+                          Navigator.pushNamed(context, RouteNames.shopView);
                         },
                       ),
                       _buildCircleButton(

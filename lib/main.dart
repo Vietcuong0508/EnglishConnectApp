@@ -16,6 +16,7 @@ void main() async {
     themeManager.loadThemeFromPrefs(),
     GameSettingsService.instance.load(),
     PlayerStatsService.instance.load(),
+    MonetizationService.instance.load(),
     EasyLocalization.ensureInitialized(),
   ]);
   ServiceLocator.instance.registerDependencies();
@@ -45,6 +46,7 @@ class EnglishConnectApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: DataShared.instance),
         ChangeNotifierProvider.value(value: GameSettingsService.instance),
         ChangeNotifierProvider.value(value: PlayerStatsService.instance),
+        ChangeNotifierProvider.value(value: MonetizationService.instance),
       ],
       child: MaterialApp(
         title: Strings.appName,

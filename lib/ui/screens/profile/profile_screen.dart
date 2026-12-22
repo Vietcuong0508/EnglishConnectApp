@@ -10,6 +10,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
     final stats = context.watch<PlayerStatsService>();
+    final econ = context.watch<MonetizationService>();
 
     return Stack(
       children: [
@@ -36,11 +37,11 @@ class ProfileScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                   children: [
-                    _buildHeaderCard(context, stats, theme),
+                    _buildHeaderCard(context, stats, econ, theme),
                     const SizedBox(height: 16),
                     _buildSectionTitle(Strings.stats, theme),
                     const SizedBox(height: 10),
-                    _buildStatsGrid(stats, theme),
+                    _buildStatsGrid(stats, econ, theme),
                     const SizedBox(height: 20),
                     _buildSectionTitle(Strings.achievements, theme),
                     const SizedBox(height: 10),
@@ -92,6 +93,7 @@ class ProfileScreen extends StatelessWidget {
   Widget _buildHeaderCard(
     BuildContext context,
     PlayerStatsService stats,
+    MonetizationService econ,
     ThemeColors theme,
   ) {
     return Container(
@@ -137,34 +139,85 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      stats.playerName,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: theme.textColor,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            stats.playerName,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: theme.textColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (econ.isPro) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.shade700,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              '👑 PRO',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.buttonColor.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        stats.rankKey.tr(),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: theme.textColor,
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.buttonColor.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            stats.rankKey.tr(),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: theme.textColor,
+                            ),
+                          ),
                         ),
-                      ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.purple.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            '⚔️ ${stats.pkLeagueKey.tr()}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.purple.shade700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -236,8 +289,24 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsGrid(PlayerStatsService stats, ThemeColors theme) {
+  Widget _buildStatsGrid(
+    PlayerStatsService stats,
+    MonetizationService econ,
+    ThemeColors theme,
+  ) {
     final items = [
+      (
+        icon: Icons.emoji_events_rounded,
+        label: Strings.pkTrophies,
+        value: '🏆 ${stats.pkTrophies}',
+        color: Colors.purple.shade700,
+      ),
+      (
+        icon: Icons.monetization_on_rounded,
+        label: Strings.coins,
+        value: '🪙 ${econ.coins}',
+        color: Colors.amber.shade800,
+      ),
       (
         icon: Icons.school_rounded,
         label: Strings.wordsMastered,
@@ -261,18 +330,6 @@ class ProfileScreen extends StatelessWidget {
         label: Strings.accuracy,
         value: '${stats.accuracy.toStringAsFixed(0)}%',
         color: Colors.teal.shade700,
-      ),
-      (
-        icon: Icons.emoji_events_rounded,
-        label: Strings.roundsCompleted,
-        value: '${stats.gamesCompleted}',
-        color: Colors.amber.shade800,
-      ),
-      (
-        icon: Icons.bolt_rounded,
-        label: Strings.streak,
-        value: '${stats.currentStreak}',
-        color: Colors.purple.shade700,
       ),
     ];
 

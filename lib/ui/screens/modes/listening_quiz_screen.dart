@@ -6,6 +6,8 @@ import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -241,6 +243,15 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
             title: Text(Strings.modeListeningTitle),
             actions: [
               IconButton(
+                tooltip: Strings.howToPlay,
+                icon: const Icon(Icons.help_outline_rounded),
+                onPressed:
+                    () => ModeGuideSheet.show(
+                      context,
+                      GameModeType.listening,
+                    ),
+              ),
+              IconButton(
                 tooltip: Strings.playAgain,
                 icon: const Icon(Icons.refresh_rounded),
                 onPressed: _startNewSession,
@@ -463,6 +474,12 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                               ),
                               child: Row(
                                 children: [
+                                  WordVisualCard(
+                                    word: option.word,
+                                    meaning: option.meaning,
+                                    size: WordVisualSize.compact,
+                                  ),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
                                       mainAxisAlignment:

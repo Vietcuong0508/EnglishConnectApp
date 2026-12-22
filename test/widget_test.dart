@@ -395,4 +395,96 @@ void main() {
       expect(parsed.example, 'An apple a day keeps the doctor away.');
     });
   });
+
+  group('MonetizationService, LeaderboardService, PK/Match & Visual Cues', () {
+    test('manages Coins, Boosters, daily Rewarded Ad cap, and IAP entitlements', () async {
+      final econ = MonetizationService.instance;
+      await econ.resetForTest();
+
+      expect(econ.coins, 120);
+      expect(econ.hintTokens, 3);
+      expect(econ.shouldShowAds, isTrue);
+
+      // Buy +3 hints with 60 coins
+      expect(await econ.buyHintPackWithCoins(), isTrue);
+      expect(econ.coins, 60);
+      expect(econ.hintTokens, 6);
+
+      // Not enough coins for streak freeze (costs 100)
+      expect(await econ.buyStreakFreezeWithCoins(), isFalse);
+
+      // Watch rewarded ads up to daily cap (5/day)
+      for (int i = 0; i < MonetizationService.maxDailyRewardedAds; i++) {
+        expect(await econ.claimRewardedAdCoins(), isTrue);
+      }
+      expect(econ.remainingRewardedAdsToday, 0);
+      expect(await econ.claimRewardedAdCoins(), isFalse);
+      expect(econ.coins, 60 + 5 * MonetizationService.rewardedAdCoins);
+
+      // Purchase VIP PRO -> removes ads, grants unlimited hints & 1.5x XP
+      expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isTrue);
+      expect(econ.isPro, isTrue);
+      expect(econ.adsRemoved, isTrue);
+      expect(econ.shouldShowAds, isFalse);
+      expect(econ.proXpBonusMultiplier, 1.5);
+    });
+
+    test('ranks current user accurately across all 4 Leaderboard categories', () async {
+      final stats = PlayerStatsService.instance;
+      await stats.resetStats();
+      await MonetizationService.instance.resetForTest();
+
+      await stats.recordPkMatchResult(1, rewardCoins: 80);
+      await stats.recordMatchPairsFinished(240);
+
+      expect(stats.pkWins, 1);
+      expect(stats.pkTrophies, 128);
+      expect(stats.bestMatchScore, 240);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'pk_champion').unlocked,
+        isTrue,
+      );
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'match_master').unlocked,
+        isTrue,
+      );
+
+      for (final cat in LeaderboardCategory.values) {
+        final list = await LeaderboardService.instance.getRankings(cat);
+        expect(list.length, greaterThanOrEqualTo(9));
+        expect(list.where((e) => e.isCurrentUser).length, 1);
+        for (int i = 1; i < list.length; i++) {
+          expect(list[i - 1].score, greaterThanOrEqualTo(list[i].score));
+        }
+      }
+    });
+
+    test('maps built-in words and colors to expressive visual cues', () async {
+      final allWords = await RandomWordService().getWordPool();
+      for (final w in allWords) {
+        final visual = WordVisualHelper.forWord(w.word, meaning: w.meaning);
+        expect(visual.symbol.trim().isNotEmpty, isTrue);
+      }
+      expect(WordVisualHelper.forWord('Emerald').isColorSwatch, isTrue);
+      expect(WordVisualHelper.forWord('Apple').symbol, '🍎');
+      expect(
+        WordVisualHelper.forWord('CustomUnknownWord', meaning: 'Quả lạ').symbol,
+        isNotEmpty,
+      );
+    });
+
+    test('AppRouter handles PK, Match Pairs, Leaderboard, and Shop routes safely', () {
+      for (final routeName in [
+        RouteNames.matchPairsView,
+        RouteNames.pkArenaView,
+        RouteNames.leaderboardView,
+        RouteNames.shopView,
+      ]) {
+        final route = AppRouter.onGenerateRoute(
+          RouteSettings(name: routeName, arguments: 'unexpected'),
+        );
+        expect(route, isA<CupertinoPageRoute<dynamic>>());
+      }
+    });
+  });
 }

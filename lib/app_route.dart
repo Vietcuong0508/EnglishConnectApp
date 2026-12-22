@@ -12,6 +12,10 @@ class RouteNames {
   static const speedBlitzView = "/speed-blitz";
   static const listeningView = "/listening";
   static const wordleView = "/wordle";
+  static const matchPairsView = "/match-pairs";
+  static const pkArenaView = "/pk-arena";
+  static const leaderboardView = "/leaderboard";
+  static const shopView = "/shop";
   static const settingsView = "/settings";
   static const profileView = "/profile";
   static const topicView = "/topic";
@@ -81,6 +85,26 @@ class AppRouter {
                 dailyMode: dailyMode,
               ),
         );
+      case RouteNames.matchPairsView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => MatchPairsScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.pkArenaView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => PkArenaScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.leaderboardView:
+        return CupertinoPageRoute(builder: (_) => const LeaderboardScreen());
+      case RouteNames.shopView:
+        return CupertinoPageRoute(builder: (_) => const ShopScreen());
       case RouteNames.settingsView:
         return CupertinoPageRoute(builder: (_) => const SettingsScreen());
       case RouteNames.profileView:

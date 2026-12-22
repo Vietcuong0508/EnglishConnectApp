@@ -6,6 +6,8 @@ import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -263,6 +265,15 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
             centerTitle: true,
             title: Text(Strings.modeBlitzTitle),
             actions: [
+              IconButton(
+                tooltip: Strings.howToPlay,
+                icon: const Icon(Icons.help_outline_rounded),
+                onPressed:
+                    () => ModeGuideSheet.show(
+                      context,
+                      GameModeType.speedBlitz,
+                    ),
+              ),
               IconButton(
                 tooltip: Strings.playAgain,
                 icon: const Icon(Icons.refresh_rounded),
@@ -543,18 +554,10 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                               alignment: Alignment.centerLeft,
                               child: Row(
                                 children: [
-                                  CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: theme.primaryColor
-                                        .withValues(alpha: 0.25),
-                                    child: Text(
-                                      String.fromCharCode(65 + index),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                        color: theme.textColor,
-                                      ),
-                                    ),
+                                  WordVisualCard(
+                                    word: option.word,
+                                    meaning: option.meaning,
+                                    size: WordVisualSize.compact,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(

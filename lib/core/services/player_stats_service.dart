@@ -1,4 +1,5 @@
 import 'package:english_connect/core/enums/word_difficulty.dart';
+import 'package:english_connect/core/services/monetization_service.dart';
 import 'package:english_connect/core/utils/wordle_logic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,7 +22,7 @@ class AchievementItem {
   });
 }
 
-/// Persisted player progression, XP, streaks, mode records, mastered vocabulary, and achievements.
+/// Persisted player progression, XP, streaks, mode records, PK trophies, mastered vocabulary, and achievements.
 class PlayerStatsService extends ChangeNotifier {
   static final PlayerStatsService instance = PlayerStatsService._internal();
   PlayerStatsService._internal();
@@ -41,6 +42,10 @@ class PlayerStatsService extends ChangeNotifier {
   static const String _bestBlitzScoreKey = 'player_best_blitz_score';
   static const String _dailyCompletedDateKey = 'player_daily_completed_date';
   static const String _dailyStreakKey = 'player_daily_streak';
+  static const String _pkTrophiesKey = 'player_pk_trophies';
+  static const String _pkWinsKey = 'player_pk_wins';
+  static const String _pkLossesKey = 'player_pk_losses';
+  static const String _bestMatchScoreKey = 'player_best_match_score';
 
   static const int maxPlayerNameLength = 24;
   static const int xpPerLevel = 100;
@@ -70,6 +75,10 @@ class PlayerStatsService extends ChangeNotifier {
   int _bestBlitzScore = 0;
   String _dailyCompletedDate = '';
   int _dailyStreak = 0;
+  int _pkTrophies = 100;
+  int _pkWins = 0;
+  int _pkLosses = 0;
+  int _bestMatchScore = 0;
   Set<String> _masteredWords = {};
 
   String get playerName => _playerName;
@@ -87,6 +96,10 @@ class PlayerStatsService extends ChangeNotifier {
   int get customWordsCreated => _customWordsCreated;
   int get bestBlitzScore => _bestBlitzScore;
   int get dailyStreak => _dailyStreak;
+  int get pkTrophies => _pkTrophies;
+  int get pkWins => _pkWins;
+  int get pkLosses => _pkLosses;
+  int get bestMatchScore => _bestMatchScore;
   bool get isDailyCompletedToday =>
       _dailyCompletedDate == formatDateKey(DateTime.now());
   Set<String> get masteredWords => Set<String>.unmodifiable(_masteredWords);
@@ -103,6 +116,13 @@ class PlayerStatsService extends ChangeNotifier {
     if (level >= 8) return 'rank_master';
     if (level >= 4) return 'rank_explorer';
     return 'rank_beginner';
+  }
+
+  String get pkLeagueKey {
+    if (_pkTrophies >= 500) return 'pk_league_diamond';
+    if (_pkTrophies >= 300) return 'pk_league_gold';
+    if (_pkTrophies >= 180) return 'pk_league_silver';
+    return 'pk_league_bronze';
   }
 
   bool isWordMastered(String word) =>
@@ -168,6 +188,22 @@ class PlayerStatsService extends ChangeNotifier {
       progress: (_dailyStreak / 1).clamp(0.0, 1.0),
     ),
     AchievementItem(
+      id: 'pk_champion',
+      titleKey: 'ach_pk_champion_title',
+      descriptionKey: 'ach_pk_champion_desc',
+      emoji: '⚔️',
+      unlocked: _pkWins >= 1,
+      progress: (_pkWins / 1).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
+      id: 'match_master',
+      titleKey: 'ach_match_master_title',
+      descriptionKey: 'ach_match_master_desc',
+      emoji: '🃏',
+      unlocked: _bestMatchScore >= 200,
+      progress: (_bestMatchScore / 200).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
       id: 'topic_creator',
       titleKey: 'ach_creator_title',
       descriptionKey: 'ach_creator_desc',
@@ -205,6 +241,10 @@ class PlayerStatsService extends ChangeNotifier {
       _bestBlitzScore = prefs.getInt(_bestBlitzScoreKey) ?? 0;
       _dailyCompletedDate = prefs.getString(_dailyCompletedDateKey) ?? '';
       _dailyStreak = prefs.getInt(_dailyStreakKey) ?? 0;
+      _pkTrophies = prefs.getInt(_pkTrophiesKey) ?? 100;
+      _pkWins = prefs.getInt(_pkWinsKey) ?? 0;
+      _pkLosses = prefs.getInt(_pkLossesKey) ?? 0;
+      _bestMatchScore = prefs.getInt(_bestMatchScoreKey) ?? 0;
       _masteredWords = (prefs.getStringList(_masteredKey) ?? const []).toSet();
       notifyListeners();
     } catch (e) {
@@ -230,6 +270,10 @@ class PlayerStatsService extends ChangeNotifier {
         prefs.setInt(_bestBlitzScoreKey, _bestBlitzScore),
         prefs.setString(_dailyCompletedDateKey, _dailyCompletedDate),
         prefs.setInt(_dailyStreakKey, _dailyStreak),
+        prefs.setInt(_pkTrophiesKey, _pkTrophies),
+        prefs.setInt(_pkWinsKey, _pkWins),
+        prefs.setInt(_pkLossesKey, _pkLosses),
+        prefs.setInt(_bestMatchScoreKey, _bestMatchScore),
         prefs.setStringList(_masteredKey, _masteredWords.toList()),
       ]);
     } catch (e) {
@@ -253,7 +297,7 @@ class PlayerStatsService extends ChangeNotifier {
     await _persist();
   }
 
-  /// Records a correct answer and returns XP earned for this word (scaled by difficulty).
+  /// Records a correct answer, awards coins, and returns XP earned (scaled by difficulty & PRO).
   Future<int> recordCorrectWord(
     String word, {
     bool usedHint = false,
@@ -275,8 +319,15 @@ class PlayerStatsService extends ChangeNotifier {
     final int newWordBonus = isNewMastery ? 5 : 0;
     final int rawXp =
         baseXp + (streakBonus > 0 ? streakBonus : 0) + newWordBonus;
-    final int earnedXp = (rawXp * difficulty.xpMultiplier).round();
+    final double totalMult =
+        difficulty.xpMultiplier *
+        MonetizationService.instance.proXpBonusMultiplier;
+    final int earnedXp = (rawXp * totalMult).round();
     _totalXp += earnedXp;
+
+    await MonetizationService.instance.addCoins(
+      difficulty == WordDifficulty.hard ? 8 : 5,
+    );
 
     notifyListeners();
     await _persist();
@@ -292,7 +343,8 @@ class PlayerStatsService extends ChangeNotifier {
 
   Future<void> recordRoundCompleted() async {
     _gamesCompleted++;
-    _totalXp += 30;
+    _totalXp += (30 * MonetizationService.instance.proXpBonusMultiplier).round();
+    await MonetizationService.instance.addCoins(25);
     notifyListeners();
     await _persist();
   }
@@ -304,9 +356,59 @@ class PlayerStatsService extends ChangeNotifier {
       _bestBlitzScore = score;
     }
     _totalXp += (score ~/ 5).clamp(10, 80);
+    await MonetizationService.instance.addCoins((score ~/ 10).clamp(5, 60));
     notifyListeners();
     await _persist();
     return isNewRecord;
+  }
+
+  Future<bool> recordMatchPairsFinished(int score) async {
+    _gamesCompleted++;
+    final isNewRecord = score > _bestMatchScore;
+    if (isNewRecord) {
+      _bestMatchScore = score;
+    }
+    _totalXp += (score ~/ 6).clamp(15, 70);
+    await MonetizationService.instance.addCoins((score ~/ 8).clamp(10, 60));
+    notifyListeners();
+    await _persist();
+    return isNewRecord;
+  }
+
+  /// Records a PK 1v1 match outcome (`1` = win, `0` = draw, `-1` = loss).
+  /// Returns trophy delta and coin reward.
+  Future<({int trophyDelta, int coinReward, int xpReward})> recordPkMatchResult(
+    int outcome, {
+    int rewardCoins = 60,
+  }) async {
+    _gamesCompleted++;
+    int trophyDelta;
+    int coins;
+    int xp;
+
+    if (outcome > 0) {
+      _pkWins++;
+      trophyDelta = 28;
+      coins = rewardCoins;
+      xp = 45;
+    } else if (outcome == 0) {
+      trophyDelta = 8;
+      coins = rewardCoins ~/ 2;
+      xp = 20;
+    } else {
+      _pkLosses++;
+      trophyDelta = -12;
+      coins = 10;
+      xp = 12;
+    }
+
+    _pkTrophies = (_pkTrophies + trophyDelta).clamp(0, 99999);
+    _totalXp += (xp * MonetizationService.instance.proXpBonusMultiplier).round();
+    await MonetizationService.instance.addCoins(coins);
+
+    notifyListeners();
+    await _persist();
+    return (trophyDelta: trophyDelta, coinReward: coins, xpReward: xp);
   }
 
   Future<int> recordDailyChallengeCompleted(String word) async {
@@ -325,9 +427,11 @@ class PlayerStatsService extends ChangeNotifier {
       _dailyCompletedDate = today;
       _gamesCompleted++;
       _totalXp += bonusXp;
+      await MonetizationService.instance.addCoins(40);
     } else {
       bonusXp = 15;
       _totalXp += bonusXp;
+      await MonetizationService.instance.addCoins(10);
     }
 
     final normalized = word.trim().toLowerCase();
@@ -367,6 +471,10 @@ class PlayerStatsService extends ChangeNotifier {
     _bestBlitzScore = 0;
     _dailyCompletedDate = '';
     _dailyStreak = 0;
+    _pkTrophies = 100;
+    _pkWins = 0;
+    _pkLosses = 0;
+    _bestMatchScore = 0;
     _masteredWords.clear();
     notifyListeners();
     await _persist();

@@ -300,65 +300,79 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.28),
-              borderRadius: BorderRadius.circular(16),
+              color: Colors.black.withValues(alpha: 0.30),
+              borderRadius: BorderRadius.circular(18),
             ),
-            child: Column(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (viewModel.currentWord != null)
-                      Container(
-                        margin: const EdgeInsets.only(right: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: viewModel.currentWord!.difficulty.color,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          viewModel.currentWord!.difficulty.cefrLabel,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    Flexible(
-                      child: Text(
-                        viewModel.currentWord == null
-                            ? ''
-                            : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          shadows: [
-                            Shadow(
-                              blurRadius: 2,
-                              color: Colors.black45,
-                              offset: Offset(1, 1),
+                if (viewModel.currentWord != null) ...[
+                  WordVisualCard(
+                    word: viewModel.currentWord!.word,
+                    meaning: viewModel.currentWord!.meaning,
+                    size: WordVisualSize.medium,
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (viewModel.currentWord != null)
+                            Container(
+                              margin: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: viewModel.currentWord!.difficulty.color,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                viewModel.currentWord!.difficulty.cefrLabel,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
                             ),
-                          ],
+                          Flexible(
+                            child: Text(
+                              viewModel.currentWord == null
+                                  ? ''
+                                  : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                shadows: [
+                                  Shadow(
+                                    blurRadius: 2,
+                                    color: Colors.black45,
+                                    offset: Offset(1, 1),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        Strings.tapOrDragHint,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Colors.white.withValues(alpha: 0.85),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  Strings.tapOrDragHint,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.white.withValues(alpha: 0.85),
+                    ],
                   ),
                 ),
               ],
@@ -717,6 +731,15 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       : "${Strings.level} ${viewModel.currentLevel + 1}/${viewModel.words.length}",
                 ),
                 actions: [
+                  IconButton(
+                    tooltip: Strings.howToPlay,
+                    icon: const Icon(Icons.help_outline_rounded),
+                    onPressed:
+                        () => ModeGuideSheet.show(
+                          context,
+                          GameModeType.classic,
+                        ),
+                  ),
                   IconButton(
                     tooltip: Strings.suggest,
                     icon: const Icon(Icons.lightbulb_rounded),

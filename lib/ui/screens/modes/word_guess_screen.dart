@@ -5,6 +5,8 @@ import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -288,6 +290,15 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
               ),
               actions: [
                 IconButton(
+                  tooltip: Strings.howToPlay,
+                  icon: const Icon(Icons.help_outline_rounded),
+                  onPressed:
+                      () => ModeGuideSheet.show(
+                        context,
+                        GameModeType.wordle,
+                      ),
+                ),
+                IconButton(
                   tooltip: Strings.pronounce,
                   icon: const Icon(Icons.volume_up_rounded),
                   onPressed: _speakTargetWord,
@@ -354,12 +365,19 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                                 ),
                                 child: Row(
                                   children: [
-                                    Icon(
-                                      Icons.lightbulb_rounded,
-                                      color: Colors.amber.shade700,
-                                      size: 20,
-                                    ),
-                                    const SizedBox(width: 8),
+                                    if (_targetModel != null)
+                                      WordVisualCard(
+                                        word: _targetModel!.word,
+                                        meaning: _targetModel!.meaning,
+                                        size: WordVisualSize.compact,
+                                      )
+                                    else
+                                      Icon(
+                                        Icons.lightbulb_rounded,
+                                        color: Colors.amber.shade700,
+                                        size: 22,
+                                      ),
+                                    const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
                                         '${Strings.wordleMeaningHint}: ${_targetModel?.meaning ?? ''}',

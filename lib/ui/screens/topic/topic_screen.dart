@@ -217,16 +217,31 @@ class _TopicScreenState extends State<TopicScreen> {
                                             horizontal: 8,
                                             vertical: 4,
                                           ),
-                                      leading: Icon(
-                                        mastered
-                                            ? Icons.check_circle_rounded
-                                            : Icons.circle_outlined,
-                                        color:
-                                            mastered
-                                                ? Colors.green.shade600
-                                                : theme.iconColor.withValues(
-                                                  alpha: 0.45,
+                                      leading: Stack(
+                                        clipBehavior: Clip.none,
+                                        children: [
+                                          WordVisualCard(
+                                            word: w.word,
+                                            meaning: w.meaning,
+                                            size: WordVisualSize.compact,
+                                          ),
+                                          if (mastered)
+                                            Positioned(
+                                              right: -4,
+                                              bottom: -4,
+                                              child: Container(
+                                                decoration: const BoxDecoration(
+                                                  color: Colors.white,
+                                                  shape: BoxShape.circle,
                                                 ),
+                                                child: Icon(
+                                                  Icons.check_circle_rounded,
+                                                  size: 16,
+                                                  color: Colors.green.shade600,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                       title: Wrap(
                                         crossAxisAlignment:
