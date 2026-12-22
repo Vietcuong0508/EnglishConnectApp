@@ -487,4 +487,100 @@ void main() {
       }
     });
   });
+
+  group('Pronunciation, Word Search, Boss Rush & New Routes', () {
+    test('evaluateSpokenAnswer scores natural What Is This sentences accurately', () {
+      final exact = evaluateSpokenAnswer('Apple', 'apple');
+      expect(exact.scorePercent, 100);
+      expect(exact.passed, isTrue);
+
+      final sentence = evaluateSpokenAnswer('It is an apple!', 'Apple');
+      expect(sentence.scorePercent, 100);
+      expect(sentence.passed, isTrue);
+
+      final compound = evaluateSpokenAnswer('pine apple', 'Pineapple');
+      expect(compound.scorePercent, 100);
+      expect(compound.passed, isTrue);
+
+      final wrong = evaluateSpokenAnswer('banana', 'elephant');
+      expect(wrong.passed, isFalse);
+    });
+
+    test('WordSearchGenerator produces solvable 8x8 puzzles with accurate straight-line paths', () async {
+      final pool = await RandomWordService().getWordPool();
+      final puzzle = WordSearchGenerator.generate(pool, size: 8, maxWords: 5);
+
+      expect(puzzle.size, 8);
+      expect(puzzle.grid.length, 8);
+      expect(puzzle.placedWords.length, 5);
+
+      for (final placed in puzzle.placedWords) {
+        final spelled = placed.cells
+            .map((c) => puzzle.grid[c.row][c.col])
+            .join();
+        expect(spelled, placed.normalized);
+        final line = WordSearchGenerator.straightLineCells(
+          placed.cells.first,
+          placed.cells.last,
+        );
+        expect(line, placed.cells);
+      }
+
+      // Non-straight diagonal should return empty list
+      expect(
+        WordSearchGenerator.straightLineCells(
+          const GridCell(0, 0),
+          const GridCell(2, 1),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('records Speaking & Boss Rush progression and Shield consumption', () async {
+      final stats = PlayerStatsService.instance;
+      final econ = MonetizationService.instance;
+      await stats.resetStats();
+      await econ.resetForTest();
+
+      for (final w in ['Apple', 'Dog', 'Cat', 'Red', 'Car']) {
+        await stats.recordPronunciationCorrect(w);
+      }
+      expect(stats.wordsSpokenCount, 5);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'speak_pro').unlocked,
+        isTrue,
+      );
+
+      expect(econ.streakFreezes, 1);
+      expect(await econ.consumeStreakFreeze(), isTrue);
+      expect(econ.streakFreezes, 0);
+      expect(await econ.consumeStreakFreeze(), isFalse);
+
+      final reward = await stats.recordBossRushFinished(
+        stagesCleared: 10,
+        defeatedFinalBoss: true,
+      );
+      expect(reward.coins, 120);
+      expect(stats.bossClears, 1);
+      expect(stats.bestBossStage, 10);
+      expect(
+        stats.achievements.firstWhere((a) => a.id == 'boss_slayer').unlocked,
+        isTrue,
+      );
+    });
+
+    test('AppRouter handles Speak, WordSearch, SentenceBuilder, and BossRush routes safely', () {
+      for (final routeName in [
+        RouteNames.speakPictureView,
+        RouteNames.wordSearchView,
+        RouteNames.sentenceBuilderView,
+        RouteNames.bossRushView,
+      ]) {
+        final route = AppRouter.onGenerateRoute(
+          RouteSettings(name: routeName, arguments: 'unexpected'),
+        );
+        expect(route, isA<CupertinoPageRoute<dynamic>>());
+      }
+    });
+  });
 }

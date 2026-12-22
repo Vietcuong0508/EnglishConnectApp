@@ -3,9 +3,20 @@ import 'package:english_connect/core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-enum GameModeType { classic, speedBlitz, listening, wordle, matchPairs, pkArena }
+enum GameModeType {
+  classic,
+  speedBlitz,
+  listening,
+  wordle,
+  matchPairs,
+  pkArena,
+  speakPicture,
+  wordSearch,
+  sentenceBuilder,
+  bossRush,
+}
 
-/// Interactive, illustrated How-to-Play guide modal for each of the 6 game modes.
+/// Interactive, illustrated How-to-Play guide modal for all 10 game modes.
 class ModeGuideSheet extends StatelessWidget {
   final GameModeType mode;
 
@@ -20,7 +31,7 @@ class ModeGuideSheet extends StatelessWidget {
     );
   }
 
-  /// Displays a tabbed overview sheet so users can browse guides for all 6 modes from Home.
+  /// Displays a tabbed overview sheet so users can browse guides for all 10 modes from Home.
   static Future<void> showAllModes(BuildContext context) {
     return showModalBottomSheet<void>(
       context: context,
@@ -33,6 +44,7 @@ class ModeGuideSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
+    final ui = ResponsiveUi.of(context);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -72,21 +84,23 @@ class ModeGuideSheet extends StatelessWidget {
                 const SizedBox(height: 14),
                 _ModeGuideContent(mode: mode, theme: theme),
                 const SizedBox(height: 18),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _accentFor(mode, theme),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                SizedBox(
+                  height: ui.buttonHeight,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _accentFor(mode, theme),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                     ),
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    Strings.guideGotIt,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      Strings.guideGotIt,
+                      style: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -112,6 +126,14 @@ class ModeGuideSheet extends StatelessWidget {
         return Colors.teal.shade600;
       case GameModeType.pkArena:
         return Colors.purple.shade700;
+      case GameModeType.speakPicture:
+        return Colors.pink.shade600;
+      case GameModeType.wordSearch:
+        return Colors.blue.shade600;
+      case GameModeType.sentenceBuilder:
+        return Colors.amber.shade800;
+      case GameModeType.bossRush:
+        return Colors.red.shade700;
     }
   }
 }
@@ -124,12 +146,20 @@ class _AllModesGuideSheet extends StatefulWidget {
 }
 
 class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
-  GameModeType _selected = GameModeType.pkArena;
+  GameModeType _selected = GameModeType.bossRush;
 
   String _chipLabel(GameModeType mode) {
     switch (mode) {
+      case GameModeType.bossRush:
+        return '🐉 ${Strings.modeBossShort}';
+      case GameModeType.speakPicture:
+        return '🎙️ ${Strings.modeSpeakShort}';
       case GameModeType.pkArena:
         return '⚔️ ${Strings.modePkShort}';
+      case GameModeType.wordSearch:
+        return '🔍 ${Strings.modeWordSearchShort}';
+      case GameModeType.sentenceBuilder:
+        return '✍️ ${Strings.modeSentenceShort}';
       case GameModeType.matchPairs:
         return '🃏 ${Strings.modeMatchShort}';
       case GameModeType.wordle:
@@ -148,11 +178,11 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
     final theme = context.watch<ThemeManager>().currentTheme;
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 600),
+        constraints: const BoxConstraints(maxWidth: 620),
         child: Container(
           margin: const EdgeInsets.fromLTRB(12, 32, 12, 12),
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.85,
+            maxHeight: MediaQuery.of(context).size.height * 0.86,
           ),
           decoration: BoxDecoration(
             color: theme.cardColor,
@@ -203,7 +233,11 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
                 child: Row(
                   children: [
                     for (final mode in const [
+                      GameModeType.bossRush,
+                      GameModeType.speakPicture,
                       GameModeType.pkArena,
+                      GameModeType.wordSearch,
+                      GameModeType.sentenceBuilder,
                       GameModeType.matchPairs,
                       GameModeType.wordle,
                       GameModeType.speedBlitz,
@@ -323,11 +357,98 @@ class _ModeGuideContent extends StatelessWidget {
           tip: 'guide_pk_tip'.tr(),
           accent: Colors.purple.shade700,
         );
+      case GameModeType.speakPicture:
+        return (
+          emoji: '🎙️',
+          title: Strings.modeSpeakTitle,
+          steps: [
+            'guide_speak_s1'.tr(),
+            'guide_speak_s2'.tr(),
+            'guide_speak_s3'.tr(),
+          ],
+          tip: 'guide_speak_tip'.tr(),
+          accent: Colors.pink.shade600,
+        );
+      case GameModeType.wordSearch:
+        return (
+          emoji: '🔍',
+          title: Strings.modeWordSearchTitle,
+          steps: [
+            'guide_word_search_s1'.tr(),
+            'guide_word_search_s2'.tr(),
+            'guide_word_search_s3'.tr(),
+          ],
+          tip: 'guide_word_search_tip'.tr(),
+          accent: Colors.blue.shade600,
+        );
+      case GameModeType.sentenceBuilder:
+        return (
+          emoji: '✍️',
+          title: Strings.modeSentenceTitle,
+          steps: [
+            'guide_sentence_s1'.tr(),
+            'guide_sentence_s2'.tr(),
+            'guide_sentence_s3'.tr(),
+          ],
+          tip: 'guide_sentence_tip'.tr(),
+          accent: Colors.amber.shade800,
+        );
+      case GameModeType.bossRush:
+        return (
+          emoji: '🐉',
+          title: Strings.modeBossTitle,
+          steps: [
+            'guide_boss_s1'.tr(),
+            'guide_boss_s2'.tr(),
+            'guide_boss_s3'.tr(),
+          ],
+          tip: 'guide_boss_tip'.tr(),
+          accent: Colors.red.shade700,
+        );
     }
   }
 
   Widget _buildVisualDemo(Color accent) {
     switch (mode) {
+      case GameModeType.speakPicture:
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _miniPill('🍎 What is this?', Colors.pink.shade600),
+            _miniPill('🎙️ "Apple"', Colors.purple.shade700),
+            _miniPill('✅ 100%', Colors.green.shade700),
+          ],
+        );
+      case GameModeType.wordSearch:
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _miniTile('C', Colors.blue.shade600),
+            _miniTile('A', Colors.blue.shade600),
+            _miniTile('T', Colors.blue.shade600),
+            _miniTile('X', Colors.blueGrey.shade300),
+            const SizedBox(width: 8),
+            const Text('🐱', style: TextStyle(fontSize: 22)),
+          ],
+        );
+      case GameModeType.sentenceBuilder:
+        return _miniPill(
+          '🍎 "An [ apple ] a day..."',
+          Colors.amber.shade900,
+        );
+      case GameModeType.bossRush:
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _miniPill('🐉 HP 1000', Colors.red.shade700),
+            _miniPill('💥 CRIT x2', Colors.amber.shade800),
+            _miniPill('🎁 +120 🪙', Colors.green.shade700),
+          ],
+        );
       case GameModeType.wordle:
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -532,7 +653,9 @@ class _ModeGuideContent extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.amber.withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.4)),
+            border: Border.all(
+              color: Colors.amber.shade700.withValues(alpha: 0.4),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

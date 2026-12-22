@@ -46,6 +46,9 @@ class PlayerStatsService extends ChangeNotifier {
   static const String _pkWinsKey = 'player_pk_wins';
   static const String _pkLossesKey = 'player_pk_losses';
   static const String _bestMatchScoreKey = 'player_best_match_score';
+  static const String _wordsSpokenKey = 'player_words_spoken';
+  static const String _bossClearsKey = 'player_boss_clears';
+  static const String _bestBossStageKey = 'player_best_boss_stage';
 
   static const int maxPlayerNameLength = 24;
   static const int xpPerLevel = 100;
@@ -79,6 +82,9 @@ class PlayerStatsService extends ChangeNotifier {
   int _pkWins = 0;
   int _pkLosses = 0;
   int _bestMatchScore = 0;
+  int _wordsSpokenCount = 0;
+  int _bossClears = 0;
+  int _bestBossStage = 0;
   Set<String> _masteredWords = {};
 
   String get playerName => _playerName;
@@ -100,6 +106,9 @@ class PlayerStatsService extends ChangeNotifier {
   int get pkWins => _pkWins;
   int get pkLosses => _pkLosses;
   int get bestMatchScore => _bestMatchScore;
+  int get wordsSpokenCount => _wordsSpokenCount;
+  int get bossClears => _bossClears;
+  int get bestBossStage => _bestBossStage;
   bool get isDailyCompletedToday =>
       _dailyCompletedDate == formatDateKey(DateTime.now());
   Set<String> get masteredWords => Set<String>.unmodifiable(_masteredWords);
@@ -204,6 +213,22 @@ class PlayerStatsService extends ChangeNotifier {
       progress: (_bestMatchScore / 200).clamp(0.0, 1.0),
     ),
     AchievementItem(
+      id: 'speak_pro',
+      titleKey: 'ach_speak_pro_title',
+      descriptionKey: 'ach_speak_pro_desc',
+      emoji: '🎙️',
+      unlocked: _wordsSpokenCount >= 5,
+      progress: (_wordsSpokenCount / 5).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
+      id: 'boss_slayer',
+      titleKey: 'ach_boss_slayer_title',
+      descriptionKey: 'ach_boss_slayer_desc',
+      emoji: '🐉',
+      unlocked: _bossClears >= 1,
+      progress: (_bossClears / 1).clamp(0.0, 1.0),
+    ),
+    AchievementItem(
       id: 'topic_creator',
       titleKey: 'ach_creator_title',
       descriptionKey: 'ach_creator_desc',
@@ -245,6 +270,9 @@ class PlayerStatsService extends ChangeNotifier {
       _pkWins = prefs.getInt(_pkWinsKey) ?? 0;
       _pkLosses = prefs.getInt(_pkLossesKey) ?? 0;
       _bestMatchScore = prefs.getInt(_bestMatchScoreKey) ?? 0;
+      _wordsSpokenCount = prefs.getInt(_wordsSpokenKey) ?? 0;
+      _bossClears = prefs.getInt(_bossClearsKey) ?? 0;
+      _bestBossStage = prefs.getInt(_bestBossStageKey) ?? 0;
       _masteredWords = (prefs.getStringList(_masteredKey) ?? const []).toSet();
       notifyListeners();
     } catch (e) {
@@ -274,6 +302,9 @@ class PlayerStatsService extends ChangeNotifier {
         prefs.setInt(_pkWinsKey, _pkWins),
         prefs.setInt(_pkLossesKey, _pkLosses),
         prefs.setInt(_bestMatchScoreKey, _bestMatchScore),
+        prefs.setInt(_wordsSpokenKey, _wordsSpokenCount),
+        prefs.setInt(_bossClearsKey, _bossClears),
+        prefs.setInt(_bestBossStageKey, _bestBossStage),
         prefs.setStringList(_masteredKey, _masteredWords.toList()),
       ]);
     } catch (e) {
@@ -458,6 +489,36 @@ class PlayerStatsService extends ChangeNotifier {
     await _persist();
   }
 
+  Future<int> recordPronunciationCorrect(
+    String word, {
+    WordDifficulty difficulty = WordDifficulty.easy,
+  }) async {
+    _wordsSpokenCount++;
+    return recordCorrectWord(word, difficulty: difficulty);
+  }
+
+  Future<({int coins, int xp})> recordBossRushFinished({
+    required int stagesCleared,
+    required bool defeatedFinalBoss,
+  }) async {
+    _gamesCompleted++;
+    if (stagesCleared > _bestBossStage) {
+      _bestBossStage = stagesCleared;
+    }
+    if (defeatedFinalBoss) {
+      _bossClears++;
+    }
+    final int baseCoins = defeatedFinalBoss ? 120 : (stagesCleared * 8).clamp(10, 75);
+    final int baseXp = defeatedFinalBoss ? 100 : (stagesCleared * 8).clamp(10, 70);
+    final int totalXpGain =
+        (baseXp * MonetizationService.instance.proXpBonusMultiplier).round();
+    _totalXp += totalXpGain;
+    await MonetizationService.instance.addCoins(baseCoins);
+    notifyListeners();
+    await _persist();
+    return (coins: baseCoins, xp: totalXpGain);
+  }
+
   Future<void> resetStats() async {
     _totalXp = 0;
     _wordsSolved = 0;
@@ -475,6 +536,9 @@ class PlayerStatsService extends ChangeNotifier {
     _pkWins = 0;
     _pkLosses = 0;
     _bestMatchScore = 0;
+    _wordsSpokenCount = 0;
+    _bossClears = 0;
+    _bestBossStage = 0;
     _masteredWords.clear();
     notifyListeners();
     await _persist();

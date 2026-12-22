@@ -47,10 +47,188 @@ class _GameModesScreenState extends State<GameModesScreen> {
     }
   }
 
+  Map<String, dynamic> get _navArgs => {
+    'topicName': _selectedTopicName,
+    'difficulty': _selectedDifficulty,
+  };
+
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
     final stats = context.watch<PlayerStatsService>();
+    final ui = ResponsiveUi.of(context);
+
+    final modeCards = <Widget>[
+      // 1. What is this? Pronunciation Speaking Mode
+      _ModeCard(
+        emoji: '🎙️',
+        title: Strings.modeSpeakTitle,
+        description: Strings.modeSpeakDesc,
+        accentColor: Colors.pink.shade600,
+        badgeText: '🎙️ Voice • Visual',
+        theme: theme,
+        onHelp:
+            () => ModeGuideSheet.show(context, GameModeType.speakPicture),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.speakPictureView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 2. 1v1 PK Arena
+      _ModeCard(
+        emoji: '⚔️',
+        title: Strings.modePkTitle,
+        description: Strings.modePkDesc,
+        accentColor: Colors.purple.shade700,
+        badgeText: '🏆 ${stats.pkTrophies} • 1v1',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.pkArena),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.pkArenaView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 3. Word Search 8x8 (Top Store)
+      _ModeCard(
+        emoji: '🔍',
+        title: Strings.modeWordSearchTitle,
+        description: Strings.modeWordSearchDesc,
+        accentColor: Colors.blue.shade600,
+        badgeText: '⭐ ${Strings.topStoreBadge}',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.wordSearch),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.wordSearchView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 4. Sentence Context Builder (Top Store)
+      _ModeCard(
+        emoji: '✍️',
+        title: Strings.modeSentenceTitle,
+        description: Strings.modeSentenceDesc,
+        accentColor: Colors.amber.shade800,
+        badgeText: '⭐ ${Strings.topStoreBadge}',
+        theme: theme,
+        onHelp:
+            () => ModeGuideSheet.show(context, GameModeType.sentenceBuilder),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.sentenceBuilderView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 5. Match Pairs Madness
+      _ModeCard(
+        emoji: '🃏',
+        title: Strings.modeMatchTitle,
+        description: Strings.modeMatchDesc,
+        accentColor: Colors.teal.shade600,
+        badgeText:
+            stats.bestMatchScore > 0
+                ? '🏆 ${Strings.bestScore}: ${stats.bestMatchScore}'
+                : '3 Waves • Visual',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.matchPairs),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.matchPairsView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 6. Daily Wordle Challenge
+      _ModeCard(
+        emoji: '🧩',
+        title: Strings.modeWordleTitle,
+        description: Strings.modeWordleDesc,
+        accentColor: Colors.green.shade600,
+        badgeText:
+            stats.isDailyCompletedToday
+                ? '✓ ${Strings.dailyDoneBadge}'
+                : '🔥 ${Strings.dailyChallenge}',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.wordle),
+        onTap: () {
+          Navigator.pushNamed(
+            context,
+            RouteNames.wordleView,
+            arguments: {
+              'topicName': _selectedTopicName,
+              'difficulty': _selectedDifficulty,
+              'dailyMode':
+                  _selectedTopicName == null && _selectedDifficulty == null,
+            },
+          );
+        },
+      ),
+
+      // 7. 60s Speed Blitz
+      _ModeCard(
+        emoji: '⚡',
+        title: Strings.modeBlitzTitle,
+        description: Strings.modeBlitzDesc,
+        accentColor: Colors.deepOrange.shade600,
+        badgeText:
+            stats.bestBlitzScore > 0
+                ? '🏆 ${Strings.bestScore}: ${stats.bestBlitzScore}'
+                : '60s • x3 Combo',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.speedBlitz),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.speedBlitzView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 8. Listening Quiz (3 Hearts)
+      _ModeCard(
+        emoji: '🎧',
+        title: Strings.modeListeningTitle,
+        description: Strings.modeListeningDesc,
+        accentColor: Colors.indigo.shade600,
+        badgeText: '❤️❤️❤️ Audio + 🐢',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.listening),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.listeningView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 9. Classic Word Connect
+      _ModeCard(
+        emoji: '🎯',
+        title: Strings.modeClassicTitle,
+        description: Strings.modeClassicDesc,
+        accentColor: theme.iconColor,
+        badgeText: _selectedDifficulty?.cefrLabel ?? 'A1–C1',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.classic),
+        onTap:
+            () => Navigator.pushNamed(
+              context,
+              RouteNames.gameView,
+              arguments: _navArgs,
+            ),
+      ),
+    ];
 
     return Stack(
       children: [
@@ -86,14 +264,21 @@ class _GameModesScreenState extends State<GameModesScreen> {
                 Expanded(
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 680),
+                      constraints: BoxConstraints(
+                        maxWidth: ui.modeGridColumns > 1 ? 940 : 680,
+                      ),
                       child: ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+                        padding: EdgeInsets.fromLTRB(
+                          ui.horizontalPadding,
+                          8,
+                          ui.horizontalPadding,
+                          20,
+                        ),
                         children: [
                           Text(
                             Strings.chooseModeSubtitle,
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: ui.fontSize(15),
                               fontWeight: FontWeight.w600,
                               color: theme.textColor.withValues(alpha: 0.85),
                             ),
@@ -151,8 +336,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
                                       selected: isSelected,
                                       onSelected: (_) {
                                         setState(
-                                          () =>
-                                              _selectedTopicName = topic.name,
+                                          () => _selectedTopicName = topic.name,
                                         );
                                       },
                                     ),
@@ -163,168 +347,27 @@ class _GameModesScreenState extends State<GameModesScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Mode 1: 1v1 PK Arena (Online-Ready)
-                          _ModeCard(
-                            emoji: '⚔️',
-                            title: Strings.modePkTitle,
-                            description: Strings.modePkDesc,
-                            accentColor: Colors.purple.shade700,
-                            badgeText: '🏆 ${stats.pkTrophies} • 1v1',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.pkArena,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.pkArenaView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                },
-                              );
-                            },
-                          ),
+                          // FEATURED SPECIAL MODE HERO BANNER: Boss Rush Tower!
+                          _buildSpecialBossBanner(context, stats, ui),
+                          const SizedBox(height: 16),
 
-                          // Mode 2: Match Pairs Madness
-                          _ModeCard(
-                            emoji: '🃏',
-                            title: Strings.modeMatchTitle,
-                            description: Strings.modeMatchDesc,
-                            accentColor: Colors.teal.shade600,
-                            badgeText:
-                                stats.bestMatchScore > 0
-                                    ? '🏆 ${Strings.bestScore}: ${stats.bestMatchScore}'
-                                    : '3 Waves • Visual',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.matchPairs,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.matchPairsView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                },
-                              );
-                            },
-                          ),
-
-                          // Mode 3: Daily Wordle Challenge
-                          _ModeCard(
-                            emoji: '🧩',
-                            title: Strings.modeWordleTitle,
-                            description: Strings.modeWordleDesc,
-                            accentColor: Colors.green.shade600,
-                            badgeText:
-                                stats.isDailyCompletedToday
-                                    ? '✓ ${Strings.dailyDoneBadge}'
-                                    : '🔥 ${Strings.dailyChallenge}',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.wordle,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.wordleView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                  'dailyMode':
-                                      _selectedTopicName == null &&
-                                      _selectedDifficulty == null,
-                                },
-                              );
-                            },
-                          ),
-
-                          // Mode 4: 60s Speed Blitz
-                          _ModeCard(
-                            emoji: '⚡',
-                            title: Strings.modeBlitzTitle,
-                            description: Strings.modeBlitzDesc,
-                            accentColor: Colors.deepOrange.shade600,
-                            badgeText:
-                                stats.bestBlitzScore > 0
-                                    ? '🏆 ${Strings.bestScore}: ${stats.bestBlitzScore}'
-                                    : '60s • x3 Combo',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.speedBlitz,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.speedBlitzView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                },
-                              );
-                            },
-                          ),
-
-                          // Mode 5: Listening Quiz (3 Hearts)
-                          _ModeCard(
-                            emoji: '🎧',
-                            title: Strings.modeListeningTitle,
-                            description: Strings.modeListeningDesc,
-                            accentColor: Colors.indigo.shade600,
-                            badgeText: '❤️❤️❤️ Audio + 🐢',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.listening,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.listeningView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                },
-                              );
-                            },
-                          ),
-
-                          // Mode 6: Classic Word Connect
-                          _ModeCard(
-                            emoji: '🎯',
-                            title: Strings.modeClassicTitle,
-                            description: Strings.modeClassicDesc,
-                            accentColor: theme.iconColor,
-                            badgeText:
-                                _selectedDifficulty?.cefrLabel ?? 'A1–C1',
-                            theme: theme,
-                            onHelp:
-                                () => ModeGuideSheet.show(
-                                  context,
-                                  GameModeType.classic,
-                                ),
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                RouteNames.gameView,
-                                arguments: {
-                                  'topicName': _selectedTopicName,
-                                  'difficulty': _selectedDifficulty,
-                                },
-                              );
-                            },
-                          ),
+                          // Responsive 1-col (phone) or 2-col (tablet/desktop) grid
+                          if (ui.modeGridColumns > 1)
+                            Wrap(
+                              spacing: 14,
+                              runSpacing: 0,
+                              children:
+                                  modeCards
+                                      .map(
+                                        (card) => SizedBox(
+                                          width: 440,
+                                          child: card,
+                                        ),
+                                      )
+                                      .toList(),
+                            )
+                          else
+                            ...modeCards,
                         ],
                       ),
                     ),
@@ -336,6 +379,141 @@ class _GameModesScreenState extends State<GameModesScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildSpecialBossBanner(
+    BuildContext context,
+    PlayerStatsService stats,
+    ResponsiveUi ui,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.red.shade700,
+            Colors.deepOrange.shade700,
+            Colors.amber.shade800,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.red.withValues(alpha: 0.38),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () {
+            Navigator.pushNamed(
+              context,
+              RouteNames.bossRushView,
+              arguments: _navArgs,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text('🐉', style: TextStyle(fontSize: 36)),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.amber.shade300,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '✨ ${Strings.specialModeBadge}',
+                              style: const TextStyle(
+                                color: Colors.black87,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          if (stats.bestBossStage > 0)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black26,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '${Strings.bossStage} ${stats.bestBossStage}/10',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        Strings.modeBossTitle,
+                        style: TextStyle(
+                          fontSize: ui.fontSize(17.5),
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        Strings.modeBossDesc,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: Strings.howToPlay,
+                  icon: const Icon(
+                    Icons.help_outline_rounded,
+                    color: Colors.white,
+                  ),
+                  onPressed:
+                      () => ModeGuideSheet.show(context, GameModeType.bossRush),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -386,7 +564,7 @@ class _ModeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+            padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
             child: Row(
               children: [
                 Container(
@@ -412,7 +590,7 @@ class _ModeCard extends StatelessWidget {
                           Text(
                             title,
                             style: TextStyle(
-                              fontSize: 16.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: theme.textColor,
                             ),

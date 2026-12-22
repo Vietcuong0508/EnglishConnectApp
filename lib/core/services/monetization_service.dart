@@ -160,6 +160,14 @@ class MonetizationService extends ChangeNotifier {
     return true;
   }
 
+  Future<bool> consumeStreakFreeze() async {
+    if (_streakFreezes <= 0) return false;
+    _streakFreezes -= 1;
+    notifyListeners();
+    await _persist();
+    return true;
+  }
+
   /// Watches a rewarded ad (with daily anti-abuse cap) and grants coins.
   Future<bool> claimRewardedAdCoins() async {
     if (remainingRewardedAdsToday <= 0) return false;

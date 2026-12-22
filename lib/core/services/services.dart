@@ -7,3 +7,4 @@ export 'game_settings_service.dart';
 export 'player_stats_service.dart';
 export 'monetization_service.dart';
 export 'leaderboard_service.dart';
+export 'speech_recognition_service.dart';

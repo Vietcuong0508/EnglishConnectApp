@@ -14,6 +14,10 @@ class RouteNames {
   static const wordleView = "/wordle";
   static const matchPairsView = "/match-pairs";
   static const pkArenaView = "/pk-arena";
+  static const speakPictureView = "/speak-picture";
+  static const wordSearchView = "/word-search";
+  static const sentenceBuilderView = "/sentence-builder";
+  static const bossRushView = "/boss-rush";
   static const leaderboardView = "/leaderboard";
   static const shopView = "/shop";
   static const settingsView = "/settings";
@@ -97,6 +101,38 @@ class AppRouter {
         return CupertinoPageRoute(
           builder:
               (_) => PkArenaScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.speakPictureView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => SpeakPictureScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.wordSearchView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => WordSearchScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.sentenceBuilderView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => SentenceBuilderScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.bossRushView:
+        return CupertinoPageRoute(
+          builder:
+              (_) => BossRushScreen(
                 topicName: _extractTopicName(arguments),
                 difficulty: _extractDifficulty(arguments),
               ),

@@ -1,7 +1,7 @@
 import 'package:english_connect/core/utils/word_visual_helper.dart';
 import 'package:flutter/material.dart';
 
-enum WordVisualSize { compact, medium, large }
+enum WordVisualSize { compact, medium, large, hero }
 
 /// Renders a vivid associative visual badge or real color orb for any vocabulary word.
 class WordVisualCard extends StatelessWidget {
@@ -19,33 +19,39 @@ class WordVisualCard extends StatelessWidget {
   double get _dimension {
     switch (size) {
       case WordVisualSize.compact:
-        return 36;
+        return 38;
       case WordVisualSize.medium:
-        return 52;
+        return 54;
       case WordVisualSize.large:
-        return 74;
+        return 78;
+      case WordVisualSize.hero:
+        return 126;
     }
   }
 
   double get _fontSize {
     switch (size) {
       case WordVisualSize.compact:
-        return 19;
+        return 20;
       case WordVisualSize.medium:
-        return 27;
+        return 28;
       case WordVisualSize.large:
-        return 38;
+        return 42;
+      case WordVisualSize.hero:
+        return 68;
     }
   }
 
   double get _radius {
     switch (size) {
       case WordVisualSize.compact:
-        return 10;
+        return 11;
       case WordVisualSize.medium:
         return 15;
       case WordVisualSize.large:
         return 22;
+      case WordVisualSize.hero:
+        return 30;
     }
   }
 
