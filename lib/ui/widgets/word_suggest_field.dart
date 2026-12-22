@@ -28,7 +28,10 @@ class WordSuggestField extends StatefulWidget {
 }
 
 class _WordSuggestFieldState extends State<WordSuggestField> {
+  static const int _maxCacheEntries = 50;
+
   final FocusNode _focusNode = FocusNode();
+  final FocusNode _keyboardFocusNode = FocusNode(skipTraversal: true);
   final LayerLink _layerLink = LayerLink();
 
   OverlayEntry? _overlayEntry;
@@ -37,27 +40,40 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
   List<String> _suggestions = [];
   bool _loading = false;
   int _selectedIndex = -1;
+  int _requestSeq = 0;
 
-  // small cache
+  // Bounded in-memory cache
   final Map<String, List<String>> _cache = {};
 
   @override
   void initState() {
     super.initState();
-    _focusNode.addListener(() {
-      if (!_focusNode.hasFocus) {
-        _removeOverlay();
-      } else if (_suggestions.isNotEmpty)
-        _showOverlay();
-    });
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      _removeOverlay();
+    } else if (_suggestions.isNotEmpty) {
+      _showOverlay();
+    }
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
     _removeOverlay();
+    _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
+    _keyboardFocusNode.dispose();
     super.dispose();
+  }
+
+  void _putCache(String key, List<String> values) {
+    if (_cache.length >= _maxCacheEntries && !_cache.containsKey(key)) {
+      _cache.remove(_cache.keys.first);
+    }
+    _cache[key] = values;
   }
 
   void _onTextChanged(String v) {
@@ -71,51 +87,40 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
   Future<void> _fetchSuggestions(String q) async {
     final trimmed = q.trim();
     if (trimmed.isEmpty) {
-      _clearSuggestions(); // Dùng hàm tiện ích cho gọn
+      _requestSeq++;
+      _clearSuggestions();
       return;
     }
 
-    // 1. Kiểm tra Cache trước
-    if (_cache.containsKey(trimmed)) {
+    final cacheKey = trimmed.toLowerCase();
+    if (_cache.containsKey(cacheKey)) {
       if (mounted) {
         setState(() {
-          _suggestions = _cache[trimmed]!;
+          _suggestions = _cache[cacheKey]!;
           _loading = false;
           _selectedIndex = -1;
         });
-        _showOverlay();
+        if (_focusNode.hasFocus && _suggestions.isNotEmpty) {
+          _showOverlay();
+        } else {
+          _removeOverlay();
+        }
       }
       return;
     }
 
+    final requestId = ++_requestSeq;
     if (mounted) setState(() => _loading = true);
 
     try {
-      // 2. Gọi API
-      final list = await DatamuseService.suggestByPrefix(
+      final filteredList = await DatamuseService.suggestByPrefix(
         trimmed,
-        max:
-            widget.maxSuggestions +
-            10, // Lấy dư ra chút để bù cho các từ bị lọc
+        max: widget.maxSuggestions,
       );
 
-      if (!mounted) return;
+      if (!mounted || requestId != _requestSeq) return;
 
-      // ---------------------------------------------------------
-      // ✅ 3. ÁP DỤNG BỘ LỌC: CHỈ LẤY TỪ ĐƠN (KHÔNG DẤU CÁCH)
-      // ---------------------------------------------------------
-      final filteredList =
-          list
-              .where((word) {
-                final w = word.trim();
-                // Loại bỏ từ có dấu cách (cụm từ) và các ký tự lạ nếu cần
-                return w.isNotEmpty && !w.contains(' ');
-              })
-              .take(widget.maxSuggestions)
-              .toList(); // Cắt đúng số lượng cần hiển thị
-
-      // Lưu vào cache list đã lọc
-      _cache[trimmed] = filteredList;
+      _putCache(cacheKey, filteredList);
 
       setState(() {
         _suggestions = filteredList;
@@ -129,7 +134,7 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
         _removeOverlay();
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || requestId != _requestSeq) return;
       _clearSuggestions();
     }
   }
@@ -180,7 +185,7 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
 
   void _showOverlay() {
     _removeOverlay();
-    if (_suggestions.isEmpty) return;
+    if (_suggestions.isEmpty || !mounted) return;
 
     final overlay = Overlay.of(context);
 
@@ -202,13 +207,13 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.12),
+              color: Colors.black.withValues(alpha: 0.12),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
           ],
           border: Border.all(
-            color: theme.dividerColor.withOpacity(0.6),
+            color: theme.dividerColor.withValues(alpha: 0.6),
             width: 0.6,
           ),
         );
@@ -238,23 +243,21 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
                       separatorBuilder:
                           (_, __) => Divider(
                             height: 1,
-                            color: theme.dividerColor.withOpacity(0.12),
+                            color: theme.dividerColor.withValues(alpha: 0.12),
                           ),
                       itemBuilder: (context, index) {
                         final s = _suggestions[index];
                         final isSelected = index == _selectedIndex;
                         return InkWell(
-                          onTap: () {
-                            _selectSuggestion(index);
-                          },
+                          onTap: () => _selectSuggestion(index),
                           child: Container(
                             height: widget.itemHeight,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             alignment: Alignment.centerLeft,
                             color:
                                 isSelected
-                                    ? theme.colorScheme.primary.withOpacity(
-                                      0.08,
+                                    ? theme.colorScheme.primary.withValues(
+                                      alpha: 0.08,
                                     )
                                     : Colors.transparent,
                             child: _highlightText(
@@ -295,12 +298,14 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
   void _selectSuggestion(int index) {
     if (index < 0 || index >= _suggestions.length) return;
     final s = _suggestions[index];
-    widget.controller.text = s;
-    widget.controller.selection = TextSelection.fromPosition(
-      TextPosition(offset: s.length),
-    );
-    widget.onSelected?.call(s);
     _clearSuggestions();
+    widget.onSelected?.call(s);
+    if (widget.controller.text != s) {
+      widget.controller.text = s;
+      widget.controller.selection = TextSelection.fromPosition(
+        TextPosition(offset: s.length),
+      );
+    }
     _focusNode.requestFocus();
   }
 
@@ -309,11 +314,11 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
     final theme = Theme.of(context);
     return CompositedTransformTarget(
       link: _layerLink,
-      child: RawKeyboardListener(
-        focusNode: FocusNode(),
-        onKey: (event) {
+      child: KeyboardListener(
+        focusNode: _keyboardFocusNode,
+        onKeyEvent: (event) {
           if (_suggestions.isEmpty) return;
-          if (event is RawKeyDownEvent) {
+          if (event is KeyDownEvent) {
             if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
               setState(() {
                 _selectedIndex = (_selectedIndex + 1) % _suggestions.length;
@@ -328,7 +333,6 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
               });
               _showOverlay();
             } else if (event.logicalKey == LogicalKeyboardKey.enter) {
-              // hardware keyboard enter -> choose highlight if navigated
               if (_selectedIndex >= 0 && _selectedIndex < _suggestions.length) {
                 _selectSuggestion(_selectedIndex);
               }
@@ -338,8 +342,10 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
         child: TextField(
           controller: widget.controller,
           focusNode: _focusNode,
+          maxLength: 30,
           decoration: InputDecoration(
             hintText: widget.hintText,
+            counterText: '',
             filled: true,
             fillColor:
                 theme.inputDecorationTheme.fillColor ?? theme.canvasColor,
@@ -358,7 +364,7 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
             ),
           ),
           textInputAction: TextInputAction.done,
-          onChanged: (v) => _onTextChanged(v),
+          onChanged: _onTextChanged,
           onTap: () {
             if (!_focusNode.hasFocus) _focusNode.requestFocus();
             if (_suggestions.isNotEmpty) _showOverlay();

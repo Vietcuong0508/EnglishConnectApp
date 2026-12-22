@@ -1,5 +1,4 @@
 import 'dart:async';
-// Đã xóa import http và dart:convert
 
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -28,26 +27,26 @@ class _AddWordPopupState extends State<AddWordPopup> {
   // Cờ để biết code đang tự điền, tránh trigger listener
   bool _isAutoFillingMeaning = false;
   bool _isAutoFillingPronunciation = false;
+  bool _isProgrammaticWordUpdate = false;
 
+  int _lookupSeq = 0;
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
 
-    // Lắng nghe khi người dùng gõ từ vựng
     wordController.addListener(() {
+      if (_isProgrammaticWordUpdate) return;
       _onWordChangedDebounced(wordController.text);
     });
 
-    // Lắng nghe khi người dùng sửa tay phần Nghĩa
     meaningController.addListener(() {
       if (!_isAutoFillingMeaning) {
         _userEditedMeaning = true;
       }
     });
 
-    // Lắng nghe khi người dùng sửa tay phần Phiên âm
     pronunciationController.addListener(() {
       if (!_isAutoFillingPronunciation) {
         _userEditedPronunciation = true;
@@ -69,10 +68,7 @@ class _AddWordPopupState extends State<AddWordPopup> {
     _debounce = Timer(const Duration(milliseconds: 450), () {
       final text = value.trim();
       if (text.isEmpty) return;
-
-      // Gọi song song cả 2 logic nếu chưa bị sửa tay
-      if (!_userEditedMeaning) _fillShortMeaning(text);
-      if (!_userEditedPronunciation) _fillPronunciation(text);
+      _lookupWordMetadata(text);
     });
   }
 
@@ -88,14 +84,27 @@ class _AddWordPopupState extends State<AddWordPopup> {
     );
   }
 
-  // --- GỌI LOGIC TỪ VIEWMODEL ---
+  Future<void> _lookupWordMetadata(String word) async {
+    final requestId = ++_lookupSeq;
+    final tasks = <Future<void>>[];
 
-  Future<void> _fillShortMeaning(String word) async {
+    if (!_userEditedMeaning) {
+      tasks.add(_fillShortMeaning(word, requestId));
+    }
+    if (!_userEditedPronunciation) {
+      tasks.add(_fillPronunciation(word, requestId));
+    }
+
+    if (tasks.isNotEmpty) {
+      await Future.wait(tasks);
+    }
+  }
+
+  Future<void> _fillShortMeaning(String word, int requestId) async {
     if (!mounted) return;
-    // Gọi hàm từ ViewModel bằng context.read
     final vn = await context.read<TopicViewModel>().fetchTranslation(word);
 
-    if (!mounted) return;
+    if (!mounted || requestId != _lookupSeq) return;
 
     if (vn != null && vn.isNotEmpty) {
       if (!_userEditedMeaning) {
@@ -108,12 +117,11 @@ class _AddWordPopupState extends State<AddWordPopup> {
     }
   }
 
-  Future<void> _fillPronunciation(String word) async {
+  Future<void> _fillPronunciation(String word, int requestId) async {
     if (!mounted) return;
-    // Gọi hàm từ ViewModel bằng context.read
     final p = await context.read<TopicViewModel>().fetchPronunciation(word);
 
-    if (!mounted) return;
+    if (!mounted || requestId != _lookupSeq) return;
 
     if (p != null && p.isNotEmpty) {
       if (!_userEditedPronunciation) {
@@ -127,25 +135,26 @@ class _AddWordPopupState extends State<AddWordPopup> {
   }
 
   Future<void> _onSelectedSuggestion(String selected) async {
+    _debounce?.cancel();
+    _isProgrammaticWordUpdate = true;
     wordController.text = selected;
     wordController.selection = TextSelection.fromPosition(
       TextPosition(offset: selected.length),
     );
+    _isProgrammaticWordUpdate = false;
 
     _userEditedMeaning = false;
     _userEditedPronunciation = false;
 
-    await _fillShortMeaning(selected);
-    await _fillPronunciation(selected);
+    await _lookupWordMetadata(selected);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
 
-    return BaseView<TopicViewModel>(
-      // ViewModel đã được init ở màn hình cha hoặc load ở đây
-      onViewModelReady: (vm) => vm.loadTopics(),
+    // Reuse parent TopicViewModel passed via ChangeNotifierProvider.value
+    return Consumer<TopicViewModel>(
       builder: (context, viewModel, _) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
@@ -157,30 +166,23 @@ class _AddWordPopupState extends State<AddWordPopup> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Ô nhập từ vựng
                 WordSuggestField(
                   controller: wordController,
                   hintText: Strings.vocabulary,
-                  onSelected: (s) => _onSelectedSuggestion(s),
+                  onSelected: _onSelectedSuggestion,
                 ),
-
                 const SizedBox(height: 12),
-
-                // Ô nhập phiên âm
                 TextField(
                   controller: pronunciationController,
+                  maxLength: TopicViewModel.maxPronunciationLength,
                   decoration: InputDecoration(labelText: Strings.pronunciation),
-                  onChanged: (_) => _userEditedPronunciation = true,
                 ),
-
                 const SizedBox(height: 12),
-
-                // Ô nhập nghĩa
                 TextField(
                   controller: meaningController,
+                  maxLength: TopicViewModel.maxMeaningLength,
                   maxLines: 4,
                   decoration: InputDecoration(labelText: Strings.meaning),
-                  onChanged: (_) => _userEditedMeaning = true,
                 ),
               ],
             ),
@@ -208,23 +210,35 @@ class _AddWordPopupState extends State<AddWordPopup> {
                   return;
                 }
 
-                // Gọi hàm thêm từ (viewModel lấy từ BaseView builder)
-                await viewModel.addWordToTopic(
-                  topicId: widget.topic.id,
-                  word: word,
-                  pronunciation: pronunciation,
-                  meaning: meaning,
-                );
+                try {
+                  await viewModel.addWordToTopic(
+                    topicId: widget.topic.id,
+                    word: word,
+                    pronunciation: pronunciation,
+                    meaning: meaning,
+                  );
 
-                wordController.clear();
-                pronunciationController.clear();
-                meaningController.clear();
+                  _debounce?.cancel();
+                  _isProgrammaticWordUpdate = true;
+                  wordController.clear();
+                  _isProgrammaticWordUpdate = false;
 
-                _userEditedMeaning = false;
-                _userEditedPronunciation = false;
+                  _isAutoFillingPronunciation = true;
+                  pronunciationController.clear();
+                  _isAutoFillingPronunciation = false;
 
-                if (context.mounted) {
-                  _showMsg(Strings.addVocabularySuccess);
+                  _isAutoFillingMeaning = true;
+                  meaningController.clear();
+                  _isAutoFillingMeaning = false;
+
+                  _userEditedMeaning = false;
+                  _userEditedPronunciation = false;
+
+                  if (context.mounted) {
+                    _showMsg(Strings.addVocabularySuccess);
+                  }
+                } catch (_) {
+                  _showMsg(Strings.pleaseEnterFullInformation);
                 }
               },
               child: Text(

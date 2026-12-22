@@ -1,13 +1,12 @@
 import 'dart:math';
+import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:confetti/confetti.dart';
 
 class GameScreen extends StatefulWidget {
-  // Bỏ tham số randomWord, để ViewModel tự lo
   const GameScreen({super.key, this.topicName});
   final String? topicName;
 
@@ -22,6 +21,13 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late Animation<double> _shakeAnimation;
   late ConfettiController _leftController;
   late ConfettiController _rightController;
+
+  // Kept in State instead of build() so the progress bar subtree is not recreated every frame.
+  final GlobalKey _progressBarKey = GlobalKey();
+  // Isolates pointer-move repaints to CustomPaint instead of rebuilding the whole Scaffold.
+  final ValueNotifier<Offset?> _dragPositionNotifier = ValueNotifier<Offset?>(
+    null,
+  );
 
   @override
   void initState() {
@@ -54,28 +60,14 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _shakeController.dispose();
     _leftController.dispose();
     _rightController.dispose();
+    _dragPositionNotifier.dispose();
     super.dispose();
   }
 
-  // --- 1. HÀM VẼ VÒNG TRÒN CHỮ CÁI (ĐÃ TỐI ƯU SIZE) ---
-  List<Widget> _buildLetterCircle(
-    Size screenSize,
-    List<String> letters,
-    Map<int, GlobalKey> keyMap,
-    List<int> selectedIndexes,
-  ) {
-    final int count = letters.length;
-
-    // Tự động chỉnh bán kính vòng tròn lớn dựa trên số lượng từ
-    double radiusFactor = count > 6 ? 0.35 : 0.28;
-    final double radius =
-        min(screenSize.width, screenSize.height) * radiusFactor;
-    final center = Offset(screenSize.width / 2, (screenSize.height - 100) / 2);
-    final themeColor = context.watch<ThemeManager>().currentTheme;
-
-    // Tự động chỉnh kích thước ô chữ
-    double itemSize;
-    double fontSize;
+  ({Offset center, double radius, double itemSize, double fontSize})
+  _computeCircleMetrics(Size screenSize, int count) {
+    final double itemSize;
+    final double fontSize;
     if (count <= 4) {
       itemSize = 70.0;
       fontSize = 32.0;
@@ -87,29 +79,76 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       fontSize = 24.0;
     }
 
+    // Reserve vertical space for top progress bar (~88px) and bottom prompt + AppBar (~150px).
+    const double topBand = 88.0;
+    const double bottomBand = 150.0;
+    final double playableHeight = max(
+      140.0,
+      screenSize.height - topBand - bottomBand,
+    );
+    final double radiusFactor = count > 6 ? 0.35 : 0.28;
+    final double preferredRadius =
+        min(screenSize.width, screenSize.height) * radiusFactor;
+    final double maxSafeRadius = max(
+      40.0,
+      min(screenSize.width, playableHeight) / 2 - itemSize / 2 - 12.0,
+    );
+    final double radius = min(preferredRadius, maxSafeRadius);
+    final center = Offset(screenSize.width / 2, topBand + playableHeight / 2);
+
+    return (
+      center: center,
+      radius: radius,
+      itemSize: itemSize,
+      fontSize: fontSize,
+    );
+  }
+
+  bool _isInProgressBarArea(Offset position) {
+    final box =
+        _progressBarKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null) {
+      final barPosition = box.localToGlobal(Offset.zero);
+      return (barPosition & box.size).contains(position);
+    }
+    return false;
+  }
+
+  List<Widget> _buildLetterCircle(
+    Size screenSize,
+    ThemeColors themeColor,
+    List<String> letters,
+    Map<int, GlobalKey> keyMap,
+    List<int> selectedIndexes,
+  ) {
+    final int count = letters.length;
+    if (count == 0) return const [];
+
+    final metrics = _computeCircleMetrics(screenSize, count);
+    final selectedSet = selectedIndexes.toSet();
+
     return List.generate(count, (i) {
+      final key = keyMap.putIfAbsent(i, GlobalKey.new);
       return letterCircleWidget(
         letters[i],
         i,
         count,
-        center,
-        radius,
-        itemSize,
-        fontSize,
-        selected: selectedIndexes.contains(i),
+        metrics.center,
+        metrics.radius,
+        metrics.itemSize,
+        metrics.fontSize,
+        selected: selectedSet.contains(i),
         celebrationAnimation: _celebrationAnimation,
         shakeAnimation: _shakeAnimation,
-        keyWidget: keyMap[i] ?? GlobalKey(),
+        keyWidget: key,
         backgroundColor: themeColor.primaryColor,
         textColor: themeColor.textColor,
       );
     });
   }
 
-  // --- 2. CÁC POPUP (ĐÃ SỬA LỖI THOÁT GAME) ---
-  // Lưu ý: Đã xóa lệnh Navigator.pop() ở đây vì CustomPopup của bạn đã tự đóng rồi.
-
   void _showSuccessPopup(String result, GameViewModel viewModel) {
+    if (!mounted) return;
     _leftController.play();
     _rightController.play();
     showDialog(
@@ -126,7 +165,6 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     "${Strings.pronounce}: ${viewModel.currentWord?.pronunciation ?? ''}",
                 currentLevel: viewModel.currentLevel + 1,
                 totalLevels: viewModel.words.length,
-                // ✅ Chỉ gọi logic game, CustomPopup sẽ tự đóng
                 onBtnLeft: () {
                   viewModel.nextLevel();
                 },
@@ -149,11 +187,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _showErrorPopup(String result, GameViewModel viewModel) {
+    if (!mounted) return;
     showDialog(
       context: context,
       builder:
           (_) => CustomPopup(
-            titleText: "Thử lại !",
+            titleText: "${Strings.tryAgain} !",
             titleColor: Colors.red,
             icon: Icons.close_rounded,
             iconColor: Colors.red,
@@ -161,7 +200,6 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             result: result,
             currentLevel: viewModel.currentLevel + 1,
             totalLevels: viewModel.words.length,
-            // ✅ Chỉ gọi logic game
             onBtnRight: () {
               viewModel.resetLevel();
             },
@@ -171,6 +209,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   void _showSuggestPopup(String result, GameViewModel viewModel) {
+    if (!mounted) return;
     showDialog(
       context: context,
       builder:
@@ -181,7 +220,6 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             result: result,
             currentLevel: viewModel.currentLevel + 1,
             totalLevels: viewModel.words.length,
-            // ✅ Để null hoặc hàm rỗng, CustomPopup tự đóng
             onBtnRight: () {},
             onContentIcon: () async {
               await viewModel.speakWord();
@@ -191,34 +229,42 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- 3. BUILD UI CHÍNH ---
-
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
+    final screenSize = MediaQuery.sizeOf(context);
     final themeColor = context.watch<ThemeManager>().currentTheme;
-    final GlobalKey progressBarKey = GlobalKey();
-
-    bool isInProgressBarArea(Offset position) {
-      final box =
-          progressBarKey.currentContext?.findRenderObject() as RenderBox?;
-      if (box != null) {
-        final barPosition = box.localToGlobal(Offset.zero);
-        return (barPosition & box.size).contains(position);
-      }
-      return false;
-    }
 
     return BaseView<GameViewModel>(
       onViewModelReady: (viewModel) async {
-        // ✅ QUAN TRỌNG: Reset và load dữ liệu mới tại đây
         await viewModel.initGame(widget.topicName);
       },
       builder: (context, viewModel, _) {
-        if (viewModel.words.isEmpty) {
+        if (viewModel.isLoading) {
           return Container(
             decoration: BoxDecoration(gradient: themeColor.backgroundGradient),
             child: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (viewModel.words.isEmpty) {
+          return Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: themeColor.backgroundGradient,
+                ),
+              ),
+              Scaffold(
+                backgroundColor: Colors.transparent,
+                appBar: AppBar(backgroundColor: Colors.transparent),
+                body: Center(
+                  child: Text(
+                    Strings.pleaseEnterFullInformation,
+                    style: TextStyle(color: themeColor.textColor, fontSize: 16),
+                  ),
+                ),
+              ),
+            ],
           );
         }
 
@@ -241,10 +287,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   IconButton(
                     icon: const Icon(Icons.lightbulb_rounded),
                     onPressed:
-                        () => _showSuggestPopup(
-                          viewModel.currentWord!.word,
-                          viewModel,
-                        ),
+                        viewModel.currentWord != null
+                            ? () => _showSuggestPopup(
+                              viewModel.currentWord!.word,
+                              viewModel,
+                            )
+                            : null,
                   ),
                   IconButton(
                     icon: const Icon(Icons.skip_previous),
@@ -255,7 +303,10 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   ),
                   IconButton(
                     icon: const Icon(Icons.refresh),
-                    onPressed: () => viewModel.resetLevel(),
+                    onPressed: () {
+                      _dragPositionNotifier.value = null;
+                      viewModel.resetLevel();
+                    },
                   ),
                   IconButton(
                     icon: const Icon(Icons.skip_next),
@@ -271,101 +322,102 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 height: screenSize.height,
                 child: Listener(
                   onPointerDown: (details) {
-                    if (isInProgressBarArea(details.position)) return;
+                    if (_isInProgressBarArea(details.position)) return;
                   },
                   onPointerMove: (details) {
-                    if (isInProgressBarArea(details.position)) return;
+                    if (_isInProgressBarArea(details.position)) return;
                     final localPosition = details.localPosition;
+                    final count = viewModel.letters.length;
 
-                    for (int i = 0; i < viewModel.letters.length; i++) {
-                      final key = viewModel.keyMap[i] ?? GlobalKey();
+                    for (int i = 0; i < count; i++) {
+                      if (viewModel.selectedIndexes.contains(i)) continue;
+                      final key = viewModel.keyMap[i];
                       final box =
-                          key.currentContext?.findRenderObject() as RenderBox?;
+                          key?.currentContext?.findRenderObject() as RenderBox?;
                       if (box != null) {
                         final position = box.localToGlobal(Offset.zero);
                         final rect = position & box.size;
 
-                        if (rect.contains(details.position) &&
-                            !viewModel.selectedIndexes.contains(i)) {
-                          // Logic tính toán vị trí tâm (phải khớp với _buildLetterCircle)
-                          final int count = viewModel.letters.length;
-                          double radiusFactor = count > 6 ? 0.35 : 0.28;
-                          final double radius =
-                              min(screenSize.width, screenSize.height) *
-                              radiusFactor;
-                          final center = Offset(
-                            screenSize.width / 2,
-                            (screenSize.height - 100) / 2,
+                        if (rect.contains(details.position)) {
+                          final metrics = _computeCircleMetrics(
+                            screenSize,
+                            count,
                           );
                           final angle = (-pi / 2) + (2 * pi / count) * i;
                           final letterCenter = Offset(
-                            center.dx + radius * cos(angle),
-                            center.dy + radius * sin(angle),
+                            metrics.center.dx + metrics.radius * cos(angle),
+                            metrics.center.dy + metrics.radius * sin(angle),
                           );
 
                           HapticFeedback.selectionClick();
                           setState(() {
                             viewModel.selectedIndexes.add(i);
                             viewModel.points.add(letterCenter);
-                            viewModel.currentDragPosition = localPosition;
                           });
+                          _dragPositionNotifier.value = localPosition;
                           return;
                         }
                       }
                     }
-                    setState(
-                      () => viewModel.currentDragPosition = localPosition,
-                    );
+                    _dragPositionNotifier.value = localPosition;
                   },
                   onPointerUp: (details) {
-                    if (isInProgressBarArea(details.position)) return;
+                    if (_isInProgressBarArea(details.position)) return;
 
-                    String result = viewModel.getSelectedWord();
+                    final String result = viewModel.getSelectedWord();
 
                     if (viewModel.isCorrectAnswer()) {
                       viewModel.playSoundCorrect();
                       _celebrationController.forward().then((_) {
+                        if (!mounted) return;
                         _celebrationController.reset();
                         _showSuccessPopup(result, viewModel);
                       });
                     } else if (viewModel.selectedIndexes.isNotEmpty) {
                       viewModel.playSoundWrong();
-                      _shakeController.forward().then(
-                        (_) => _shakeController.reset(),
-                      );
+                      _shakeController.forward().then((_) {
+                        if (!mounted) return;
+                        _shakeController.reset();
+                      });
                       _showErrorPopup(result, viewModel);
                     }
-                    setState(() => viewModel.currentDragPosition = null);
+                    _dragPositionNotifier.value = null;
                   },
                   child: Stack(
                     children: [
                       Positioned.fill(
                         child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: PathPainter(
-                              viewModel.points,
-                              viewModel.currentDragPosition,
-                              lineColor: themeColor.primaryColor,
-                              shadowColor: themeColor.shadowColor,
-                              dotColor: themeColor.primaryColor.withOpacity(
-                                0.5,
-                              ),
-                              dotBorderColor: themeColor.primaryColor,
+                          child: RepaintBoundary(
+                            child: ValueListenableBuilder<Offset?>(
+                              valueListenable: _dragPositionNotifier,
+                              builder: (_, dragPosition, __) {
+                                return CustomPaint(
+                                  painter: PathPainter(
+                                    List<Offset>.unmodifiable(viewModel.points),
+                                    dragPosition,
+                                    lineColor: themeColor.primaryColor,
+                                    shadowColor: themeColor.shadowColor,
+                                    dotColor: themeColor.primaryColor
+                                        .withValues(alpha: 0.5),
+                                    dotBorderColor: themeColor.primaryColor,
+                                  ),
+                                  size: Size.infinite,
+                                );
+                              },
                             ),
-                            size: Size.infinite,
                           ),
                         ),
                       ),
-                      // Gọi hàm build vòng tròn đã tối ưu
                       ..._buildLetterCircle(
                         screenSize,
+                        themeColor,
                         viewModel.letters,
                         viewModel.keyMap,
                         viewModel.selectedIndexes,
                       ),
                       levelProgressWidget(
                         viewModel,
-                        progressBarKey,
+                        _progressBarKey,
                         context,
                         themeColor,
                       ),

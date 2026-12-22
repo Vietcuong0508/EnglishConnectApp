@@ -84,14 +84,12 @@ class _HomeScreenState extends State<HomeScreen>
     final theme = context.watch<ThemeManager>().currentTheme;
 
     return BaseView<HomeViewModel>(
-      onViewModelReady: (viewModel) async {
-        await viewModel.loadRandomWords();
-      },
+      onViewModelReady: (_) {},
       builder: (context, viewModel, _) {
         return Scaffold(
           body: Stack(
             children: [
-              SizedBox.expand(
+              const SizedBox.expand(
                 child: RiveAnimation.asset(
                   'assets/animations/big_ben_english.riv',
                   fit: BoxFit.cover,
@@ -104,11 +102,7 @@ class _HomeScreenState extends State<HomeScreen>
                   scale: _scaleAnimation,
                   child: GestureDetector(
                     onTap: () {
-                      Navigator.pushNamed(
-                        context,
-                        '/game',
-                        arguments: {"randomWord": viewModel.selectedWords},
-                      );
+                      Navigator.pushNamed(context, '/game');
                     },
                     child: Container(
                       width: 100,

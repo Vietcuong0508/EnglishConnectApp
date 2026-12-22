@@ -19,13 +19,11 @@ class _AddTopicPopupState extends State<AddTopicPopup> {
   @override
   void initState() {
     super.initState();
-    // Khởi tạo controller để quản lý text
     nameController = TextEditingController();
     descController = TextEditingController();
 
-    // Reset dữ liệu cũ trong ViewModel (nếu có) khi mở popup
-    // Dùng addPostFrameCallback để gọi sau khi widget build xong
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final vm = context.read<TopicViewModel>();
       vm.setTopicName("");
       vm.setDescription("");
@@ -43,8 +41,6 @@ class _AddTopicPopupState extends State<AddTopicPopup> {
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
 
-    // ✅ SỬA LỖI: Thay BaseView bằng Consumer
-    // Vì ViewModel đã được truyền từ TopicScreen vào rồi
     return Consumer<TopicViewModel>(
       builder: (context, viewModel, _) {
         return AlertDialog(
@@ -58,13 +54,14 @@ class _AddTopicPopupState extends State<AddTopicPopup> {
             children: [
               TextField(
                 controller: nameController,
+                maxLength: TopicViewModel.maxTopicNameLength,
                 decoration: InputDecoration(labelText: Strings.topicName),
-                // Vẫn gọi hàm này để ViewModel cập nhật biến isValid()
                 onChanged: viewModel.setTopicName,
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: descController,
+                maxLength: TopicViewModel.maxTopicDescLength,
                 decoration: InputDecoration(
                   labelText: Strings.topicDescription,
                 ),
@@ -86,19 +83,16 @@ class _AddTopicPopupState extends State<AddTopicPopup> {
                 backgroundColor: theme.buttonColor,
                 foregroundColor: Colors.white,
               ),
-              // Nút Add sẽ enable/disable dựa trên isValid() của ViewModel
               onPressed:
                   viewModel.isValid()
                       ? () async {
-                        // Lấy giá trị trực tiếp từ controller cho chính xác
                         final name = nameController.text.trim();
                         final desc = descController.text.trim();
 
                         final newTopic = await viewModel.addTopic(name, desc);
 
                         if (context.mounted) {
-                          Navigator.pop(context, true); // Đóng popup Add Topic
-                          // Gọi callback để mở tiếp popup Add Word
+                          Navigator.pop(context, true);
                           widget.onTopicAdded(newTopic);
                         }
                       }

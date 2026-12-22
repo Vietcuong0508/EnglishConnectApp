@@ -21,6 +21,8 @@ class _TopicScreenState extends State<TopicScreen> {
         await viewModel.loadTopics();
       },
       builder: (context, viewModel, _) {
+        final topics = viewModel.topics;
+
         return Stack(
           children: [
             Container(
@@ -33,13 +35,11 @@ class _TopicScreenState extends State<TopicScreen> {
                 title: Text(Strings.topic),
               ),
               body: ListView.builder(
-                itemCount: viewModel.topics.length + 1,
+                itemCount: topics.length + 1,
                 itemBuilder: (context, index) {
-                  if (index < viewModel.topics.length) {
-                    final topic = viewModel.topics[index];
-                    final isLocal = viewModel.localTopics.any(
-                      (t) => t.id == topic.id,
-                    );
+                  if (index < topics.length) {
+                    final topic = topics[index];
+                    final isLocal = viewModel.isLocalTopic(topic.id);
 
                     return isLocal
                         ? Dismissible(
@@ -92,13 +92,11 @@ class _TopicScreenState extends State<TopicScreen> {
                           ),
                           child: GestureDetector(
                             onLongPress: () {
-                              // --- SỬA LỖI 1: Truyền ViewModel vào Dialog ---
                               showDialog(
                                 context: context,
                                 builder:
                                     (_) => ChangeNotifierProvider.value(
-                                      value:
-                                          viewModel, // <--- Truyền instance hiện tại vào đây
+                                      value: viewModel,
                                       child: AddWordPopup(topic: topic),
                                     ),
                               );
@@ -130,29 +128,23 @@ class _TopicScreenState extends State<TopicScreen> {
                           },
                         );
                   } else {
-                    // Nút thêm chủ đề
                     return CustomButton(
                       icon: Icons.add,
                       title: Strings.addTopic,
                       onPressed: () async {
-                        // Mở popup thêm Topic
-                        final result = await showDialog<bool>(
+                        await showDialog<bool>(
                           context: context,
-                          // Lưu ý: AddTopicPopup cũng cần Provider nếu nó gọi logic addTopic
-                          // Ở đây tôi cũng bọc luôn cho chắc chắn
                           builder:
                               (_) => ChangeNotifierProvider.value(
                                 value: viewModel,
                                 child: AddTopicPopup(
                                   onTopicAdded: (newTopic) {
-                                    // Khi topic được thêm xong, mở popup AddWord
+                                    if (!context.mounted) return;
                                     showDialog(
                                       context: context,
                                       builder: (_) {
-                                        // --- SỬA LỖI 2: Truyền ViewModel vào Dialog ---
                                         return ChangeNotifierProvider.value(
-                                          value:
-                                              viewModel, // <--- Truyền instance hiện tại vào đây
+                                          value: viewModel,
                                           child: AddWordPopup(topic: newTopic),
                                         );
                                       },
@@ -161,10 +153,6 @@ class _TopicScreenState extends State<TopicScreen> {
                                 ),
                               ),
                         );
-
-                        if (result == true) {
-                          await viewModel.loadTopics();
-                        }
                       },
                     );
                   }

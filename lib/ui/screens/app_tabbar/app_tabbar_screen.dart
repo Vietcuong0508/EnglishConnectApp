@@ -15,6 +15,7 @@ class AppTabbarScreen extends StatefulWidget {
 class _AppTabbarScreenState extends State<AppTabbarScreen>
     with TickerProviderStateMixin {
   late MotionTabBarController _motionTabBarController;
+  VoidCallback? _animationListener;
 
   @override
   void initState() {
@@ -28,6 +29,9 @@ class _AppTabbarScreenState extends State<AppTabbarScreen>
 
   @override
   void dispose() {
+    if (_animationListener != null) {
+      _motionTabBarController.animation?.removeListener(_animationListener!);
+    }
     _motionTabBarController.dispose();
     super.dispose();
   }
@@ -42,13 +46,14 @@ class _AppTabbarScreenState extends State<AppTabbarScreen>
             _motionTabBarController.index != viewModel.tabbarSelected.index) {
           _motionTabBarController.index = viewModel.tabbarSelected.index;
         }
-        _motionTabBarController.animation!.addListener(() {
+        _animationListener = () {
           final newIndex = _motionTabBarController.index;
           final newTab = AppTabbarExt.getAppTabbar(newIndex);
           if (viewModel.tabbarSelected != newTab) {
             viewModel.setTabbarSelected(newTab, isNeedNotify: false);
           }
-        });
+        };
+        _motionTabBarController.animation?.addListener(_animationListener!);
       },
       builder: (context, viewModel, _) {
         if (_motionTabBarController.index != viewModel.tabbarSelected.index) {

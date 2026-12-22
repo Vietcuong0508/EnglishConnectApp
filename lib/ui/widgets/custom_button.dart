@@ -67,8 +67,8 @@ class CustomButton extends StatelessWidget {
                         description!,
                         style: TextStyle(
                           color:
-                              textColor?.withOpacity(0.7) ??
-                              theme.textColor.withOpacity(0.7),
+                              textColor?.withValues(alpha: 0.7) ??
+                              theme.textColor.withValues(alpha: 0.7),
                           fontSize: 14,
                         ),
                       ),

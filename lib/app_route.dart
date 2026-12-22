@@ -1,4 +1,3 @@
-import 'package:english_connect/models/model.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -15,14 +14,17 @@ class RouteNames {
 
 class AppRouter {
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    dynamic arguments = settings.arguments;
+    final Object? arguments = settings.arguments;
     switch (settings.name) {
       case RouteNames.tabbarView:
         return CupertinoPageRoute(builder: (_) => const AppTabbarScreen());
       case RouteNames.homeView:
         return CupertinoPageRoute(builder: (_) => const HomeScreen());
       case RouteNames.gameView:
-        final String? topicName = arguments['topicName'];
+        String? topicName;
+        if (arguments is Map && arguments['topicName'] is String) {
+          topicName = arguments['topicName'] as String;
+        }
         return CupertinoPageRoute(
           builder: (_) => GameScreen(topicName: topicName),
         );
@@ -31,11 +33,7 @@ class AppRouter {
       case RouteNames.profileView:
         return CupertinoPageRoute(builder: (_) => const ProfileScreen());
       case RouteNames.topicView:
-        if (arguments is String) {
-          return CupertinoPageRoute(builder: (_) => TopicScreen());
-        } else {
-          return CupertinoPageRoute(builder: (_) => TopicScreen());
-        }
+        return CupertinoPageRoute(builder: (_) => const TopicScreen());
       default:
         return CupertinoPageRoute(
           builder:

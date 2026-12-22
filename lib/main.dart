@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 
@@ -13,10 +12,10 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final themeManager = ThemeManager();
-  await themeManager.loadThemeFromPrefs();
-
-  await dotenv.load(fileName: ".env");
-  await EasyLocalization.ensureInitialized();
+  await Future.wait([
+    themeManager.loadThemeFromPrefs(),
+    EasyLocalization.ensureInitialized(),
+  ]);
   ServiceLocator.instance.registerDependencies();
 
   runApp(
@@ -40,13 +39,9 @@ class EnglishConnectApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeColor = context.watch<ThemeManager>().currentTheme;
 
-    // print("Current locale: ${context.locale}");
-    // print("Supported locales: ${context.supportedLocales}");
-    // print("Testing translation: ${'app_name'.tr()}");
-    // print("Strings.appName: ${Strings.appName}");
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => DataShared.instance),
+        ChangeNotifierProvider.value(value: DataShared.instance),
       ],
       child: MaterialApp(
         title: Strings.appName,

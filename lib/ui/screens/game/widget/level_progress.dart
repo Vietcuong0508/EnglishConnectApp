@@ -7,32 +7,14 @@ extension LevelProgressWidget on GameScreenState {
     GameViewModel viewModel,
     GlobalKey progressBarKey,
     BuildContext context,
-    dynamic themeColor,
+    ThemeColors themeColor,
   ) {
     return Positioned(
       top: 20,
       left: 20,
       right: 20,
       child: InkWell(
-        onTap: () {
-          // Hiển thị dialog khi nhấn vào progress
-          // showDialog(
-          //   context: context,
-          //   builder:
-          //       (_) => AlertDialog(
-          //         title: Text(Strings.progress),
-          //         content: Text(
-          //           "${viewModel.currentLevel + 1}/${viewModel.words.length}",
-          //         ),
-          //         actions: [
-          //           TextButton(
-          //             onPressed: () => Navigator.of(context).pop(),
-          //             child: Text(Strings.ok),
-          //           ),
-          //         ],
-          //       ),
-          // );
-        },
+        onTap: () {},
         child: Container(
           key: progressBarKey,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -46,8 +28,7 @@ extension LevelProgressWidget on GameScreenState {
               Text(
                 "${Strings.progress}: ${viewModel.currentLevel + 1}/${viewModel.words.length}",
               ),
-              SizedBox(width: 10),
-              // Hiển thị thanh tiến độ
+              const SizedBox(width: 10),
               LinearProgressIndicator(
                 minHeight: 10,
                 value:
@@ -55,7 +36,7 @@ extension LevelProgressWidget on GameScreenState {
                         ? (viewModel.currentLevel + 1) / viewModel.words.length
                         : 0.0,
                 borderRadius: BorderRadius.circular(10),
-                backgroundColor: themeColor.iconColor.withOpacity(0.2),
+                backgroundColor: themeColor.iconColor.withValues(alpha: 0.2),
                 valueColor: AlwaysStoppedAnimation<Color>(themeColor.iconColor),
               ).expand(),
             ],

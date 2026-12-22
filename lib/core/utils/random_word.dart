@@ -1,43 +1,33 @@
-import 'dart:convert';
 import 'dart:math';
+import 'package:english_connect/core/data/built_in_vocabulary.dart';
 import 'package:english_connect/models/model.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 class RandomWordService {
-  final List<String> jsonFiles = [
-    'lib/data/animals.json',
-    'lib/data/colors.json',
-    'lib/data/fruits.json',
-    'lib/data/jobs.json',
-    'lib/data/vehicles.json',
-  ];
+  /// Explicit allowlist of bundled topic names.
+  /// Prevents path traversal when resolving topic names.
+  static Set<String> get defaultTopicNames =>
+      BuiltInVocabulary.wordsByTopic.keys.toSet();
 
-  final Random _random = Random(DateTime.now().millisecondsSinceEpoch);
+  final Random _random = Random();
 
-  /// Lấy danh sách từ hỗn hợp từ tất cả các file
+  /// Loads words for a built-in topic from compile-time bundled data.
+  /// Returns null if [topicName] is not a known bundled topic.
+  Future<List<WordModel>?> getBuiltInTopicWords(String topicName) async {
+    final normalized = topicName.trim().toLowerCase();
+    final words = BuiltInVocabulary.wordsByTopic[normalized];
+    if (words == null) return null;
+    return List<WordModel>.from(words);
+  }
+
+  /// Lấy danh sách từ hỗn hợp từ tất cả các chủ đề mặc định
   Future<List<WordModel>> getMixedWords() async {
-    List<WordModel> result = [];
-
-    for (String filePath in jsonFiles) {
-      try {
-        final jsonString = await rootBundle.loadString(filePath);
-        final jsonData = json.decode(jsonString);
-
-        if (jsonData is List && jsonData.isNotEmpty) {
-          final words = jsonData.map((e) => WordModel.fromJson(e)).toList();
-          // Xáo trộn và lấy 1 từ ngẫu nhiên từ file này
-          words.shuffle(_random);
-          result.add(words.first);
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print("Lỗi đọc file $filePath: $e");
-        }
+    final result = <WordModel>[];
+    for (final words in BuiltInVocabulary.wordsByTopic.values) {
+      if (words.isNotEmpty) {
+        result.add(words[_random.nextInt(words.length)]);
       }
     }
 
-    // Xáo trộn kết quả cuối cùng
     result.shuffle(_random);
     return result;
   }

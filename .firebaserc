@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "englishconnect-afafa"
+    "default": "english-connect-app-2026",
+    "production": "english-connect-app-2026"
   }
 }

@@ -5,21 +5,32 @@ import 'package:flutter/material.dart';
 class DataShared extends ChangeNotifier {
   static final instance = DataShared._internal();
 
-  late NetworkConnectionStatus networkStatus;
-  late StreamSubscription networkStream;
+  NetworkConnectionStatus networkStatus = NetworkConnectionStatus.connected;
+  StreamSubscription? networkStream;
 
   DataShared._internal();
 
   Future<void> loadInititalData() async {
     networkStatus = await NetworkConnectionService.instance.getStatus();
     _observeNetworkConnection();
+    notifyListeners();
   }
 
   void _observeNetworkConnection() {
+    networkStream?.cancel();
     networkStream = NetworkConnectionService.instance
-        .observeNetworkConnectionStatus((networkStatus) {
-          this.networkStatus = networkStatus;
-          notifyListeners();
+        .observeNetworkConnectionStatus((status) {
+          if (networkStatus != status) {
+            networkStatus = status;
+            notifyListeners();
+          }
         });
+  }
+
+  @override
+  void dispose() {
+    networkStream?.cancel();
+    networkStream = null;
+    super.dispose();
   }
 }
