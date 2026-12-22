@@ -13,7 +13,8 @@ import 'package:provider/provider.dart';
 
 class SpeedBlitzScreen extends StatefulWidget {
   final String? topicName;
-  const SpeedBlitzScreen({super.key, this.topicName});
+  final WordDifficulty? difficulty;
+  const SpeedBlitzScreen({super.key, this.topicName, this.difficulty});
 
   @override
   State<SpeedBlitzScreen> createState() => _SpeedBlitzScreenState();
@@ -88,16 +89,23 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
       _showBonusBanner = false;
     });
 
-    var pool = await _wordService.getWordPool(topicName: widget.topicName);
+    var pool = await _wordService.getWordPool(
+      topicName: widget.topicName,
+      difficulty: widget.difficulty,
+    );
     if (pool.length < 4) {
-      // Ensure at least 4 distinct choices by mixing with built-in pool.
-      final allWords = await _wordService.getWordPool();
+      final allWords = await _wordService.getWordPool(
+        difficulty: widget.difficulty,
+      );
       final seen = pool.map((e) => e.word.toLowerCase()).toSet();
       for (final w in allWords) {
         if (seen.add(w.word.toLowerCase())) {
           pool.add(w);
         }
       }
+    }
+    if (pool.length < 4) {
+      pool = await _wordService.getWordPool();
     }
 
     if (!mounted) return;
@@ -183,7 +191,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     if (isCorrect) {
       _combo++;
       if (_combo > _bestCombo) _bestCombo = _combo;
-      final points = 10 * _multiplier;
+      final points =
+          (10 * _multiplier * _currentWord!.difficulty.xpMultiplier).round();
       final earnedTimeBonus = _combo % 3 == 0;
 
       setState(() {
@@ -195,7 +204,10 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
         }
       });
 
-      PlayerStatsService.instance.recordCorrectWord(_currentWord!.word);
+      PlayerStatsService.instance.recordCorrectWord(
+        _currentWord!.word,
+        difficulty: _currentWord!.difficulty,
+      );
     } else {
       setState(() {
         _combo = 0;
@@ -422,6 +434,28 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      if (_currentWord != null)
+                        Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _currentWord!.difficulty.color.withValues(
+                              alpha: 0.14,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            _currentWord!.difficulty.cefrLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: _currentWord!.difficulty.color,
+                            ),
+                          ),
+                        ),
                       Text(
                         _currentWord?.word ?? '',
                         textAlign: TextAlign.center,

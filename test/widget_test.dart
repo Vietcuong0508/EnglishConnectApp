@@ -335,19 +335,64 @@ void main() {
     });
   });
 
+  group('CEFR Vocabulary dataset & difficulty scaling', () {
+    test('bundles 10 topics with 300 unique words split evenly across Easy/Medium/Hard', () async {
+      final service = RandomWordService();
+      expect(RandomWordService.defaultTopicNames.length, 10);
+
+      final allWords = await service.getWordPool();
+      expect(allWords.length, 300);
+
+      final easy = await service.getWordPool(difficulty: WordDifficulty.easy);
+      final medium = await service.getWordPool(difficulty: WordDifficulty.medium);
+      final hard = await service.getWordPool(difficulty: WordDifficulty.hard);
+
+      expect(easy.length, 100);
+      expect(medium.length, 100);
+      expect(hard.length, 100);
+
+      // Every word must have IPA, Vietnamese meaning, and an English example sentence.
+      for (final w in allWords) {
+        expect(w.word.trim().isNotEmpty, isTrue);
+        expect(w.pronunciation.trim().isNotEmpty, isTrue);
+        expect(w.meaning.trim().isNotEmpty, isTrue);
+        expect((w.example ?? '').trim().isNotEmpty, isTrue);
+      }
+    });
+
+    test('awards higher XP for harder words', () async {
+      final stats = PlayerStatsService.instance;
+      await stats.resetStats();
+      final easyXp = await stats.recordCorrectWord(
+        'Dog',
+        difficulty: WordDifficulty.easy,
+      );
+      await stats.resetStats();
+      final hardXp = await stats.recordCorrectWord(
+        'Algorithm',
+        difficulty: WordDifficulty.hard,
+      );
+      expect(hardXp, greaterThan(easyXp));
+    });
+  });
+
   group('WordModel serialization', () {
-    test('round-trips JSON accurately', () {
+    test('round-trips JSON accurately including difficulty and example', () {
       final word = WordModel(
         id: 1,
         word: 'Apple',
         pronunciation: '/ˈæp.əl/',
         meaning: 'Táo',
+        difficulty: WordDifficulty.easy,
+        example: 'An apple a day keeps the doctor away.',
       );
       final parsed = WordModel.fromJson(word.toJson());
       expect(parsed.id, 1);
       expect(parsed.word, 'Apple');
       expect(parsed.pronunciation, '/ˈæp.əl/');
       expect(parsed.meaning, 'Táo');
+      expect(parsed.difficulty, WordDifficulty.easy);
+      expect(parsed.example, 'An apple a day keeps the doctor away.');
     });
   });
 }

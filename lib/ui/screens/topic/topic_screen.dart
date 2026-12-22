@@ -17,12 +17,26 @@ class _TopicScreenState extends State<TopicScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FlutterTts _tts = FlutterTts();
   String _searchQuery = '';
+  WordDifficulty? _selectedDifficulty;
 
   @override
   void dispose() {
     _searchController.dispose();
     _tts.stop();
     super.dispose();
+  }
+
+  String _difficultyLabel(WordDifficulty? diff) {
+    switch (diff) {
+      case WordDifficulty.easy:
+        return '🟢 ${Strings.difficultyEasy}';
+      case WordDifficulty.medium:
+        return '🟡 ${Strings.difficultyMedium}';
+      case WordDifficulty.hard:
+        return '🔴 ${Strings.difficultyHard}';
+      case null:
+        return Strings.difficultyAll;
+    }
   }
 
   Future<void> _speakWord(String word) async {
@@ -33,7 +47,11 @@ class _TopicScreenState extends State<TopicScreen> {
     } catch (_) {}
   }
 
-  void _openAddWordDialog(BuildContext context, TopicViewModel viewModel, TopicModel topic) {
+  void _openAddWordDialog(
+    BuildContext context,
+    TopicViewModel viewModel,
+    TopicModel topic,
+  ) {
     showDialog(
       context: context,
       builder:
@@ -72,13 +90,16 @@ class _TopicScreenState extends State<TopicScreen> {
                         orElse: () => topic,
                       )
                       : topic;
-              final words = vm.getWordsForTopic(currentTopic);
+              final words = vm.getWordsForTopic(
+                currentTopic,
+                difficulty: _selectedDifficulty,
+              );
 
               return DraggableScrollableSheet(
                 expand: false,
-                initialChildSize: 0.65,
+                initialChildSize: 0.68,
                 minChildSize: 0.4,
-                maxChildSize: 0.9,
+                maxChildSize: 0.92,
                 builder: (_, scrollController) {
                   return Column(
                     children: [
@@ -108,7 +129,9 @@ class _TopicScreenState extends State<TopicScreen> {
                                     ),
                                   ),
                                   Text(
-                                    Strings.wordList,
+                                    _selectedDifficulty != null
+                                        ? '${Strings.wordList} • ${_selectedDifficulty!.cefrLabel}'
+                                        : Strings.wordList,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: theme.textColor.withValues(
@@ -155,6 +178,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                           '/game',
                                           arguments: {
                                             'topicName': currentTopic.name,
+                                            'difficulty': _selectedDifficulty,
                                           },
                                         );
                                       },
@@ -191,7 +215,7 @@ class _TopicScreenState extends State<TopicScreen> {
                                       contentPadding:
                                           const EdgeInsets.symmetric(
                                             horizontal: 8,
-                                            vertical: 2,
+                                            vertical: 4,
                                           ),
                                       leading: Icon(
                                         mastered
@@ -204,40 +228,78 @@ class _TopicScreenState extends State<TopicScreen> {
                                                   alpha: 0.45,
                                                 ),
                                       ),
-                                      title: Row(
+                                      title: Wrap(
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        spacing: 6,
+                                        runSpacing: 4,
                                         children: [
-                                          Flexible(
+                                          Text(
+                                            w.word,
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              color: theme.textColor,
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 1.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: w.difficulty.color
+                                                  .withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
                                             child: Text(
-                                              w.word,
+                                              w.difficulty.cefrLabel,
                                               style: TextStyle(
+                                                fontSize: 10,
                                                 fontWeight: FontWeight.bold,
-                                                color: theme.textColor,
+                                                color: w.difficulty.color,
                                               ),
                                             ),
                                           ),
-                                          if (w.pronunciation.isNotEmpty) ...[
-                                            const SizedBox(width: 8),
-                                            Flexible(
+                                          if (w.pronunciation.isNotEmpty)
+                                            Text(
+                                              w.pronunciation,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: theme.textColor
+                                                    .withValues(alpha: 0.65),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      subtitle: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            w.meaning,
+                                            style: TextStyle(
+                                              color: theme.textColor.withValues(
+                                                alpha: 0.9,
+                                              ),
+                                            ),
+                                          ),
+                                          if ((w.example ?? '').isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 2,
+                                              ),
                                               child: Text(
-                                                w.pronunciation,
-                                                overflow: TextOverflow.ellipsis,
+                                                '“${w.example!}”',
                                                 style: TextStyle(
                                                   fontSize: 12,
+                                                  fontStyle: FontStyle.italic,
                                                   color: theme.textColor
                                                       .withValues(alpha: 0.65),
                                                 ),
                                               ),
                                             ),
-                                          ],
                                         ],
-                                      ),
-                                      subtitle: Text(
-                                        w.meaning,
-                                        style: TextStyle(
-                                          color: theme.textColor.withValues(
-                                            alpha: 0.85,
-                                          ),
-                                        ),
                                       ),
                                       trailing: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -289,7 +351,10 @@ class _TopicScreenState extends State<TopicScreen> {
     required PlayerStatsService stats,
     required bool isLocal,
   }) {
-    final words = viewModel.getWordsForTopic(topic);
+    final words = viewModel.getWordsForTopic(
+      topic,
+      difficulty: _selectedDifficulty,
+    );
     final masteredCount = stats.countMasteredIn(words.map((w) => w.word));
     final progress = words.isEmpty ? 0.0 : masteredCount / words.length;
 
@@ -314,11 +379,16 @@ class _TopicScreenState extends State<TopicScreen> {
             Navigator.pushNamed(
               context,
               '/game',
-              arguments: {'topicName': topic.name},
+              arguments: {
+                'topicName': topic.name,
+                'difficulty': _selectedDifficulty,
+              },
             );
           },
           onLongPress:
-              isLocal ? () => _openAddWordDialog(context, viewModel, topic) : null,
+              isLocal
+                  ? () => _openAddWordDialog(context, viewModel, topic)
+                  : null,
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
@@ -333,7 +403,9 @@ class _TopicScreenState extends State<TopicScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        isLocal ? Icons.folder_special_rounded : Icons.topic_rounded,
+                        isLocal
+                            ? Icons.folder_special_rounded
+                            : Icons.topic_rounded,
                         color: theme.iconColor,
                         size: 24,
                       ),
@@ -371,7 +443,8 @@ class _TopicScreenState extends State<TopicScreen> {
                         color: theme.textColor,
                       ),
                       onPressed:
-                          () => _openWordsSheet(context, viewModel, topic, theme),
+                          () =>
+                              _openWordsSheet(context, viewModel, topic, theme),
                     ),
                     if (isLocal)
                       IconButton(
@@ -460,7 +533,7 @@ class _TopicScreenState extends State<TopicScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+                          padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
                           child: TextField(
                             controller: _searchController,
                             onChanged: (val) {
@@ -490,6 +563,32 @@ class _TopicScreenState extends State<TopicScreen> {
                                 vertical: 10,
                               ),
                             ),
+                          ),
+                        ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+                          child: Row(
+                            children: [
+                              for (final diff in <WordDifficulty?>[
+                                null,
+                                WordDifficulty.easy,
+                                WordDifficulty.medium,
+                                WordDifficulty.hard,
+                              ])
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    label: Text(_difficultyLabel(diff)),
+                                    selected: _selectedDifficulty == diff,
+                                    onSelected: (_) {
+                                      setState(
+                                        () => _selectedDifficulty = diff,
+                                      );
+                                    },
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         Expanded(

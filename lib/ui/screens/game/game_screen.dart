@@ -7,8 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key, this.topicName});
+  const GameScreen({super.key, this.topicName, this.difficulty});
   final String? topicName;
+  final WordDifficulty? difficulty;
 
   @override
   State<GameScreen> createState() => GameScreenState();
@@ -306,23 +307,51 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             ),
             child: Column(
               children: [
-                Text(
-                  viewModel.currentWord == null
-                      ? ''
-                      : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        blurRadius: 2,
-                        color: Colors.black45,
-                        offset: Offset(1, 1),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (viewModel.currentWord != null)
+                      Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: viewModel.currentWord!.difficulty.color,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          viewModel.currentWord!.difficulty.cefrLabel,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                    Flexible(
+                      child: Text(
+                        viewModel.currentWord == null
+                            ? ''
+                            : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(
+                              blurRadius: 2,
+                              color: Colors.black45,
+                              offset: Offset(1, 1),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -388,7 +417,18 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
     final isLast = viewModel.isLastLevel;
     final pronunciation = viewModel.currentWord?.pronunciation ?? '';
+    final example = viewModel.currentWord?.example ?? '';
     final xpSuffix = earnedXp > 0 ? '  •  +$earnedXp ${Strings.xp}' : '';
+    final baseDesc =
+        pronunciation.isNotEmpty
+            ? "${Strings.pronounce}: $pronunciation$xpSuffix"
+            : (earnedXp > 0
+                ? "${Strings.earnedXp}: +$earnedXp ${Strings.xp}"
+                : '');
+    final fullDesc =
+        example.isNotEmpty
+            ? (baseDesc.isNotEmpty ? '$baseDesc\n"$example"' : '"$example"')
+            : (baseDesc.isNotEmpty ? baseDesc : null);
 
     showDialog(
       context: context,
@@ -400,12 +440,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 result: result,
                 titleText: Strings.excellent,
                 contentText: "${Strings.theExactWord}: $result",
-                descriptionText:
-                    pronunciation.isNotEmpty
-                        ? "${Strings.pronounce}: $pronunciation$xpSuffix"
-                        : (earnedXp > 0
-                            ? "${Strings.earnedXp}: +$earnedXp ${Strings.xp}"
-                            : null),
+                descriptionText: fullDesc,
                 contentIcon: Icons.volume_up_rounded,
                 onContentIcon: () => viewModel.speakWord(),
                 currentLevel: viewModel.currentLevel + 1,
@@ -531,7 +566,10 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   ),
                   onPressed: () {
                     Navigator.pop(dialogContext);
-                    viewModel.initGame(widget.topicName);
+                    viewModel.initGame(
+                      widget.topicName,
+                      difficulty: widget.difficulty,
+                    );
                   },
                   child: Text(Strings.newRound),
                 ),
@@ -606,7 +644,10 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
     return BaseView<GameViewModel>(
       onViewModelReady: (viewModel) async {
-        await viewModel.initGame(widget.topicName);
+        await viewModel.initGame(
+          widget.topicName,
+          difficulty: widget.difficulty,
+        );
       },
       builder: (context, viewModel, _) {
         if (viewModel.isLoading) {

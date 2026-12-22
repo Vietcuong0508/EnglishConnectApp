@@ -29,6 +29,7 @@ class _AddWordPopupState extends State<AddWordPopup> {
 
   bool _loadingMeaning = false;
   bool _loadingPronunciation = false;
+  WordDifficulty _selectedDifficulty = WordDifficulty.medium;
 
   int _lookupSeq = 0;
   Timer? _debounce;
@@ -176,6 +177,27 @@ class _AddWordPopupState extends State<AddWordPopup> {
                     onSelected: _onSelectedSuggestion,
                   ),
                   const SizedBox(height: 12),
+                  SegmentedButton<WordDifficulty>(
+                    segments: const [
+                      ButtonSegment(
+                        value: WordDifficulty.easy,
+                        label: Text('A1-A2', style: TextStyle(fontSize: 12)),
+                      ),
+                      ButtonSegment(
+                        value: WordDifficulty.medium,
+                        label: Text('B1-B2', style: TextStyle(fontSize: 12)),
+                      ),
+                      ButtonSegment(
+                        value: WordDifficulty.hard,
+                        label: Text('C1', style: TextStyle(fontSize: 12)),
+                      ),
+                    ],
+                    selected: {_selectedDifficulty},
+                    onSelectionChanged: (sel) {
+                      setState(() => _selectedDifficulty = sel.first);
+                    },
+                  ),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: pronunciationController,
                     maxLength: TopicViewModel.maxPronunciationLength,
@@ -251,6 +273,7 @@ class _AddWordPopupState extends State<AddWordPopup> {
                     word: word,
                     pronunciation: pronunciation,
                     meaning: meaning,
+                    difficulty: _selectedDifficulty,
                   );
 
                   _debounce?.cancel();

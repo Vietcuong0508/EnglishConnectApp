@@ -42,10 +42,16 @@ final class TopicViewModel extends BaseViewModel {
     _localTopicIds = localTopics.map((t) => t.id).toSet();
   }
 
-  /// Returns all words belonging to either a built-in or user-created topic.
-  List<WordModel> getWordsForTopic(TopicModel topic) {
+  /// Returns all words belonging to either a built-in or user-created topic,
+  /// optionally filtered by [difficulty].
+  List<WordModel> getWordsForTopic(
+    TopicModel topic, {
+    WordDifficulty? difficulty,
+  }) {
+    List<WordModel> list;
     if (isLocalTopic(topic.id)) {
-      return topic.listWord
+      list =
+          topic.listWord
               ?.map(
                 (w) => WordModel(
                   id: w.id,
@@ -53,13 +59,18 @@ final class TopicViewModel extends BaseViewModel {
                   pronunciation: w.pronunciation,
                   meaning: w.meaning,
                   image: w.image,
+                  difficulty: w.difficulty,
+                  example: w.example,
                 ),
               )
               .toList() ??
           const [];
+    } else {
+      final normalized = topic.name.trim().toLowerCase();
+      list = BuiltInVocabulary.wordsByTopic[normalized] ?? const [];
     }
-    final normalized = topic.name.trim().toLowerCase();
-    return BuiltInVocabulary.wordsByTopic[normalized] ?? const [];
+    if (difficulty == null) return list;
+    return list.where((w) => w.difficulty == difficulty).toList();
   }
 
   void setTopicName(String value) {
@@ -134,6 +145,7 @@ final class TopicViewModel extends BaseViewModel {
     required String word,
     required String pronunciation,
     required String meaning,
+    WordDifficulty difficulty = WordDifficulty.medium,
   }) async {
     final cleanWord = word.trim();
     final cleanPronunciation = pronunciation.trim();
@@ -160,6 +172,7 @@ final class TopicViewModel extends BaseViewModel {
         word: cleanWord,
         pronunciation: cleanPronunciation,
         meaning: cleanMeaning,
+        difficulty: difficulty,
       ),
     );
 

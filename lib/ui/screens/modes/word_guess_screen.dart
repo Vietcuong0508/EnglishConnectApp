@@ -12,11 +12,13 @@ import 'package:provider/provider.dart';
 
 class WordGuessScreen extends StatefulWidget {
   final String? topicName;
+  final WordDifficulty? difficulty;
   final bool dailyMode;
 
   const WordGuessScreen({
     super.key,
     this.topicName,
+    this.difficulty,
     this.dailyMode = false,
   });
 
@@ -78,6 +80,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     setState(() => _isLoading = true);
     var pool = await _wordService.getWordPool(
       topicName: _isDaily ? null : widget.topicName,
+      difficulty: _isDaily ? null : widget.difficulty,
     );
     var eligible =
         pool.where((w) {

@@ -1,3 +1,4 @@
+import 'package:english_connect/core/enums/word_difficulty.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -24,6 +25,16 @@ class AppRouter {
     return null;
   }
 
+  static WordDifficulty? _extractDifficulty(Object? arguments) {
+    if (arguments is! Map) return null;
+    final raw = arguments['difficulty'];
+    if (raw is WordDifficulty) return raw;
+    if (raw is String && raw.trim().isNotEmpty) {
+      return WordDifficultyExt.fromKey(raw);
+    }
+    return null;
+  }
+
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? arguments = settings.arguments;
     switch (settings.name) {
@@ -33,20 +44,29 @@ class AppRouter {
         return CupertinoPageRoute(builder: (_) => const HomeScreen());
       case RouteNames.gameView:
         return CupertinoPageRoute(
-          builder: (_) => GameScreen(topicName: _extractTopicName(arguments)),
+          builder:
+              (_) => GameScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.gameModesView:
         return CupertinoPageRoute(builder: (_) => const GameModesScreen());
       case RouteNames.speedBlitzView:
         return CupertinoPageRoute(
           builder:
-              (_) => SpeedBlitzScreen(topicName: _extractTopicName(arguments)),
+              (_) => SpeedBlitzScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.listeningView:
         return CupertinoPageRoute(
           builder:
-              (_) =>
-                  ListeningQuizScreen(topicName: _extractTopicName(arguments)),
+              (_) => ListeningQuizScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.wordleView:
         final bool dailyMode =
@@ -57,6 +77,7 @@ class AppRouter {
           builder:
               (_) => WordGuessScreen(
                 topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
                 dailyMode: dailyMode,
               ),
         );

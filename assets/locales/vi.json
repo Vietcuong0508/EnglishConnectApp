@@ -142,5 +142,11 @@
     "ach_blitz_pro_title": "Tia chớp 60s",
     "ach_blitz_pro_desc": "Đạt tối thiểu 150 điểm trong Tốc độ 60 giây",
     "ach_daily_winner_title": "Chinh phục hằng ngày",
-    "ach_daily_winner_desc": "Hoàn thành ít nhất 1 Thử thách hôm nay (Wordle)"
+    "ach_daily_winner_desc": "Hoàn thành ít nhất 1 Thử thách hôm nay (Wordle)",
+    "difficulty": "Độ khó",
+    "difficulty_all": "Tất cả cấp độ",
+    "difficulty_easy": "Dễ (A1–A2)",
+    "difficulty_medium": "Trung bình (B1–B2)",
+    "difficulty_hard": "Khó (C1)",
+    "example_label": "Ví dụ"
 }

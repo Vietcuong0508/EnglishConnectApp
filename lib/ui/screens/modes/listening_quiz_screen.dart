@@ -13,7 +13,8 @@ import 'package:provider/provider.dart';
 
 class ListeningQuizScreen extends StatefulWidget {
   final String? topicName;
-  const ListeningQuizScreen({super.key, this.topicName});
+  final WordDifficulty? difficulty;
+  const ListeningQuizScreen({super.key, this.topicName, this.difficulty});
 
   @override
   State<ListeningQuizScreen> createState() => _ListeningQuizScreenState();
@@ -81,15 +82,23 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
       _selectedOptionIndex = null;
     });
 
-    var pool = await _wordService.getWordPool(topicName: widget.topicName);
+    var pool = await _wordService.getWordPool(
+      topicName: widget.topicName,
+      difficulty: widget.difficulty,
+    );
     if (pool.length < 4) {
-      final allWords = await _wordService.getWordPool();
+      final allWords = await _wordService.getWordPool(
+        difficulty: widget.difficulty,
+      );
       final seen = pool.map((e) => e.word.toLowerCase()).toSet();
       for (final w in allWords) {
         if (seen.add(w.word.toLowerCase())) {
           pool.add(w);
         }
       }
+    }
+    if (pool.length < 4) {
+      pool = await _wordService.getWordPool();
     }
 
     if (!mounted) return;
@@ -131,7 +140,9 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
       await _tts.setLanguage('en-US');
       await _tts.setPitch(1.0);
       final baseRate = GameSettingsService.instance.speechRate;
-      await _tts.setSpeechRate(slow ? (baseRate * 0.6).clamp(0.2, 0.45) : baseRate);
+      await _tts.setSpeechRate(
+        slow ? (baseRate * 0.6).clamp(0.2, 0.45) : baseRate,
+      );
       await _tts.speak(word);
     } catch (_) {}
   }
@@ -170,6 +181,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
     if (isCorrect) {
       final xp = await PlayerStatsService.instance.recordCorrectWord(
         _currentWord!.word,
+        difficulty: _currentWord!.difficulty,
       );
       if (mounted) {
         setState(() {

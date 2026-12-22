@@ -126,4 +126,10 @@ class Strings {
   static String get wordleLose => "wordle_lose".tr();
   static String get wordleAnswerWas => "wordle_answer_was".tr();
   static String get nextWord => "next_word".tr();
+  static String get difficulty => "difficulty".tr();
+  static String get difficultyAll => "difficulty_all".tr();
+  static String get difficultyEasy => "difficulty_easy".tr();
+  static String get difficultyMedium => "difficulty_medium".tr();
+  static String get difficultyHard => "difficulty_hard".tr();
+  static String get exampleLabel => "example_label".tr();
 }

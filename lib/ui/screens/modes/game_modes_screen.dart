@@ -14,6 +14,7 @@ class GameModesScreen extends StatefulWidget {
 
 class _GameModesScreenState extends State<GameModesScreen> {
   String? _selectedTopicName;
+  WordDifficulty? _selectedDifficulty;
   List<TopicModel> _topics = [];
 
   @override
@@ -29,6 +30,19 @@ class _GameModesScreenState extends State<GameModesScreen> {
     setState(() {
       _topics = [...defaults, ...locals];
     });
+  }
+
+  String _difficultyLabel(WordDifficulty? diff) {
+    switch (diff) {
+      case WordDifficulty.easy:
+        return '🟢 ${Strings.difficultyEasy}';
+      case WordDifficulty.medium:
+        return '🟡 ${Strings.difficultyMedium}';
+      case WordDifficulty.hard:
+        return '🔴 ${Strings.difficultyHard}';
+      case null:
+        return Strings.difficultyAll;
+    }
   }
 
   @override
@@ -63,6 +77,32 @@ class _GameModesScreenState extends State<GameModesScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
+
+                    // Difficulty selector chips (All / Easy A1-A2 / Medium B1-B2 / Hard C1)
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final diff in <WordDifficulty?>[
+                            null,
+                            WordDifficulty.easy,
+                            WordDifficulty.medium,
+                            WordDifficulty.hard,
+                          ])
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(_difficultyLabel(diff)),
+                                selected: _selectedDifficulty == diff,
+                                onSelected: (_) {
+                                  setState(() => _selectedDifficulty = diff);
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
 
                     // Topic selector chips
                     SingleChildScrollView(
@@ -115,7 +155,10 @@ class _GameModesScreenState extends State<GameModesScreen> {
                           RouteNames.wordleView,
                           arguments: {
                             'topicName': _selectedTopicName,
-                            'dailyMode': _selectedTopicName == null,
+                            'difficulty': _selectedDifficulty,
+                            'dailyMode':
+                                _selectedTopicName == null &&
+                                _selectedDifficulty == null,
                           },
                         );
                       },
@@ -136,7 +179,10 @@ class _GameModesScreenState extends State<GameModesScreen> {
                         Navigator.pushNamed(
                           context,
                           RouteNames.speedBlitzView,
-                          arguments: {'topicName': _selectedTopicName},
+                          arguments: {
+                            'topicName': _selectedTopicName,
+                            'difficulty': _selectedDifficulty,
+                          },
                         );
                       },
                     ),
@@ -153,7 +199,10 @@ class _GameModesScreenState extends State<GameModesScreen> {
                         Navigator.pushNamed(
                           context,
                           RouteNames.listeningView,
-                          arguments: {'topicName': _selectedTopicName},
+                          arguments: {
+                            'topicName': _selectedTopicName,
+                            'difficulty': _selectedDifficulty,
+                          },
                         );
                       },
                     ),
@@ -164,13 +213,17 @@ class _GameModesScreenState extends State<GameModesScreen> {
                       title: Strings.modeClassicTitle,
                       description: Strings.modeClassicDesc,
                       accentColor: theme.iconColor,
-                      badgeText: 'Classic',
+                      badgeText:
+                          _selectedDifficulty?.cefrLabel ?? 'A1–C1',
                       theme: theme,
                       onTap: () {
                         Navigator.pushNamed(
                           context,
                           RouteNames.gameView,
-                          arguments: {'topicName': _selectedTopicName},
+                          arguments: {
+                            'topicName': _selectedTopicName,
+                            'difficulty': _selectedDifficulty,
+                          },
                         );
                       },
                     ),

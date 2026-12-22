@@ -1,3 +1,5 @@
+import 'package:english_connect/core/enums/word_difficulty.dart';
+
 class TopicModel {
   String id;
   String name;
@@ -41,6 +43,8 @@ class UserWordModel {
   String pronunciation;
   String meaning;
   String? image;
+  WordDifficulty difficulty;
+  String? example;
 
   UserWordModel({
     required this.id,
@@ -48,15 +52,25 @@ class UserWordModel {
     required this.pronunciation,
     required this.meaning,
     this.image,
+    this.difficulty = WordDifficulty.medium,
+    this.example,
   });
 
-  factory UserWordModel.fromJson(Map<String, dynamic> json) => UserWordModel(
-    id: json["id"],
-    word: json["word"],
-    pronunciation: json["pronunciation"],
-    meaning: json["meaning"],
-    image: json["image"],
-  );
+  factory UserWordModel.fromJson(Map<String, dynamic> json) {
+    final word = json["word"] as String;
+    return UserWordModel(
+      id: json["id"],
+      word: word,
+      pronunciation: json["pronunciation"] ?? '',
+      meaning: json["meaning"] ?? '',
+      image: json["image"],
+      difficulty: WordDifficultyExt.fromKey(
+        json["difficulty"] as String?,
+        fallbackWord: word,
+      ),
+      example: json["example"] as String?,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     "id": id,
@@ -64,5 +78,7 @@ class UserWordModel {
     "pronunciation": pronunciation,
     "meaning": meaning,
     "image": image,
+    "difficulty": difficulty.key,
+    if (example != null) "example": example,
   };
 }

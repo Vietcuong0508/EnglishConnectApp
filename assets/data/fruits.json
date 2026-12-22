@@ -1,282 +1,242 @@
 [
-    {
-        "id": 1,
-        "word": "Apple",
-        "pronunciation": "/ˈæp.əl/",
-        "meaning": "Táo",
-        "image": "https://example.com/images/apple.jpg"
-    },
-    {
-        "id": 2,
-        "word": "Banana",
-        "pronunciation": "/bəˈnæn.ə/",
-        "meaning": "Chuối",
-        "image": "https://example.com/images/banana.jpg"
-    },
-    {
-        "id": 3,
-        "word": "Orange",
-        "pronunciation": "/ˈɔːr.ɪndʒ/",
-        "meaning": "Cam",
-        "image": "https://example.com/images/orange.jpg"
-    },
-    {
-        "id": 4,
-        "word": "Grapes",
-        "pronunciation": "/ɡreɪps/",
-        "meaning": "Nho",
-        "image": "https://example.com/images/grapes.jpg"
-    },
-    {
-        "id": 5,
-        "word": "Strawberry",
-        "pronunciation": "/ˈstrɔː.bər.i/",
-        "meaning": "Dâu tây",
-        "image": "https://example.com/images/strawberry.jpg"
-    },
-    {
-        "id": 6,
-        "word": "Pineapple",
-        "pronunciation": "/ˈpaɪnˌæp.əl/",
-        "meaning": "Dứa",
-        "image": "https://example.com/images/pineapple.jpg"
-    },
-    {
-        "id": 7,
-        "word": "Mango",
-        "pronunciation": "/ˈmæŋ.ɡoʊ/",
-        "meaning": "Xoài",
-        "image": "https://example.com/images/mango.jpg"
-    },
-    {
-        "id": 8,
-        "word": "Watermelon",
-        "pronunciation": "/ˈwɔː.tərˌmɛl.ən/",
-        "meaning": "Dưa hấu",
-        "image": "https://example.com/images/watermelon.jpg"
-    },
-    {
-        "id": 9,
-        "word": "Kiwi",
-        "pronunciation": "/ˈkiː.wiː/",
-        "meaning": "Kiwi",
-        "image": "https://example.com/images/kiwi.jpg"
-    },
-    {
-        "id": 10,
-        "word": "Peach",
-        "pronunciation": "/piːtʃ/",
-        "meaning": "Đào",
-        "image": "https://example.com/images/peach.jpg"
-    },
-    {
-        "id": 11,
-        "word": "Cherry",
-        "pronunciation": "/ˈtʃɛr.i/",
-        "meaning": "Anh đào",
-        "image": "https://example.com/images/cherry.jpg"
-    },
-    {
-        "id": 12,
-        "word": "Lemon",
-        "pronunciation": "/ˈlɛm.ən/",
-        "meaning": "Chanh",
-        "image": "https://example.com/images/lemon.jpg"
-    },
-    {
-        "id": 13,
-        "word": "Coconut",
-        "pronunciation": "/ˈkoʊ.kə.nʌt/",
-        "meaning": "Dừa",
-        "image": "https://example.com/images/coconut.jpg"
-    },
-    {
-        "id": 14,
-        "word": "Papaya",
-        "pronunciation": "/pəˈpaɪ.ə/",
-        "meaning": "Đu đủ",
-        "image": "https://example.com/images/papaya.jpg"
-    },
-    {
-        "id": 15,
-        "word": "Avocado",
-        "pronunciation": "/ˌæv.əˈkɑː.doʊ/",
-        "meaning": "Bơ",
-        "image": "https://example.com/images/avocado.jpg"
-    },
-    {
-        "id": 16,
-        "word": "Blueberry",
-        "pronunciation": "/ˈbluːˌbɛr.i/",
-        "meaning": "Việt quất",
-        "image": "https://example.com/images/blueberry.jpg"
-    },
-    {
-        "id": 17,
-        "word": "Raspberry",
-        "pronunciation": "/ˈræzˌbɛr.i/",
-        "meaning": "Mâm xôi",
-        "image": "https://example.com/images/raspberry.jpg"
-    },
-    {
-        "id": 18,
-        "word": "Blackberry",
-        "pronunciation": "/ˈblækˌbɛr.i/",
-        "meaning": "Mâm xôi đen",
-        "image": "https://example.com/images/blackberry.jpg"
-    },
-    {
-        "id": 19,
-        "word": "Fig",
-        "pronunciation": "/fɪɡ/",
-        "meaning": "Quả sung",
-        "image": "https://example.com/images/fig.jpg"
-    },
-    {
-        "id": 20,
-        "word": "Pomegranate",
-        "pronunciation": "/ˈpɒm.ɪˌɡræn.ɪt/",
-        "meaning": "Lựu",
-        "image": "https://example.com/images/pomegranate.jpg"
-    },
-    {
-        "id": 21,
-        "word": "Dragon Fruit",
-        "pronunciation": "/ˈdræɡ.ən fruːt/",
-        "meaning": "Thanh long",
-        "image": "https://example.com/images/dragon_fruit.jpg"
-    },
-    {
-        "id": 22,
-        "word": "Durian",
-        "pronunciation": "/ˈdʊr.i.ən/",
-        "meaning": "Sầu riêng",
-        "image": "https://example.com/images/durian.jpg"
-    },
-    {
-        "id": 23,
-        "word": "Jackfruit",
-        "pronunciation": "/ˈdʒæk.fruːt/",
-        "meaning": "Mít",
-        "image": "https://example.com/images/jackfruit.jpg"
-    },
-    {
-        "id": 24,
-        "word": "Starfruit",
-        "pronunciation": "/ˈstɑːr.fruːt/",
-        "meaning": "Khế",
-        "image": "https://example.com/images/starfruit.jpg"
-    },
-    {
-        "id": 25,
-        "word": "Tangerine",
-        "pronunciation": "/ˌtæn.dʒəˈriːn/",
-        "meaning": "Quýt",
-        "image": "https://example.com/images/tangerine.jpg"
-    },
-    {
-        "id": 26,
-        "word": "Cranberry",
-        "pronunciation": "/ˈkræn.bər.i/",
-        "meaning": "Quả nam việt quất",
-        "image": "https://example.com/images/cranberry.jpg"
-    },
-    {
-        "id": 27,
-        "word": "Gooseberry",
-        "pronunciation": "/ˈɡuːzˌbɛr.i/",
-        "meaning": "Quả lý gai",
-        "image": "https://example.com/images/gooseberry.jpg"
-    },
-    {
-        "id": 28,
-        "word": "Clementine",
-        "pronunciation": "/ˈklɛm.ən.taɪn/",
-        "meaning": "Quả quýt Clementine",
-        "image": "https://example.com/images/clementine.jpg"
-    },
-    {
-        "id": 29,
-        "word": "Persimmon",
-        "pronunciation": "/pərˈsɪm.ən/",
-        "meaning": "Quả hồng",
-        "image": "https://example.com/images/persimmon.jpg"
-    },
-    {
-        "id": 30,
-        "word": "Lychee",
-        "pronunciation": "/ˈliː.tʃiː/",
-        "meaning": "Quả vải",
-        "image": "https://example.com/images/lychee.jpg"
-    },
-    {
-        "id": 31,
-        "word": "Mulberry",
-        "pronunciation": "/ˈmʌlˌbɛr.i/",
-        "meaning": "Dâu tằm",
-        "image": "https://example.com/images/mulberry.jpg"
-    },
-    {
-        "id": 32,
-        "word": "Cantaloupe",
-        "pronunciation": "/ˈkæn.tə.loʊp/",
-        "meaning": "Dưa lưới",
-        "image": "https://example.com/images/cantaloupe.jpg"
-    },
-    {
-        "id": 33,
-        "word": "Honeydew",
-        "pronunciation": "/ˈhʌn.iˌduː/",
-        "meaning": "Dưa bở",
-        "image": "https://example.com/images/honeydew.jpg"
-    },
-    {
-        "id": 34,
-        "word": " Clementine",
-        "pronunciation": "/ˈklɛm.ən.taɪn/",
-        "meaning": "Quả quýt Clementine",
-        "image": "https://example.com/images/clementine.jpg"
-    },
-    {
-        "id": 35,
-        "word": "Soursop",
-        "pronunciation": "/ˈsaʊərˌsɒp/",
-        "meaning": "Mãng cầu xiêm",
-        "image": "https://example.com/images/soursop.jpg"
-    },
-    {
-        "id": 36,
-        "word": "Longan",
-        "pronunciation": "/ˈlɒŋ.ɡən/",
-        "meaning": "Nhãn",
-        "image": "https://example.com/images/longan.jpg"
-    },
-    {
-        "id": 37,
-        "word": "Salak",
-        "pronunciation": "/ˈsɑː.læk/",
-        "meaning": "Quả salak",
-        "image": "https://example.com/images/salak.jpg"
-    },
-    {
-        "id": 38,
-        "word": "Jujube",
-        "pronunciation": "/ˈdʒuː.dʒuːb/",
-        "meaning": "Quả táo tàu",
-        "image": "https://example.com/images/jujube.jpg"
-    },
-    {
-        "id": 39,
-        "word": "Rambutan",
-        "pronunciation": "/ræmˈbuː.tən/",
-        "meaning": "Chôm chôm",
-        "image": "https://example.com/images/rambutan.jpg"
-    },
-    {
-        "id": 40,
-        "word": "Breadfruit",
-        "pronunciation": "/ˈbrɛd.fruːt/",
-        "meaning": "Quả mít tố nữ",
-        "image": "https://example.com/images/breadfruit.jpg"
-    }
+  {
+    "id": 1,
+    "word": "Pear",
+    "pronunciation": "/per/",
+    "meaning": "Quả lê",
+    "difficulty": "easy",
+    "example": "This juicy pear tastes wonderfully sweet."
+  },
+  {
+    "id": 2,
+    "word": "Plum",
+    "pronunciation": "/plʌm/",
+    "meaning": "Quả mận",
+    "difficulty": "easy",
+    "example": "She picked a ripe purple plum."
+  },
+  {
+    "id": 3,
+    "word": "Lime",
+    "pronunciation": "/laɪm/",
+    "meaning": "Quả chanh xanh",
+    "difficulty": "easy",
+    "example": "Squeeze fresh lime over the noodles."
+  },
+  {
+    "id": 4,
+    "word": "Kiwi",
+    "pronunciation": "/ˈkiː.wiː/",
+    "meaning": "Quả kiwi",
+    "difficulty": "easy",
+    "example": "Kiwi is packed with vitamin C."
+  },
+  {
+    "id": 5,
+    "word": "Date",
+    "pronunciation": "/deɪt/",
+    "meaning": "Quả chà là",
+    "difficulty": "easy",
+    "example": "Sweet dates make a great energy snack."
+  },
+  {
+    "id": 6,
+    "word": "Fig",
+    "pronunciation": "/fɪɡ/",
+    "meaning": "Quả sung",
+    "difficulty": "easy",
+    "example": "Fresh figs pair well with cheese."
+  },
+  {
+    "id": 7,
+    "word": "Apple",
+    "pronunciation": "/ˈæp.əl/",
+    "meaning": "Quả táo",
+    "difficulty": "easy",
+    "example": "An apple a day keeps the doctor away."
+  },
+  {
+    "id": 8,
+    "word": "Mango",
+    "pronunciation": "/ˈmæŋ.ɡoʊ/",
+    "meaning": "Quả xoài",
+    "difficulty": "easy",
+    "example": "Vietnamese mango smoothies are delicious."
+  },
+  {
+    "id": 9,
+    "word": "Peach",
+    "pronunciation": "/piːtʃ/",
+    "meaning": "Quả đào",
+    "difficulty": "easy",
+    "example": "The ripe peach had a sweet aroma."
+  },
+  {
+    "id": 10,
+    "word": "Grape",
+    "pronunciation": "/ɡreɪp/",
+    "meaning": "Quả nho",
+    "difficulty": "easy",
+    "example": "We shared a bunch of seedless grapes."
+  },
+  {
+    "id": 11,
+    "word": "Lemon",
+    "pronunciation": "/ˈlem.ən/",
+    "meaning": "Quả chanh vàng",
+    "difficulty": "medium",
+    "example": "Add a slice of lemon to iced tea."
+  },
+  {
+    "id": 12,
+    "word": "Melon",
+    "pronunciation": "/ˈmel.ən/",
+    "meaning": "Quả dưa lưới",
+    "difficulty": "medium",
+    "example": "Chilled melon is refreshing on hot days."
+  },
+  {
+    "id": 13,
+    "word": "Berry",
+    "pronunciation": "/ˈber.i/",
+    "meaning": "Quả mọng",
+    "difficulty": "medium",
+    "example": "She topped her oatmeal with fresh berries."
+  },
+  {
+    "id": 14,
+    "word": "Guava",
+    "pronunciation": "/ˈɡwɑː.və/",
+    "meaning": "Quả ổi",
+    "difficulty": "medium",
+    "example": "Crunchy guava with chili salt is popular."
+  },
+  {
+    "id": 15,
+    "word": "Olive",
+    "pronunciation": "/ˈɒl.ɪv/",
+    "meaning": "Quả ô liu",
+    "difficulty": "medium",
+    "example": "Mediterranean salads often include olives."
+  },
+  {
+    "id": 16,
+    "word": "Cherry",
+    "pronunciation": "/ˈtʃer.i/",
+    "meaning": "Quả anh đào",
+    "difficulty": "medium",
+    "example": "Bright red cherries hung from the tree."
+  },
+  {
+    "id": 17,
+    "word": "Banana",
+    "pronunciation": "/bəˈnɑː.nə/",
+    "meaning": "Quả chuối",
+    "difficulty": "medium",
+    "example": "Runners eat bananas for quick potassium."
+  },
+  {
+    "id": 18,
+    "word": "Papaya",
+    "pronunciation": "/pəˈpaɪ.ə/",
+    "meaning": "Quả đu đủ",
+    "difficulty": "medium",
+    "example": "Green papaya salad is crisp and tangy."
+  },
+  {
+    "id": 19,
+    "word": "Lychee",
+    "pronunciation": "/ˈliː.tʃiː/",
+    "meaning": "Quả vải",
+    "difficulty": "medium",
+    "example": "Sweet lychees arrive every early summer."
+  },
+  {
+    "id": 20,
+    "word": "Pomelo",
+    "pronunciation": "/ˈpɒm.ə.loʊ/",
+    "meaning": "Quả bưởi",
+    "difficulty": "medium",
+    "example": "Pomelo is the largest citrus fruit."
+  },
+  {
+    "id": 21,
+    "word": "Avocado",
+    "pronunciation": "/ˌæv.əˈkɑː.doʊ/",
+    "meaning": "Quả bơ",
+    "difficulty": "hard",
+    "example": "Mashed avocado on toast makes a hearty breakfast."
+  },
+  {
+    "id": 22,
+    "word": "Apricot",
+    "pronunciation": "/ˈeɪ.prɪ.kɒt/",
+    "meaning": "Quả mơ",
+    "difficulty": "hard",
+    "example": "Dried apricots are naturally sweet and chewy."
+  },
+  {
+    "id": 23,
+    "word": "Coconut",
+    "pronunciation": "/ˈkoʊ.kə.nʌt/",
+    "meaning": "Quả dừa",
+    "difficulty": "hard",
+    "example": "Fresh coconut water hydrates you quickly."
+  },
+  {
+    "id": 24,
+    "word": "Durian",
+    "pronunciation": "/ˈdʊr.i.ən/",
+    "meaning": "Quả sầu riêng",
+    "difficulty": "hard",
+    "example": "Durian is famously called the king of fruits."
+  },
+  {
+    "id": 25,
+    "word": "Kumquat",
+    "pronunciation": "/ˈkʌm.kwɒt/",
+    "meaning": "Quả quất",
+    "difficulty": "hard",
+    "example": "Kumquat trees decorate homes during Tet."
+  },
+  {
+    "id": 26,
+    "word": "Pineapple",
+    "pronunciation": "/ˈpaɪn.æp.əl/",
+    "meaning": "Quả dứa / thơm",
+    "difficulty": "hard",
+    "example": "Grilled pineapple adds sweetness to savory dishes."
+  },
+  {
+    "id": 27,
+    "word": "Blueberry",
+    "pronunciation": "/ˈbluː.ber.i/",
+    "meaning": "Quả việt quất",
+    "difficulty": "hard",
+    "example": "Blueberries are rich in natural antioxidants."
+  },
+  {
+    "id": 28,
+    "word": "Raspberry",
+    "pronunciation": "/ˈræz.ber.i/",
+    "meaning": "Quả mâm xôi",
+    "difficulty": "hard",
+    "example": "She baked a tart with fresh raspberries."
+  },
+  {
+    "id": 29,
+    "word": "Tangerine",
+    "pronunciation": "/ˌtæn.dʒəˈriːn/",
+    "meaning": "Quả quýt",
+    "difficulty": "hard",
+    "example": "Tangerines are easy to peel by hand."
+  },
+  {
+    "id": 30,
+    "word": "Pomegranate",
+    "pronunciation": "/ˈpɒm.ɪ.ɡræn.ɪt/",
+    "meaning": "Quả lựu",
+    "difficulty": "hard",
+    "example": "Pomegranate seeds burst with ruby-red juice."
+  }
 ]

@@ -1,3 +1,4 @@
+import 'package:english_connect/core/enums/word_difficulty.dart';
 import 'package:english_connect/core/utils/wordle_logic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -252,8 +253,12 @@ class PlayerStatsService extends ChangeNotifier {
     await _persist();
   }
 
-  /// Records a correct answer and returns XP earned for this word.
-  Future<int> recordCorrectWord(String word, {bool usedHint = false}) async {
+  /// Records a correct answer and returns XP earned for this word (scaled by difficulty).
+  Future<int> recordCorrectWord(
+    String word, {
+    bool usedHint = false,
+    WordDifficulty difficulty = WordDifficulty.easy,
+  }) async {
     _totalAttempts++;
     _correctAttempts++;
     _wordsSolved++;
@@ -268,8 +273,9 @@ class PlayerStatsService extends ChangeNotifier {
     final int baseXp = usedHint ? 10 : 20;
     final int streakBonus = (_currentStreak.clamp(0, 10) - 1) * 2;
     final int newWordBonus = isNewMastery ? 5 : 0;
-    final int earnedXp =
+    final int rawXp =
         baseXp + (streakBonus > 0 ? streakBonus : 0) + newWordBonus;
+    final int earnedXp = (rawXp * difficulty.xpMultiplier).round();
     _totalXp += earnedXp;
 
     notifyListeners();

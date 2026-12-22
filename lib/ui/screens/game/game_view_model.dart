@@ -42,13 +42,19 @@ final class GameViewModel extends BaseViewModel {
   final List<int> selectedIndexes = [];
   final Map<int, GlobalKey> keyMap = {};
 
+  WordDifficulty? activeDifficulty;
+
   /// Hàm khởi tạo chính cho màn chơi
-  Future<void> initGame(String? topicName) async {
+  Future<void> initGame(
+    String? topicName, {
+    WordDifficulty? difficulty,
+  }) async {
     isLoading = true;
+    activeDifficulty = difficulty;
     resetGameData();
     notifyListeners();
 
-    await _loadWords(topicName);
+    await _loadWords(topicName, difficulty: difficulty);
 
     initializeLevel();
     isLoading = false;
@@ -71,14 +77,23 @@ final class GameViewModel extends BaseViewModel {
     keyMap.clear();
   }
 
-  Future<void> _loadWords(String? topicName) async {
+  Future<void> _loadWords(
+    String? topicName, {
+    WordDifficulty? difficulty,
+  }) async {
     List<WordModel> loadedWords = [];
 
     try {
       if (topicName != null && topicName.trim().isNotEmpty) {
-        loadedWords = await _loadFromTopic(topicName);
+        loadedWords = await _loadFromTopic(topicName, difficulty: difficulty);
+        // Fallback to all words of the topic if no custom words match the selected tier.
+        if (loadedWords.isEmpty && difficulty != null) {
+          loadedWords = await _loadFromTopic(topicName);
+        }
       } else {
-        loadedWords = await _randomService.getMixedWords();
+        loadedWords = await _randomService.getMixedWords(
+          difficulty: difficulty,
+        );
       }
 
       if (loadedWords.isEmpty) return;
@@ -90,36 +105,14 @@ final class GameViewModel extends BaseViewModel {
     }
   }
 
-  Future<List<WordModel>> _loadFromTopic(String topicName) async {
-    // 1. Check strict allowlist of built-in topics.
-    final builtInWords = await _randomService.getBuiltInTopicWords(topicName);
-    if (builtInWords != null) {
-      return builtInWords;
-    }
-
-    // 2. Fallback to user-created local topics.
-    try {
-      final topics = await LocalTopicStorage.loadTopics();
-      final normalizedTarget = topicName.trim().toLowerCase();
-      for (final topic in topics) {
-        if (topic.name.trim().toLowerCase() == normalizedTarget) {
-          return topic.listWord
-                  ?.map(
-                    (w) => WordModel(
-                      id: w.id,
-                      word: w.word,
-                      pronunciation: w.pronunciation,
-                      meaning: w.meaning,
-                    ),
-                  )
-                  .toList() ??
-              [];
-        }
-      }
-    } catch (e) {
-      debugPrint('Topic not found: $e');
-    }
-    return [];
+  Future<List<WordModel>> _loadFromTopic(
+    String topicName, {
+    WordDifficulty? difficulty,
+  }) async {
+    return _randomService.getWordPool(
+      topicName: topicName,
+      difficulty: difficulty,
+    );
   }
 
   void initializeLevel() {
@@ -248,6 +241,7 @@ final class GameViewModel extends BaseViewModel {
       earnedXp = await PlayerStatsService.instance.recordCorrectWord(
         currentWord!.word,
         usedHint: usedHintOnCurrentWord,
+        difficulty: currentWord!.difficulty,
       );
       sessionScore += earnedXp;
       sessionSolvedCount++;

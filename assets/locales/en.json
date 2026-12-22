@@ -142,5 +142,11 @@
     "ach_blitz_pro_title": "Speed Lightning",
     "ach_blitz_pro_desc": "Score at least 150 points in 60s Speed Blitz",
     "ach_daily_winner_title": "Daily Challenger",
-    "ach_daily_winner_desc": "Complete at least 1 Daily Wordle Challenge"
+    "ach_daily_winner_desc": "Complete at least 1 Daily Wordle Challenge",
+    "difficulty": "Difficulty",
+    "difficulty_all": "All Levels",
+    "difficulty_easy": "Easy (A1–A2)",
+    "difficulty_medium": "Medium (B1–B2)",
+    "difficulty_hard": "Hard (C1)",
+    "example_label": "Example"
 }

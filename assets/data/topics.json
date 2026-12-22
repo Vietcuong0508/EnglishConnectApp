@@ -1,32 +1,52 @@
 [
-    {
-        "id": "1",
-        "name": "Animals",
-        "description": "Learn about animals",
-        "image": "https://example.com/images/animals.jpg"
-    },
-    {
-        "id": "2",
-        "name": "Colors",
-        "description": "Learn about colors",
-        "image": "https://example.com/images/colors.jpg"
-    },
-    {
-        "id": "3",
-        "name": "Fruits",
-        "description": "Learn about fruits",
-        "image": "https://example.com/images/fruits.jpg"
-    },
-    {
-        "id": "4",
-        "name": "Jobs",
-        "description": "Learn about different jobs",
-        "image": "https://example.com/images/jobs.jpg"
-    },
-    {
-        "id": "5",
-        "name": "vehicles",
-        "description": "Learn about vehicles",
-        "image": "https://example.com/images/vehicles.jpg"
-    }
+  {
+    "id": "1",
+    "name": "Animals",
+    "description": "Động vật quen thuộc đến hoang dã (A1–C1)"
+  },
+  {
+    "id": "2",
+    "name": "Colors",
+    "description": "Màu sắc cơ bản và sắc thái nâng cao (A1–C1)"
+  },
+  {
+    "id": "3",
+    "name": "Fruits",
+    "description": "Các loại trái cây phổ biến và nhiệt đới (A1–C1)"
+  },
+  {
+    "id": "4",
+    "name": "Jobs",
+    "description": "Nghề nghiệp đời sống và chuyên môn (A1–C1)"
+  },
+  {
+    "id": "5",
+    "name": "Vehicles",
+    "description": "Phương tiện giao thông đường bộ, thủy, hàng không (A1–C1)"
+  },
+  {
+    "id": "6",
+    "name": "Food",
+    "description": "Đồ ăn, món ngon và thức uống hằng ngày (A1–C1)"
+  },
+  {
+    "id": "7",
+    "name": "Travel",
+    "description": "Du lịch, địa điểm và khám phá thế giới (A1–C1)"
+  },
+  {
+    "id": "8",
+    "name": "Verbs",
+    "description": "Động từ giao tiếp và hành động thiết yếu (A1–C1)"
+  },
+  {
+    "id": "9",
+    "name": "Technology",
+    "description": "Công nghệ thông tin, mạng và kỹ thuật số (A1–C1)"
+  },
+  {
+    "id": "10",
+    "name": "Emotions",
+    "description": "Cảm xúc, trạng thái và tính cách con người (A1–C1)"
+  }
 ]
