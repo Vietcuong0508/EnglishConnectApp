@@ -3,6 +3,7 @@ import 'package:english_connect/core/core.dart';
 import 'package:english_connect/core/data/built_in_vocabulary.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -541,20 +542,12 @@ class _ModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: accentColor.withValues(alpha: 0.45),
-          width: 1.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor.withValues(alpha: 0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
+      decoration: LiquidGlassSurface.decoration(
+        context,
+        theme,
+        borderRadius: 22,
+        borderColor: accentColor.withValues(alpha: 0.45),
+        borderWidth: 1.6,
       ),
       child: Material(
         color: Colors.transparent,

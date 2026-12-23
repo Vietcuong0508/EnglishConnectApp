@@ -395,6 +395,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('ReleaseNotesSheet renders full v1.1.0 update notes cleanly on 360px phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const Scaffold(body: ReleaseNotesSheet()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(ReleaseNotesSheet.currentVersion), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('LeaderboardScreen renders all 4 tabs cleanly with zero overflow on 360px phone', (
       tester,
     ) async {

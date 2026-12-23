@@ -5,6 +5,7 @@ import 'package:confetti/confetti.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -673,14 +674,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: theme.cardColor.withValues(alpha: 0.95),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: selected ? t.color : Colors.black12,
-                      width: selected ? 2.4 : 1.2,
-                    ),
-                  ),
+                  decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 18, borderColor: selected ? t.color : Colors.black12, borderWidth: selected ? 2.4 : 1.2),
                   child: Row(
                     children: [
                       Text(t.emoji, style: const TextStyle(fontSize: 30)),
@@ -751,10 +745,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
       child: Container(
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: theme.cardColor.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(24),
-        ),
+        decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -806,14 +797,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
               // Dual Scoreboard (You vs Rival)
               Container(
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: theme.cardColor.withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: _tier.color.withValues(alpha: 0.5),
-                    width: 1.6,
-                  ),
-                ),
+                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 20, borderColor: _tier.color.withValues(alpha: 0.5), borderWidth: 1.6),
                 child: Column(
                   children: [
                     Row(
@@ -959,17 +943,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
                   horizontal: 20,
                   vertical: 20,
                 ),
-                decoration: BoxDecoration(
-                  color: theme.cardColor.withValues(alpha: 0.96),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.shadowColor.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
+                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22),
                 child: Column(
                   children: [
                     Row(
@@ -1111,11 +1085,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: accent, width: 2.2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: accent, borderWidth: 2.2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

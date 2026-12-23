@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
@@ -270,10 +271,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                   horizontal: 14,
                   vertical: 10,
                 ),
-                decoration: BoxDecoration(
-                  color: theme.cardColor.withValues(alpha: 0.94),
-                  borderRadius: BorderRadius.circular(18),
-                ),
+                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 18),
                 child: Row(
                   children: [
                     Text(
@@ -525,17 +523,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: theme.shadowColor,
-                blurRadius: 16,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

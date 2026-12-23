@@ -1,0 +1,54 @@
+# Changelog — English Connect
+
+All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
+
+## [v1.1.0] — 2026-12-23 (Holiday Liquid Glass Update)
+
+### ✨ UI & Visual Experience
+- **App-Wide Liquid Glass UI** (toggleable ON/OFF in Settings):
+  - Global theme-level frosted glass styling (`createThemeFrom(liquidGlass: ...)`) + reusable `LiquidGlassSurface` & `LiquidGlassSurface.decoration(...)`.
+  - Applied cohesively across **all screens & modals**: HomeScreen, SplashScreen, OnboardingScreen, SettingsScreen, GameModesScreen, TopicScreen, ProfileScreen, LeaderboardScreen, ShopScreen, Classic GameScreen, all 9 trending/special game modes, `CustomPopup`, `CustomButton`, `ModeGuideSheet`, `MusicPickerSheet`, and `ReleaseNotesSheet`.
+- **Streamlined Home Screen & Swipeable Bottom Dock**:
+  - Replaced cluttered Home mode pills with a calm 3-zone layout and concise **`Khám phá` / `Explore`** button (removed mode count clutter).
+  - Added interactive **`SwipeableGlassDock`** supporting smooth horizontal finger-glide swiping across tabs with a luminous Liquid Lens indicator and subtle haptic clicks.
+- **Standard Branding, Icons, Splash & Onboarding**:
+  - Standardized app display name to **English Connect** across Web/PWA, Android, iOS, macOS, Linux, Windows, and locales.
+  - Designed custom **Big Ben + E–C word-tile** icon set exported for every platform (`assets/icons/app_icon.png`, Web/PWA incl. maskable icons, Android mipmaps, iOS AppIcon/LaunchImage, macOS, Windows ICO).
+  - Added 3-layer **Splash Screen** (instant HTML/CSS preloader, animated Flutter `SplashScreen`, native Android/iOS launch screens) and interactive 3-step **First-Time Onboarding** (`OnboardingScreen`) with VI/EN toggle and quick avatar/nickname setup.
+- **In-App Update Notes (`ReleaseNotesSheet`)**:
+  - Added bilingual "Update Notes / Ghi chú cập nhật" modal accessible right from Settings.
+
+### 🎵 Background Music & Monetization Readiness
+- **8 Built-in Royalty-Free BGM Tracks** (`BackgroundMusicService` + `MusicPickerSheet`):
+  - 🎄 **Jingle Bells Joy** (*Giáng Sinh Rộn Ràng*)
+  - ❄️ **Snowy Music Box** (*Hộp Nhạc Đêm Noel*)
+  - ☀️ **Sunny Morning** (*Nắng Sớm Vui Tươi*)
+  - 🍬 **Candy Pop** (*Kẹo Ngọt Nhịp Nhàng*)
+  - 🌆 **Neon Synthwave** (*Synthwave Tương Lai*)
+  - ☕ **Rainy Café Lo-Fi** (*Quán Cà Phê Lo-Fi*)
+  - 🌙 **Starlight Chill** (*Đêm Sao Thư Giãn*)
+  - ⚔️ **Hero Quest** (*Phiêu Lưu Anh Hùng*)
+  - 1-tap switcher from Home & Settings, volume slider, app lifecycle auto-pause, Web autoplay first-tap recovery, and auto-pause during voice pronunciation recording.
+- **Ads Feature Flag (`MonetizationService.defaultAdsEnabled = false`)**:
+  - Cleanly hides all banner ad placeholders, Rewarded Ad cards, and Remove Ads cards until a real AdMob / Unity Ads SDK adapter is enabled.
+
+### ⚡ Performance & Bug Fixes
+- **Fixed Home Root Swipe-Back Bug**: Changed root route to `/`, wrapped root screens in `PopScope(canPop: false)`, replaced heavy `CupertinoPageRoute` with lightweight `MaterialPageRoute` + `FadeUpwardsPageTransitionsBuilder`, and added mobile CSS `overscroll-behavior: none` so dragging in word games never triggers accidental back navigation.
+- **Fixed Web Link Preview (`app_name` & Stale Favicon)**: Fixed `MaterialApp.title` & `Strings.appName` returning literal `'English Connect'` (never raw key `app_name`), added cache-busting query versions and Open Graph social preview meta tags.
+- **60 FPS & Memory Optimizations**:
+  - Paused Home Rive animation & play pulse when navigated away (`RouteAware` + `TickerMode`).
+  - Replaced 10Hz/1Hz full-screen `setState` timers with scoped `ValueNotifier` builders across PK Arena, Boss Rush, Speed Blitz, and Match Pairs.
+  - Replaced 64 `AnimatedContainer`s in Word Search 8×8 with `Container` + `RepaintBoundary` and deduplicated drag pointer updates.
+  - Unified 10 per-screen `AudioPlayer`s into a single lazy `SoundEffectsService` singleton and cached Leaderboard futures.
+- **Compact Phone (360px) Overflow & Edge-Case Fixes**:
+  - Fixed all RenderFlex layout overflows on 360px phones across Shop, Leaderboard, Profile, Match Pairs, Word Search, Speak Picture, and Onboarding screens.
+  - Added double-tap navigation/purchase/evaluation guards and interrupted-drag cleanup (`onPointerCancel`).
+- **Android Build Modernization**:
+  - Upgraded Android Gradle setup (Gradle 9.5 / AGP 9.3.1 / Kotlin 2.4.20 / Java 17) and added R8/ProGuard keep rules (`android/app/proguard-rules.pro`) for release APKs.
+
+---
+
+## [v1.0.0] — Initial Feature Release
+- 10 game modes (Classic Word Connect, 60s Speed Blitz, Listening Quiz, Daily Wordle, Match Pairs, PK Arena 1v1, What is this? Pronunciation, Word Search 8×8, Sentence Builder, Boss Rush Tower).
+- 300+ CEFR-graded vocabulary words (A1–C1) across 10 built-in topics with associative visual imagery & bilingual How-to-Play guides.
+- Multi-category Leaderboard (4 tabs), Profile stats & achievements, Store & Coins economy, and free dictionary lookup.

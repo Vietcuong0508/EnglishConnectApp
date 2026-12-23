@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -280,10 +281,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                         horizontal: 14,
                         vertical: 10,
                       ),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 16),
                       child: Row(
                         children: [
                           Text(
@@ -324,14 +322,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.96),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: Colors.amber.shade600.withValues(alpha: 0.55),
-                          width: 2,
-                        ),
-                      ),
+                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.amber.shade600.withValues(alpha: 0.55), borderWidth: 2),
                       child: Column(
                         children: [
                           Row(
@@ -523,11 +514,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.amber.shade700, width: 2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.amber.shade700, borderWidth: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

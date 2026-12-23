@@ -269,4 +269,5 @@ class Strings {
   static String get homeModesCta => "home_modes_cta".tr();
   static String get liquidGlass => "liquid_glass".tr();
   static String get liquidGlassDesc => "liquid_glass_desc".tr();
+  static String get updateNotesTitle => "update_notes_title".tr();
 }

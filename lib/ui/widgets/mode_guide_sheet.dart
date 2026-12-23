@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -48,23 +49,10 @@ class ModeGuideSheet extends StatelessWidget {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
-        child: Container(
+        child: LiquidGlassSurface(
           margin: const EdgeInsets.fromLTRB(12, 24, 12, 12),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: theme.borderColor.withValues(alpha: 0.45),
-              width: 1.5,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.28),
-                blurRadius: 20,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
+          borderRadius: 28,
+          blurSigma: 18,
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
@@ -179,19 +167,13 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
-        child: Container(
+        child: LiquidGlassSurface(
           margin: const EdgeInsets.fromLTRB(12, 32, 12, 12),
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.86,
           ),
-          decoration: BoxDecoration(
-            color: theme.cardColor,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(
-              color: theme.borderColor.withValues(alpha: 0.45),
-              width: 1.5,
-            ),
-          ),
+          borderRadius: 28,
+          blurSigma: 18,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

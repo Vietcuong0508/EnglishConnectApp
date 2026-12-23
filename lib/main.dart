@@ -87,18 +87,25 @@ class _EnglishConnectAppState extends State<EnglishConnectApp>
           // Unlocks WebAudio BGM seamlessly on the user's very first interaction.
           BackgroundMusicService.instance.ensurePlayingOnUserInteraction();
         },
-        child: MaterialApp(
-          title: 'English Connect',
-          onGenerateTitle: (_) => 'English Connect',
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: context.localizationDelegates,
-          locale: context.locale,
-          supportedLocales: context.supportedLocales,
-          theme: createThemeFrom(themeColor),
-          navigatorKey: GlobalKeys.appRootNavigatorKey,
-          navigatorObservers: [GlobalKeys.routeObserver],
-          initialRoute: RouteNames.root,
-          onGenerateRoute: AppRouter.onGenerateRoute,
+        child: Consumer<GameSettingsService>(
+          builder: (context, settings, _) {
+            return MaterialApp(
+              title: 'English Connect',
+              onGenerateTitle: (_) => 'English Connect',
+              debugShowCheckedModeBanner: false,
+              localizationsDelegates: context.localizationDelegates,
+              locale: context.locale,
+              supportedLocales: context.supportedLocales,
+              theme: createThemeFrom(
+                themeColor,
+                liquidGlass: settings.liquidGlassEnabled,
+              ),
+              navigatorKey: GlobalKeys.appRootNavigatorKey,
+              navigatorObservers: [GlobalKeys.routeObserver],
+              initialRoute: RouteNames.root,
+              onGenerateRoute: AppRouter.onGenerateRoute,
+            );
+          },
         ),
       ),
     );

@@ -19,6 +19,7 @@ class LiquidGlassSurface extends StatelessWidget {
   final bool isCircle;
   final bool enableBackdropBlur;
   final Color? tintColor;
+  final Color? borderColor;
   final VoidCallback? onTap;
 
   const LiquidGlassSurface({
@@ -34,16 +35,90 @@ class LiquidGlassSurface extends StatelessWidget {
     this.isCircle = false,
     this.enableBackdropBlur = true,
     this.tintColor,
+    this.borderColor,
     this.onTap,
   });
+
+  /// Reads `liquidGlassEnabled` reactively when Provider is present, falling back
+  /// safely to [GameSettingsService.instance] in standalone widget tests.
+  static bool isEnabled(BuildContext context) {
+    try {
+      return context.select<GameSettingsService, bool>(
+        (s) => s.liquidGlassEnabled,
+      );
+    } catch (_) {
+      return GameSettingsService.instance.liquidGlassEnabled;
+    }
+  }
+
+  /// Lightweight Liquid Glass [BoxDecoration] for scrolling lists, game option cards,
+  /// and HUD pills without stacking excessive [BackdropFilter] passes.
+  static BoxDecoration decoration(
+    BuildContext context,
+    ThemeColors theme, {
+    double borderRadius = 20,
+    Color? tintColor,
+    Color? borderColor,
+    double borderWidth = 1.4,
+    bool strong = false,
+  }) {
+    final glassOn = isEnabled(context);
+    final baseTint = tintColor ?? theme.cardColor;
+    final radius = BorderRadius.circular(borderRadius);
+
+    if (!glassOn) {
+      return BoxDecoration(
+        color: baseTint.withValues(alpha: 0.94),
+        borderRadius: radius,
+        border: Border.all(
+          color: borderColor ?? theme.borderColor.withValues(alpha: 0.50),
+          width: borderWidth,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.shadowColor.withValues(alpha: 0.22),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      );
+    }
+
+    return BoxDecoration(
+      borderRadius: radius,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: strong ? 0.62 : 0.48),
+          baseTint.withValues(alpha: strong ? 0.56 : 0.42),
+          baseTint.withValues(alpha: strong ? 0.36 : 0.26),
+        ],
+        stops: const [0.0, 0.48, 1.0],
+      ),
+      border: Border.all(
+        color: borderColor ?? Colors.white.withValues(alpha: 0.68),
+        width: borderWidth,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.12),
+          blurRadius: 16,
+          offset: const Offset(0, 5),
+        ),
+        BoxShadow(
+          color: Colors.white.withValues(alpha: 0.18),
+          blurRadius: 1,
+          spreadRadius: 0.4,
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
-    final glassOn =
-        context.select<GameSettingsService, bool>(
-          (s) => s.liquidGlassEnabled,
-        );
+    final glassOn = isEnabled(context);
     final baseTint = tintColor ?? theme.cardColor;
     final radius = BorderRadius.circular(isCircle ? 999 : borderRadius);
 
@@ -61,14 +136,14 @@ class LiquidGlassSurface extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.48),
-                    baseTint.withValues(alpha: 0.34),
-                    baseTint.withValues(alpha: 0.22),
+                    Colors.white.withValues(alpha: 0.52),
+                    baseTint.withValues(alpha: 0.38),
+                    baseTint.withValues(alpha: 0.24),
                   ],
                   stops: const [0.0, 0.48, 1.0],
                 ),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.64),
+                  color: borderColor ?? Colors.white.withValues(alpha: 0.68),
                   width: 1.4,
                 ),
               )
@@ -77,7 +152,8 @@ class LiquidGlassSurface extends StatelessWidget {
                 borderRadius: isCircle ? null : radius,
                 color: baseTint.withValues(alpha: 0.94),
                 border: Border.all(
-                  color: theme.borderColor.withValues(alpha: 0.55),
+                  color:
+                      borderColor ?? theme.borderColor.withValues(alpha: 0.55),
                   width: 1.5,
                 ),
               ),
@@ -126,7 +202,7 @@ class LiquidGlassSurface extends StatelessWidget {
           ),
           if (glassOn)
             BoxShadow(
-              color: Colors.white.withValues(alpha: 0.14),
+              color: Colors.white.withValues(alpha: 0.16),
               blurRadius: 1,
               spreadRadius: 0.5,
             ),

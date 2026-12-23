@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -46,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
                     _buildSectionTitle(Strings.achievements, theme),
                     const SizedBox(height: 10),
                     ...stats.achievements.map(
-                      (ach) => _buildAchievementTile(ach, theme),
+                      (ach) => _buildAchievementTile(context, ach, theme),
                     ),
                     const SizedBox(height: 20),
                     OutlinedButton.icon(
@@ -96,23 +97,10 @@ class ProfileScreen extends StatelessWidget {
     MonetizationService econ,
     ThemeColors theme,
   ) {
-    return Container(
+    return LiquidGlassSurface(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: theme.borderColor.withValues(alpha: 0.5),
-          width: 1.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor,
-            blurRadius: 12,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+      borderRadius: 24,
+      blurSigma: 14,
       child: Column(
         children: [
           Row(
@@ -343,20 +331,14 @@ class ProfileScreen extends StatelessWidget {
         mainAxisSpacing: 12,
         mainAxisExtent: 76,
       ),
-      itemBuilder: (_, index) {
+      itemBuilder: (itemContext, index) {
         final item = items[index];
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.92),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: theme.shadowColor.withValues(alpha: 0.25),
-                blurRadius: 6,
-                offset: const Offset(0, 3),
-              ),
-            ],
+          decoration: LiquidGlassSurface.decoration(
+            itemContext,
+            theme,
+            borderRadius: 18,
           ),
           child: Row(
             children: [
@@ -403,22 +385,24 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAchievementTile(AchievementItem ach, ThemeColors theme) {
+  Widget _buildAchievementTile(
+    BuildContext context,
+    AchievementItem ach,
+    ThemeColors theme,
+  ) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color:
+      decoration: LiquidGlassSurface.decoration(
+        context,
+        theme,
+        borderRadius: 18,
+        tintColor:
             ach.unlocked
-                ? theme.cardColor.withValues(alpha: 0.96)
+                ? theme.cardColor
                 : theme.cardColor.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color:
-              ach.unlocked
-                  ? theme.borderColor.withValues(alpha: 0.7)
-                  : Colors.black12,
-        ),
+        borderColor:
+            ach.unlocked ? null : Colors.white.withValues(alpha: 0.35),
       ),
       child: Row(
         children: [

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -363,10 +364,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                       horizontal: 14,
                       vertical: 10,
                     ),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 16),
                     child: Row(
                       children: [
                         Text(
@@ -617,10 +615,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                   // Big Glowing Microphone Area + Accuracy Feedback
                   Container(
                     padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(22),
-                    ),
+                    decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22),
                     child: Column(
                       children: [
                         if (!_roundPassed) ...[
@@ -844,11 +839,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.pink.shade400, width: 2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.pink.shade400, borderWidth: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

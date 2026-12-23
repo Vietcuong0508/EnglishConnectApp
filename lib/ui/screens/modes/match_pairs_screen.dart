@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -612,11 +613,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.teal.shade400, width: 2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.teal.shade400, borderWidth: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

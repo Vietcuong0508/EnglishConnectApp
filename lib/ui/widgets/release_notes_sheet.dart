@@ -1,0 +1,235 @@
+import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+/// Bilingual Liquid Glass modal displaying full v1.1.0 Update Notes (features & fixes).
+class ReleaseNotesSheet extends StatelessWidget {
+  static const String currentVersion = 'v1.1.0';
+
+  const ReleaseNotesSheet({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const ReleaseNotesSheet(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.watch<ThemeManager>().currentTheme;
+    final isVi =
+        (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'vi';
+    final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.82;
+
+    final sections =
+        isVi
+            ? const [
+              (
+                '✨ Giao diện & Trải nghiệm',
+                [
+                  'Nâng cấp giao diện Liquid Glass trong suốt toàn ứng dụng (có công tắc bật/tắt trong Cài đặt).',
+                  'Thiết kế Trang chủ gọn thoáng hơn: nút Khám phá ngắn gọn + thanh Bottom vuốt trượt mượt mà.',
+                  'Chuẩn hóa tên English Connect, bộ icon Big Ben E–C mới, Splash Screen 3 lớp & màn chào người mới 3 bước.',
+                ],
+              ),
+              (
+                '🎵 Nhạc nền không bản quyền',
+                [
+                  'Bổ sung 8 bản nhạc vui nhộn (gồm 2 bài Giáng Sinh 🎄❄️, nhạc AI Synthwave 🌆, Quán Cà Phê Lo-Fi ☕…).',
+                  'Đổi bài & chỉnh âm lượng chỉ với 1 chạm ngay trên Trang chủ; tự tạm dừng khi thoát nền hoặc thu âm phát âm.',
+                  'Thêm cờ kiểm tra ẩn gọn toàn bộ giao diện quảng cáo khi chưa gắn Ads SDK.',
+                ],
+              ),
+              (
+                '⚡ Tối ưu hiệu năng & Sửa lỗi',
+                [
+                  'Sửa triệt để lỗi vuốt quay lại ở màn hình chính & ngăn cướp cử chỉ kéo cạnh trái trong game.',
+                  'Sửa lỗi tiêu đề link Web hiển thị app_name và dính icon Flutter cũ.',
+                  'Tối ưu 60fps: tạm dừng Rive khi rời Home, tách timer bằng ValueNotifier, gộp AudioPlayer dùng chung & sửa toàn bộ lỗi tràn khung trên màn hình 360px.',
+                ],
+              ),
+            ]
+            : const [
+              (
+                '✨ Liquid Glass UI & Experience',
+                [
+                  'App-wide frosted Liquid Glass surfaces with an instant ON/OFF toggle in Settings.',
+                  'Cleaner Home screen with a concise Explore button and an interactive swipeable bottom dock.',
+                  'Standardized English Connect branding, custom Big Ben E–C icons, 3-layer Splash Screen & 3-step First-Time Onboarding.',
+                ],
+              ),
+              (
+                '🎵 Royalty-Free Background Music',
+                [
+                  '8 built-in cheerful tracks including 2 Christmas songs 🎄❄️, AI Neon Synthwave 🌆, Rainy Café Lo-Fi ☕ & more.',
+                  '1-tap track switcher & volume control right from Home; auto-pauses in background and during voice recording.',
+                  'Centralized adsEnabled flag keeping all ad banners & ad store cards hidden until a real Ads SDK is enabled.',
+                ],
+              ),
+              (
+                '⚡ Performance & Bug Fixes',
+                [
+                  'Fixed Home root swipe-back bug and prevented edge-swipe gesture conflicts during drag games.',
+                  'Fixed Web page title showing raw "app_name" and stale cached Flutter favicon.',
+                  'Boosted FPS: off-screen Rive pausing, ValueNotifier timer scoping, shared SFX player, and zero-overflow compact 360px phone layouts.',
+                ],
+              ),
+            ];
+
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 560,
+            maxHeight: maxSheetHeight,
+          ),
+          child: LiquidGlassSurface(
+            margin: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+            borderRadius: 28,
+            blurSigma: 18,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 42,
+                  height: 4.5,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: theme.textColor.withValues(alpha: 0.24),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: theme.iconColor.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        currentVersion,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          color: theme.iconColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        Strings.updateNotesTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                          color: theme.textColor,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Flexible(
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: sections.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (_, idx) {
+                      final (heading, bullets) = sections[idx];
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: LiquidGlassSurface.decoration(
+                          context,
+                          theme,
+                          borderRadius: 18,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              heading,
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w800,
+                                color: theme.iconColor,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ...bullets.map(
+                              (item) => Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      '• ',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        color: theme.iconColor,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        item,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          height: 1.4,
+                                          color: theme.textColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.iconColor,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(
+                      Strings.guideGotIt,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

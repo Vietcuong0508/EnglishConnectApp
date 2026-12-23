@@ -375,21 +375,16 @@ class _TopicScreenState extends State<TopicScreen> {
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.buttonColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor.withValues(alpha: 0.35),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
-          ),
-        ],
+      decoration: LiquidGlassSurface.decoration(
+        context,
+        theme,
+        borderRadius: 18,
+        tintColor: theme.buttonColor,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(18),
           onTap: () {
             Navigator.pushNamed(
               context,

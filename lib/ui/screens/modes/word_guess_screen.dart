@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
@@ -339,12 +340,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                                   horizontal: 16,
                                   vertical: 10,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: theme.cardColor.withValues(
-                                    alpha: 0.94,
-                                  ),
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
+                                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 14),
                                 child: Row(
                                   children: [
                                     if (_targetModel != null)
@@ -473,17 +469,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.96),
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor,
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 18),
       child: Column(
         children: [
           Text(

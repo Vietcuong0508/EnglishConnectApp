@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -121,16 +122,10 @@ class _ShopScreenState extends State<ShopScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                   children: [
                     // Wallet Summary Bar
-                    Container(
+                    LiquidGlassSurface(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.96),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: theme.borderColor.withValues(alpha: 0.5),
-                          width: 1.5,
-                        ),
-                      ),
+                      borderRadius: 22,
+                      blurSigma: 14,
                       child: Row(
                         children: [
                           Expanded(
@@ -404,13 +399,12 @@ class _ShopScreenState extends State<ShopScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.95),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: accent.withValues(alpha: owned ? 0.25 : 0.5),
-          width: 1.5,
-        ),
+      decoration: LiquidGlassSurface.decoration(
+        context,
+        theme,
+        borderRadius: 20,
+        borderColor: accent.withValues(alpha: owned ? 0.28 : 0.52),
+        borderWidth: 1.5,
       ),
       child: Row(
         children: [

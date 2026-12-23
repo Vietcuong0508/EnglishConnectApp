@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
@@ -275,10 +276,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                       horizontal: 14,
                       vertical: 10,
                     ),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
+                    decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 16),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -547,11 +545,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.blue.shade500, width: 2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.blue.shade500, borderWidth: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

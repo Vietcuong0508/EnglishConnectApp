@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -611,14 +612,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: theme.cardColor.withValues(alpha: 0.96),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                          color: boss.color.withValues(alpha: 0.45),
-                          width: 1.8,
-                        ),
-                      ),
+                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22, borderColor: boss.color.withValues(alpha: 0.45), borderWidth: 1.8),
                       child: Column(
                         children: [
                           Container(
@@ -857,11 +851,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
         child: Container(
           margin: const EdgeInsets.all(20),
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.96),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: accent, width: 2.2),
-          ),
+          decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: accent, borderWidth: 2.2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

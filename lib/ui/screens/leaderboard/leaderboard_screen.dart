@@ -1,5 +1,6 @@
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
+import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -111,9 +112,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                       horizontal: 12,
                       vertical: 6,
                     ),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.78),
-                      borderRadius: BorderRadius.circular(14),
+                    decoration: LiquidGlassSurface.decoration(
+                      context,
+                      theme,
+                      borderRadius: 16,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -344,16 +346,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           height: height,
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withValues(alpha: 0.94),
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border.all(
-              color:
-                  entry.isCurrentUser
-                      ? theme.iconColor
-                      : color.withValues(alpha: 0.65),
-              width: entry.isCurrentUser ? 2.4 : 1.5,
-            ),
+          decoration: LiquidGlassSurface.decoration(
+            context,
+            theme,
+            borderRadius: 18,
+            borderColor:
+                entry.isCurrentUser
+                    ? theme.iconColor
+                    : color.withValues(alpha: 0.65),
+            borderWidth: entry.isCurrentUser ? 2.2 : 1.5,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -404,19 +405,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        color:
+      decoration: LiquidGlassSurface.decoration(
+        context,
+        theme,
+        borderRadius: 18,
+        tintColor:
             entry.isCurrentUser
-                ? theme.iconColor.withValues(alpha: 0.14)
-                : theme.cardColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color:
-              entry.isCurrentUser
-                  ? theme.iconColor
-                  : theme.borderColor.withValues(alpha: 0.3),
-          width: entry.isCurrentUser ? 2 : 1,
-        ),
+                ? theme.iconColor.withValues(alpha: 0.35)
+                : theme.cardColor,
+        borderColor: entry.isCurrentUser ? theme.iconColor : null,
+        borderWidth: entry.isCurrentUser ? 2.0 : 1.3,
       ),
       child: Row(
         children: [

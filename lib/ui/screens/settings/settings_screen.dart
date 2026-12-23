@@ -335,25 +335,56 @@ class SettingsScreen extends StatelessWidget {
                       theme: currentTheme,
                       child: ListTile(
                         leading: Icon(
-                          Icons.info_outline_rounded,
+                          Icons.new_releases_rounded,
                           color: currentTheme.iconColor,
                         ),
                         title: Text(
-                          Strings.appVersion,
+                          Strings.updateNotesTitle,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: currentTheme.textColor,
                           ),
                         ),
-                        trailing: Text(
-                          'v1.0.0',
+                        subtitle: Text(
+                          '${Strings.appVersion} ${ReleaseNotesSheet.currentVersion}',
                           style: TextStyle(
+                            fontSize: 12,
                             color: currentTheme.textColor.withValues(
-                              alpha: 0.75,
+                              alpha: 0.72,
                             ),
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: currentTheme.iconColor.withValues(
+                                  alpha: 0.16,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                ReleaseNotesSheet.currentVersion,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: currentTheme.iconColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              color: currentTheme.iconColor,
+                            ),
+                          ],
+                        ),
+                        onTap: () => ReleaseNotesSheet.show(context),
                       ),
                     ),
                   ],
