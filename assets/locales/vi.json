@@ -342,5 +342,16 @@
     "bgm_chill_title": "Đêm Sao Thư Giãn",
     "bgm_chill_mood": "Piano lo-fi êm dịu dễ tập trung",
     "bgm_quest_title": "Phiêu Lưu Anh Hùng",
-    "bgm_quest_mood": "Nhịp điệu sôi động leo tháp & PK"
+    "bgm_quest_mood": "Nhịp điệu sôi động leo tháp & PK",
+    "bgm_christmas_title": "Giáng Sinh Rộn Ràng",
+    "bgm_christmas_mood": "Giai điệu Jingle Bells & chuông tuần lộc",
+    "bgm_winter_bell_title": "Hộp Nhạc Đêm Noel",
+    "bgm_winter_bell_mood": "Điệu valse mùa đông lung linh ấm áp",
+    "bgm_neon_arcade_title": "Synthwave Tương Lai",
+    "bgm_neon_arcade_mood": "Nhạc AI điện tử retro đầy năng lượng",
+    "bgm_lofi_cafe_title": "Quán Cà Phê Lo-Fi",
+    "bgm_lofi_cafe_mood": "Jazz Rhodes thư giãn học từ siêu vào",
+    "home_modes_cta": "Khám phá",
+    "liquid_glass": "Giao diện Liquid Glass",
+    "liquid_glass_desc": "Hiệu ứng kính mờ trong suốt hiện đại (tắt để dùng kiểu cổ điển)"
 }

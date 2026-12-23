@@ -69,6 +69,35 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
 
+                    // Liquid Glass UI toggle
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: SwitchListTile(
+                        secondary: Icon(
+                          Icons.auto_awesome_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.liquidGlass,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        subtitle: Text(
+                          Strings.liquidGlassDesc,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: currentTheme.textColor.withValues(
+                              alpha: 0.72,
+                            ),
+                          ),
+                        ),
+                        value: settings.liquidGlassEnabled,
+                        onChanged: settings.setLiquidGlassEnabled,
+                      ),
+                    ),
+
                     // Gameplay audio & haptic settings
                     _buildSettingsCard(
                       theme: currentTheme,
@@ -347,19 +376,11 @@ class SettingsScreen extends StatelessWidget {
     required ThemeColors theme,
     required Widget child,
   }) {
-    return Container(
+    return LiquidGlassSurface(
       margin: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: theme.cardColor.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadowColor.withValues(alpha: 0.25),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
+      borderRadius: 16,
+      enableBackdropBlur: false,
+      tintColor: theme.cardColor,
       child: child,
     );
   }

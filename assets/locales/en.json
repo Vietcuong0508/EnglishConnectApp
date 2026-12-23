@@ -342,5 +342,16 @@
     "bgm_chill_title": "Starlight Chill",
     "bgm_chill_mood": "Cozy lo-fi piano for focus",
     "bgm_quest_title": "Hero Quest",
-    "bgm_quest_mood": "Upbeat adventure chiptune"
+    "bgm_quest_mood": "Upbeat adventure chiptune",
+    "bgm_christmas_title": "Jingle Bells Joy",
+    "bgm_christmas_mood": "Festive Christmas bells & sleigh rhythm",
+    "bgm_winter_bell_title": "Snowy Music Box",
+    "bgm_winter_bell_mood": "Magical winter waltz & warm chimes",
+    "bgm_neon_arcade_title": "Neon Synthwave",
+    "bgm_neon_arcade_mood": "AI futuristic retro-pop groove",
+    "bgm_lofi_cafe_title": "Rainy Café Lo-Fi",
+    "bgm_lofi_cafe_mood": "Jazzy Rhodes study beat",
+    "home_modes_cta": "Explore",
+    "liquid_glass": "Liquid Glass UI",
+    "liquid_glass_desc": "Frosted translucent glass surfaces (turn off for classic style)"
 }

@@ -266,4 +266,7 @@ class Strings {
   static String get musicPickerTitle => "music_picker_title".tr();
   static String get musicVolume => "music_volume".tr();
   static String get musicOff => "music_off".tr();
+  static String get homeModesCta => "home_modes_cta".tr();
+  static String get liquidGlass => "liquid_glass".tr();
+  static String get liquidGlassDesc => "liquid_glass_desc".tr();
 }

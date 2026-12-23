@@ -14,6 +14,7 @@ class GameSettingsService extends ChangeNotifier {
   static const String _musicEnabledKey = 'settings_music_enabled';
   static const String _selectedMusicKey = 'settings_selected_music_id';
   static const String _musicVolumeKey = 'settings_music_volume';
+  static const String _liquidGlassKey = 'settings_liquid_glass_enabled';
 
   bool _soundEnabled = true;
   bool _hapticsEnabled = true;
@@ -23,6 +24,7 @@ class GameSettingsService extends ChangeNotifier {
   bool _musicEnabled = true;
   String _selectedMusicId = 'sunny';
   double _musicVolume = 0.30;
+  bool _liquidGlassEnabled = true;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
@@ -32,6 +34,7 @@ class GameSettingsService extends ChangeNotifier {
   bool get musicEnabled => _musicEnabled;
   String get selectedMusicId => _selectedMusicId;
   double get musicVolume => _musicVolume;
+  bool get liquidGlassEnabled => _liquidGlassEnabled;
 
   Future<void> load() async {
     try {
@@ -44,6 +47,7 @@ class GameSettingsService extends ChangeNotifier {
       _musicEnabled = prefs.getBool(_musicEnabledKey) ?? true;
       _selectedMusicId = prefs.getString(_selectedMusicKey) ?? 'sunny';
       _musicVolume = (prefs.getDouble(_musicVolumeKey) ?? 0.30).clamp(0.05, 1.0);
+      _liquidGlassEnabled = prefs.getBool(_liquidGlassKey) ?? true;
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load game settings: $e');
@@ -116,7 +120,18 @@ class GameSettingsService extends ChangeNotifier {
     await prefs.setDouble(_musicVolumeKey, clamped);
   }
 
-  Future<void> resetForTest({bool hasSeenOnboarding = false}) async {
+  Future<void> setLiquidGlassEnabled(bool value) async {
+    if (_liquidGlassEnabled == value) return;
+    _liquidGlassEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_liquidGlassKey, value);
+  }
+
+  Future<void> resetForTest({
+    bool hasSeenOnboarding = false,
+    bool liquidGlassEnabled = true,
+  }) async {
     _soundEnabled = true;
     _hapticsEnabled = true;
     _autoPronounce = true;
@@ -125,6 +140,7 @@ class GameSettingsService extends ChangeNotifier {
     _musicEnabled = true;
     _selectedMusicId = 'sunny';
     _musicVolume = 0.30;
+    _liquidGlassEnabled = liquidGlassEnabled;
     notifyListeners();
   }
 }

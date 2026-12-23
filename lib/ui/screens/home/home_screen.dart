@@ -2,6 +2,7 @@ import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rive/rive.dart' show RiveAnimation;
 
@@ -91,68 +92,24 @@ class _HomeScreenState extends State<HomeScreen>
     String? tooltip,
     bool active = true,
   }) {
-    final button = Material(
-      color: theme.cardColor.withValues(alpha: 0.92),
-      shape: CircleBorder(
-        side: BorderSide(
-          color: theme.borderColor.withValues(alpha: 0.55),
-          width: 1.5,
-        ),
-      ),
-      elevation: 3,
-      shadowColor: theme.shadowColor,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(
-            icon,
-            color:
-                active
-                    ? theme.iconColor
-                    : theme.textColor.withValues(alpha: 0.45),
-            size: 22,
-          ),
+    final button = LiquidGlassSurface(
+      isCircle: true,
+      width: size,
+      height: size,
+      blurSigma: 14,
+      onTap: onTap,
+      child: Center(
+        child: Icon(
+          icon,
+          color:
+              active
+                  ? theme.iconColor
+                  : theme.textColor.withValues(alpha: 0.48),
+          size: 22,
         ),
       ),
     );
     return tooltip != null ? Tooltip(message: tooltip, child: button) : button;
-  }
-
-  Widget _buildDockItem({
-    required IconData icon,
-    required String label,
-    required ThemeColors theme,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: theme.iconColor, size: 24),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: theme.textColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   @override
@@ -179,7 +136,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Subtle top & bottom gradient scrim so controls stay crisp & calm
+            // Subtle top & bottom gradient scrim so Liquid Glass surfaces pop cleanly
             Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
@@ -200,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Center Hero: Iconic Play Button + Single Clean Game Modes CTA
+            // Center Hero: Iconic Play Button + Concise Explore CTA
             Align(
               alignment: const Alignment(0, 0.04),
               child: ConstrainedBox(
@@ -215,42 +172,31 @@ class _HomeScreenState extends State<HomeScreen>
                       RepaintBoundary(
                         child: ScaleTransition(
                           scale: _scaleAnimation,
-                          child: Material(
-                            color: theme.buttonColor,
-                            shape: CircleBorder(
-                              side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.85),
-                                width: 4,
-                              ),
-                            ),
-                            elevation: 10,
-                            shadowColor: Colors.black.withValues(alpha: 0.35),
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: () => _navigateTo(RouteNames.gameView),
-                              child: SizedBox(
-                                width: ui.playButtonSize,
-                                height: ui.playButtonSize,
-                                child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.play_arrow_rounded,
-                                        size: ui.playButtonSize * 0.44,
-                                        color: theme.iconColor,
-                                      ),
-                                      Text(
-                                        Strings.play,
-                                        style: TextStyle(
-                                          fontSize: ui.fontSize(15),
-                                          fontWeight: FontWeight.w900,
-                                          color: theme.textColor,
-                                        ),
-                                      ),
-                                    ],
+                          child: LiquidGlassSurface(
+                            isCircle: true,
+                            width: ui.playButtonSize,
+                            height: ui.playButtonSize,
+                            blurSigma: 16,
+                            tintColor: theme.buttonColor,
+                            onTap: () => _navigateTo(RouteNames.gameView),
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.play_arrow_rounded,
+                                    size: ui.playButtonSize * 0.44,
+                                    color: theme.iconColor,
                                   ),
-                                ),
+                                  Text(
+                                    Strings.play,
+                                    style: TextStyle(
+                                      fontSize: ui.fontSize(15),
+                                      fontWeight: FontWeight.w900,
+                                      color: theme.textColor,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -258,55 +204,40 @@ class _HomeScreenState extends State<HomeScreen>
                       ),
                       const SizedBox(height: 18),
 
-                      // Clean single primary CTA opening all 10 curated game modes
-                      Material(
-                        color: theme.cardColor.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(24),
-                        elevation: 5,
-                        shadowColor: Colors.black.withValues(alpha: 0.25),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(24),
-                          onTap: () => _navigateTo(RouteNames.gameModesView),
-                          child: Container(
-                            constraints: const BoxConstraints(minHeight: 48),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 11,
+                      // Clean short primary CTA ("Khám phá" / "Explore")
+                      LiquidGlassSurface(
+                        borderRadius: 26,
+                        blurSigma: 14,
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 22,
+                          vertical: 11,
+                        ),
+                        onTap: () => _navigateTo(RouteNames.gameModesView),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.explore_rounded,
+                              size: 20,
+                              color: theme.iconColor,
                             ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: theme.borderColor.withValues(
-                                  alpha: 0.65,
-                                ),
-                                width: 1.5,
+                            const SizedBox(width: 8),
+                            Text(
+                              Strings.homeModesCta,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: theme.textColor,
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text(
-                                  '🎮',
-                                  style: TextStyle(fontSize: 18),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '${Strings.gameModes} (10)',
-                                  style: TextStyle(
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: theme.textColor,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
-                                  color: theme.iconColor,
-                                ),
-                              ],
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 20,
+                              color: theme.iconColor,
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ],
@@ -315,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Clean Top Bar: Profile HUD Pill + 1-Tap Music Picker + Settings
+            // Clean Top Bar: Liquid Glass Profile HUD Pill + Music + Settings
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -329,87 +260,67 @@ class _HomeScreenState extends State<HomeScreen>
                     Flexible(
                       child: Consumer2<PlayerStatsService, MonetizationService>(
                         builder: (_, stats, econ, __) {
-                          return Material(
-                            color: theme.cardColor.withValues(alpha: 0.92),
-                            borderRadius: BorderRadius.circular(26),
-                            elevation: 3,
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(26),
-                              onTap: () => _navigateTo(RouteNames.profileView),
-                              child: Container(
-                                constraints: const BoxConstraints(
-                                  minHeight: 46,
+                          return LiquidGlassSurface(
+                            borderRadius: 26,
+                            blurSigma: 14,
+                            constraints: const BoxConstraints(minHeight: 46),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            onTap: () => _navigateTo(RouteNames.profileView),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  stats.avatarEmoji,
+                                  style: const TextStyle(fontSize: 22),
                                 ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(26),
-                                  border: Border.all(
-                                    color: theme.borderColor.withValues(
-                                      alpha: 0.55,
-                                    ),
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      stats.avatarEmoji,
-                                      style: const TextStyle(fontSize: 22),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Flexible(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                const SizedBox(width: 8),
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Flexible(
-                                                child: Text(
-                                                  stats.playerName,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: 13.5,
-                                                    fontWeight: FontWeight.w800,
-                                                    color: theme.textColor,
-                                                  ),
-                                                ),
+                                          Flexible(
+                                            child: Text(
+                                              stats.playerName,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 13.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: theme.textColor,
                                               ),
-                                              if (econ.isPro) ...[
-                                                const SizedBox(width: 4),
-                                                const Text(
-                                                  '👑',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                  ),
-                                                ),
-                                              ],
-                                            ],
-                                          ),
-                                          Text(
-                                            'LV ${stats.level} • 🪙 ${econ.coins}${stats.currentStreak > 0 ? ' • 🔥${stats.currentStreak}' : ''}',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 11.5,
-                                              fontWeight: FontWeight.w700,
-                                              color: theme.iconColor,
                                             ),
                                           ),
+                                          if (econ.isPro) ...[
+                                            const SizedBox(width: 4),
+                                            const Text(
+                                              '👑',
+                                              style: TextStyle(fontSize: 12),
+                                            ),
+                                          ],
                                         ],
                                       ),
-                                    ),
-                                  ],
+                                      Text(
+                                        'LV ${stats.level} • 🪙 ${econ.coins}${stats.currentStreak > 0 ? ' • 🔥${stats.currentStreak}' : ''}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: theme.iconColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           );
                         },
@@ -449,7 +360,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Unified Bottom Glass Dock: 4 tidy destinations without clutter
+            // Swipeable Liquid Glass Bottom Dock
             Positioned(
               left: 0,
               right: 0,
@@ -465,55 +376,31 @@ class _HomeScreenState extends State<HomeScreen>
                       padding: EdgeInsets.symmetric(
                         horizontal: ui.horizontalPadding,
                       ),
-                      child: Material(
-                        color: theme.cardColor.withValues(alpha: 0.94),
-                        borderRadius: BorderRadius.circular(24),
-                        elevation: 6,
-                        shadowColor: Colors.black.withValues(alpha: 0.25),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 4,
+                      child: SwipeableGlassDock(
+                        items: [
+                          DockTabItem(
+                            icon: Icons.menu_book_rounded,
+                            label: Strings.topic,
+                            onActivate: () => _navigateTo(RouteNames.topicView),
                           ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: theme.borderColor.withValues(alpha: 0.50),
-                              width: 1.5,
-                            ),
+                          DockTabItem(
+                            icon: Icons.emoji_events_rounded,
+                            label: Strings.leaderboard,
+                            onActivate:
+                                () => _navigateTo(RouteNames.leaderboardView),
                           ),
-                          child: Row(
-                            children: [
-                              _buildDockItem(
-                                theme: theme,
-                                icon: Icons.menu_book_rounded,
-                                label: Strings.topic,
-                                onTap: () => _navigateTo(RouteNames.topicView),
-                              ),
-                              _buildDockItem(
-                                theme: theme,
-                                icon: Icons.emoji_events_rounded,
-                                label: Strings.leaderboard,
-                                onTap:
-                                    () =>
-                                        _navigateTo(RouteNames.leaderboardView),
-                              ),
-                              _buildDockItem(
-                                theme: theme,
-                                icon: Icons.storefront_rounded,
-                                label: Strings.shop,
-                                onTap: () => _navigateTo(RouteNames.shopView),
-                              ),
-                              _buildDockItem(
-                                theme: theme,
-                                icon: Icons.help_outline_rounded,
-                                label: Strings.howToPlay,
-                                onTap:
-                                    () => ModeGuideSheet.showAllModes(context),
-                              ),
-                            ],
+                          DockTabItem(
+                            icon: Icons.storefront_rounded,
+                            label: Strings.shop,
+                            onActivate: () => _navigateTo(RouteNames.shopView),
                           ),
-                        ),
+                          DockTabItem(
+                            icon: Icons.help_outline_rounded,
+                            label: Strings.howToPlay,
+                            onActivate:
+                                () => ModeGuideSheet.showAllModes(context),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -522,6 +409,232 @@ class _HomeScreenState extends State<HomeScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class DockTabItem {
+  final IconData icon;
+  final String label;
+  final VoidCallback onActivate;
+
+  const DockTabItem({
+    required this.icon,
+    required this.label,
+    required this.onActivate,
+  });
+}
+
+/// Interactive Liquid Glass bottom dock supporting both direct taps and
+/// smooth horizontal finger-glide swiping with a luminous sliding lens pill.
+class SwipeableGlassDock extends StatefulWidget {
+  final List<DockTabItem> items;
+
+  const SwipeableGlassDock({super.key, required this.items});
+
+  @override
+  State<SwipeableGlassDock> createState() => _SwipeableGlassDockState();
+}
+
+class _SwipeableGlassDockState extends State<SwipeableGlassDock> {
+  int _activeIndex = 0;
+  bool _isDragging = false;
+  double? _dragFraction; // 0.0 .. (items.length - 1)
+
+  void _triggerHaptic() {
+    if (GameSettingsService.instance.hapticsEnabled) {
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  void _updateDrag(double localDx, double innerWidth) {
+    if (innerWidth <= 0 || widget.items.isEmpty) return;
+    final count = widget.items.length;
+    final slotWidth = innerWidth / count;
+    final clamped = ((localDx - slotWidth / 2) / slotWidth).clamp(
+      0.0,
+      (count - 1).toDouble(),
+    );
+    final nearest = clamped.round().clamp(0, count - 1);
+    if (nearest != _activeIndex) {
+      _triggerHaptic();
+    }
+    setState(() {
+      _isDragging = true;
+      _dragFraction = clamped;
+      _activeIndex = nearest;
+    });
+  }
+
+  void _finishDrag({bool activate = true}) {
+    if (!_isDragging) return;
+    final selectedIndex = _activeIndex;
+    setState(() {
+      _isDragging = false;
+      _dragFraction = null;
+    });
+    if (activate && selectedIndex >= 0 && selectedIndex < widget.items.length) {
+      widget.items[selectedIndex].onActivate();
+    }
+  }
+
+  void _handleTap(int index) {
+    _triggerHaptic();
+    setState(() {
+      _activeIndex = index;
+      _isDragging = false;
+      _dragFraction = null;
+    });
+    widget.items[index].onActivate();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.watch<ThemeManager>().currentTheme;
+    final glassOn = context.select<GameSettingsService, bool>(
+      (s) => s.liquidGlassEnabled,
+    );
+    final count = widget.items.length;
+
+    return LiquidGlassSurface(
+      borderRadius: 28,
+      blurSigma: 18,
+      padding: const EdgeInsets.all(6),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final innerWidth = constraints.maxWidth;
+          final slotWidth = count > 0 ? innerWidth / count : innerWidth;
+          final positionFraction = _dragFraction ?? _activeIndex.toDouble();
+          final lensLeft = (positionFraction * slotWidth).clamp(
+            0.0,
+            (innerWidth - slotWidth).clamp(0.0, double.infinity),
+          );
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragStart: (details) {
+              _updateDrag(details.localPosition.dx, innerWidth);
+            },
+            onHorizontalDragUpdate: (details) {
+              _updateDrag(details.localPosition.dx, innerWidth);
+            },
+            onHorizontalDragEnd: (_) => _finishDrag(activate: true),
+            onHorizontalDragCancel: () => _finishDrag(activate: false),
+            child: SizedBox(
+              height: 58,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Gliding Liquid Lens Pill Indicator
+                  AnimatedPositioned(
+                    duration:
+                        _isDragging
+                            ? const Duration(milliseconds: 45)
+                            : const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    left: lensLeft,
+                    top: 1,
+                    bottom: 1,
+                    width: slotWidth,
+                    child: AnimatedScale(
+                      duration: const Duration(milliseconds: 160),
+                      scale: _isDragging ? 1.05 : 1.0,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          gradient:
+                              glassOn
+                                  ? LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.62),
+                                      theme.iconColor.withValues(alpha: 0.22),
+                                    ],
+                                  )
+                                  : null,
+                          color:
+                              glassOn
+                                  ? null
+                                  : theme.iconColor.withValues(alpha: 0.14),
+                          border: Border.all(
+                            color:
+                                glassOn
+                                    ? Colors.white.withValues(alpha: 0.78)
+                                    : theme.iconColor.withValues(alpha: 0.35),
+                            width: 1.2,
+                          ),
+                          boxShadow:
+                              glassOn
+                                  ? [
+                                    BoxShadow(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.28,
+                                      ),
+                                      blurRadius: 10,
+                                    ),
+                                  ]
+                                  : null,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // 4 Interactive Tab Items
+                  Row(
+                    children: List.generate(count, (index) {
+                      final item = widget.items[index];
+                      final isHighlighted = index == _activeIndex;
+                      return Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => _handleTap(index),
+                          child: AnimatedScale(
+                            duration: const Duration(milliseconds: 160),
+                            scale:
+                                isHighlighted
+                                    ? (_isDragging ? 1.12 : 1.04)
+                                    : 0.96,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  item.icon,
+                                  color:
+                                      isHighlighted
+                                          ? theme.iconColor
+                                          : theme.textColor.withValues(
+                                            alpha: 0.78,
+                                          ),
+                                  size: 23,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  item.label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight:
+                                        isHighlighted
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                    color: theme.textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

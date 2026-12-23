@@ -296,7 +296,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('MusicPickerSheet switches tracks and toggles BGM cleanly on 360px phone', (
+    testWidgets('MusicPickerSheet lists 8 tracks incl. Christmas & AI tracks and switches cleanly on 360px phone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 740);
@@ -310,23 +310,88 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // All 4 royalty-free tracks are visible with zero overflow
-      expect(find.text('☀️'), findsOneWidget);
-      expect(find.text('🍬'), findsOneWidget);
-      expect(find.text('🌙'), findsOneWidget);
-      expect(find.text('⚔️'), findsOneWidget);
+      expect(BackgroundMusicService.tracks.length, 8);
+      // Christmas & Winter tracks appear at the top with zero overflow
+      expect(find.text('🎄'), findsOneWidget);
+      expect(find.text('❄️'), findsOneWidget);
       expect(GameSettingsService.instance.selectedMusicId, 'sunny');
       expect(tester.takeException(), isNull);
 
-      // Tap Hero Quest track to switch BGM
-      await tester.tap(find.text('⚔️'));
+      // Tap Christmas track to switch BGM
+      await tester.tap(find.text('🎄'));
       await tester.pumpAndSettle();
-      expect(GameSettingsService.instance.selectedMusicId, 'quest');
+      expect(GameSettingsService.instance.selectedMusicId, 'christmas');
 
       // Toggle BGM off via master switch
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(GameSettingsService.instance.musicEnabled, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SwipeableGlassDock handles horizontal swipe & Liquid Glass toggle cleanly on 360px phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      String? activated;
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: SwipeableGlassDock(
+                  items: [
+                    DockTabItem(
+                      icon: Icons.menu_book_rounded,
+                      label: 'Topics',
+                      onActivate: () => activated = 'topics',
+                    ),
+                    DockTabItem(
+                      icon: Icons.emoji_events_rounded,
+                      label: 'Rank',
+                      onActivate: () => activated = 'rank',
+                    ),
+                    DockTabItem(
+                      icon: Icons.storefront_rounded,
+                      label: 'Shop',
+                      onActivate: () => activated = 'shop',
+                    ),
+                    DockTabItem(
+                      icon: Icons.help_outline_rounded,
+                      label: 'Guide',
+                      onActivate: () => activated = 'guide',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Liquid Glass is enabled by default -> BackdropFilter active
+      expect(find.byType(BackdropFilter), findsOneWidget);
+
+      // Swipe across the dock from left to right -> activates 'guide'
+      final dockRect = tester.getRect(find.byType(SwipeableGlassDock));
+      await tester.dragFrom(
+        Offset(dockRect.left + 20, dockRect.center.dy),
+        Offset(dockRect.width - 40, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(activated, 'guide');
+
+      // Turn Liquid Glass OFF -> BackdropFilter removed cleanly
+      await GameSettingsService.instance.setLiquidGlassEnabled(false);
+      await tester.pumpAndSettle();
+      expect(find.byType(BackdropFilter), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

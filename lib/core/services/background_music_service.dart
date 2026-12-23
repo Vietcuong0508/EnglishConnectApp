@@ -29,6 +29,20 @@ class BackgroundMusicService extends ChangeNotifier {
 
   static const List<MusicTrack> tracks = [
     MusicTrack(
+      id: 'christmas',
+      assetPath: 'sounds/bgm_christmas.mp3',
+      emoji: '🎄',
+      titleKey: 'bgm_christmas_title',
+      moodKey: 'bgm_christmas_mood',
+    ),
+    MusicTrack(
+      id: 'winter_bell',
+      assetPath: 'sounds/bgm_winter_bell.mp3',
+      emoji: '❄️',
+      titleKey: 'bgm_winter_bell_title',
+      moodKey: 'bgm_winter_bell_mood',
+    ),
+    MusicTrack(
       id: 'sunny',
       assetPath: 'sounds/bgm_sunny.mp3',
       emoji: '☀️',
@@ -41,6 +55,20 @@ class BackgroundMusicService extends ChangeNotifier {
       emoji: '🍬',
       titleKey: 'bgm_candy_title',
       moodKey: 'bgm_candy_mood',
+    ),
+    MusicTrack(
+      id: 'neon_arcade',
+      assetPath: 'sounds/bgm_neon_arcade.mp3',
+      emoji: '🌆',
+      titleKey: 'bgm_neon_arcade_title',
+      moodKey: 'bgm_neon_arcade_mood',
+    ),
+    MusicTrack(
+      id: 'lofi_cafe',
+      assetPath: 'sounds/bgm_lofi_cafe.mp3',
+      emoji: '☕',
+      titleKey: 'bgm_lofi_cafe_title',
+      moodKey: 'bgm_lofi_cafe_mood',
     ),
     MusicTrack(
       id: 'chill',
