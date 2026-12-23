@@ -28,6 +28,67 @@ class RouteNames {
 }
 
 class AppRouter {
+  /// Strips query parameters and fragments (such as Messenger's `?fbclid=...`
+  /// or Zalo's `?zarsrc=...`) and normalizes empty/index web paths to `/`.
+  static String normalizeRoutePath(String? rawName) {
+    if (rawName == null || rawName.trim().isEmpty) {
+      return RouteNames.root;
+    }
+    final parsed = Uri.tryParse(rawName.trim());
+    var path = parsed?.path ?? rawName.trim();
+    if (path.isEmpty ||
+        path == '/' ||
+        path == '/index.html' ||
+        path == '/EnglishConnectApp' ||
+        path == '/EnglishConnectApp/') {
+      return RouteNames.root;
+    }
+    if (path.startsWith('/EnglishConnectApp/')) {
+      path = path.substring('/EnglishConnectApp'.length);
+    }
+    if (path.length > 1 && path.endsWith('/')) {
+      path = path.substring(0, path.length - 1);
+    }
+    return path.isEmpty ? RouteNames.root : path;
+  }
+
+  /// Always generates a SINGLE initial route so third-party in-app browsers
+  /// appending query params (e.g. `/?fbclid=...` or `/?zarsrc=...`) NEVER cause
+  /// Flutter's default multi-segment route generator to stack [HomeScreen] on
+  /// top of [SplashScreen]. Any unrecognized cold-start path boots cleanly into
+  /// [SplashScreen].
+  static List<Route<dynamic>> onGenerateInitialRoutes(String initialRouteName) {
+    final normalized = normalizeRoutePath(initialRouteName);
+    final isKnownExplicitRoute =
+        normalized == RouteNames.onboardingView ||
+        normalized == RouteNames.homeView ||
+        normalized == RouteNames.gameView ||
+        normalized == RouteNames.gameModesView ||
+        normalized == RouteNames.speedBlitzView ||
+        normalized == RouteNames.listeningView ||
+        normalized == RouteNames.wordleView ||
+        normalized == RouteNames.matchPairsView ||
+        normalized == RouteNames.pkArenaView ||
+        normalized == RouteNames.speakPictureView ||
+        normalized == RouteNames.wordSearchView ||
+        normalized == RouteNames.sentenceBuilderView ||
+        normalized == RouteNames.bossRushView ||
+        normalized == RouteNames.leaderboardView ||
+        normalized == RouteNames.shopView ||
+        normalized == RouteNames.settingsView ||
+        normalized == RouteNames.profileView ||
+        normalized == RouteNames.topicView;
+
+    final targetName = isKnownExplicitRoute ? normalized : RouteNames.root;
+    final route =
+        onGenerateRoute(RouteSettings(name: targetName)) ??
+        _buildRoute(
+          const RouteSettings(name: RouteNames.root),
+          (_) => const SplashScreen(),
+        );
+    return <Route<dynamic>>[route];
+  }
+
   static String? _extractTopicName(Object? arguments) {
     if (arguments is Map && arguments['topicName'] is String) {
       return arguments['topicName'] as String;
@@ -80,7 +141,8 @@ class AppRouter {
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? arguments = settings.arguments;
-    switch (settings.name) {
+    final routePath = normalizeRoutePath(settings.name);
+    switch (routePath) {
       case RouteNames.root:
       case RouteNames.splashView:
         return _buildRoute(settings, (_) => const SplashScreen());

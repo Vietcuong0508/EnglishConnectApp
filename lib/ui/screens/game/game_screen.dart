@@ -62,12 +62,14 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           GameSettingsService.instance.hasSeenGameTour) {
         return;
       }
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
       await _startGameTour();
     });
   }
 
   Future<void> _startGameTour() async {
     if (_tourRunning || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _tourRunning = true;
     try {
       await CoachMarkOverlay.show(

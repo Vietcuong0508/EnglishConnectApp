@@ -2,6 +2,17 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.1.5] — 2026-12-23 (Third-Party In-App Browser URL & Route Overlap Fix)
+
+### 🛡️ Fixed Messenger / Zalo In-App Browser Launch Overlap
+- **Root Cause**: Third-party apps (Messenger, Zalo, Facebook, Telegram) append tracking query parameters such as `?fbclid=...` or `?zarsrc=...` to links. Flutter Web's default initial route generator split `/?fbclid=...` into two stacked routes (`/` → `SplashScreen` + `/?fbclid=...` → `default: HomeScreen`), causing `HomeScreen`'s `CoachMarkOverlay` to appear ahead of `SplashScreen` and overlap `OnboardingScreen`!
+- **3-Layer Fix**:
+  - Added `AppRouter.normalizeRoutePath(...)` stripping query parameters/fragments and `AppRouter.onGenerateInitialRoutes(...)` (wired into `MaterialApp`) always returning a **single** root `SplashScreen` route for root/query/unknown cold-start links.
+  - Guarded `SplashScreen._goNext()`, `HomeScreen._scheduleHomeTourIfNeeded()`, and `GameScreen._maybeScheduleGameTour()` with strict `ModalRoute.of(context)?.isCurrent` checks and switched root transitions (`Splash -> Onboarding -> Home`) to `pushNamedAndRemoveUntil(..., (_) => false)`.
+  - Added 2 new automated regression tests reproducing Messenger `/?fbclid=...` & Zalo `/?zarsrc=...` cold launches (54/54 tests passing, 0 analyzer errors/warnings).
+
+---
+
 ## [v1.1.4] — 2026-12-23 (Zero Home White Flash & Smooth Popup Loading Curtains)
 
 ### 🎬 Home Background Preloading (Zero White Flash)

@@ -65,6 +65,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   Future<void> _goNext() async {
     if (_hasNavigated || !mounted) return;
+    // Never trigger root transition if another route is already above Splash.
+    final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+    if (!isTopRoute) return;
+
     _hasNavigated = true;
     _navigationTimer?.cancel();
 
@@ -83,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
     }
 
-    Navigator.of(context).pushReplacementNamed(targetRoute);
+    Navigator.of(context).pushNamedAndRemoveUntil(targetRoute, (_) => false);
   }
 
   @override
@@ -246,7 +250,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(flex: 3),
                     Text(
-                      'v1.1.4',
+                      'v1.1.5',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,

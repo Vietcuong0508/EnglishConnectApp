@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.4 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.1.5 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.4';
+  static const String currentVersion = 'v1.1.5';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,14 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🎬 Không còn màn trắng Home & Loading mượt cho mọi Popup (Mới v1.1.4)',
+                '🛡️ Sửa lỗi mở link từ Messenger / Zalo bị đè hướng dẫn (Mới v1.1.5)',
+                [
+                  'Chuẩn hóa đường dẫn URL chứa tham số theo dõi từ app thứ 3 (?fbclid=..., ?zarsrc=..., ?utm_...) trong AppRouter và bổ sung onGenerateInitialRoutes luôn tạo duy nhất 1 màn khởi đầu — chấm dứt lỗi HomeScreen & hướng dẫn Spotlight bật trước SplashScreen rồi đè lên màn Chào người mới.',
+                  'Khóa an toàn ModalRoute.isCurrent trên SplashScreen, HomeScreen, GameScreen và dùng pushNamedAndRemoveUntil để ngăn tuyệt đối việc chồng đè màn hình.',
+                ],
+              ),
+              (
+                '🎬 Không còn màn trắng Home & Loading mượt cho mọi Popup (v1.1.4)',
                 [
                   'Tải trước file hoạt ảnh nền Big Ben (HomeBackgroundPreloader) ngay trong lúc chạy Splash Screen + phủ nền gradient và màn chắn Loading trên Trang chủ tới khi hoạt ảnh Rive khởi tạo xong hoàn toàn — xóa sạch khoảng trắng nhấp nháy khi vào Home.',
                   'Bổ sung SmoothSheetShell (màn Loading 3 pha riêng) cho các popup Chọn nhạc, Hướng dẫn chơi (từng chế độ & tất cả chế độ) và Ghi chú cập nhật: trượt lên 60fps rồi mới dựng ngầm kính mờ phía sau trước khi hiện ra, hết khựng trên Web.',
@@ -92,7 +99,14 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🎬 Zero Home White Flash & Smooth Popup Loading Curtains (New v1.1.4)',
+                '🛡️ Fixed Messenger / Zalo In-App Browser Overlay Bug (New v1.1.5)',
+                [
+                  'Normalized third-party tracking URLs (?fbclid=..., ?zarsrc=..., ?utm_...) in AppRouter and added onGenerateInitialRoutes returning a single root route — preventing HomeScreen & CoachMarkOverlay from appearing ahead of SplashScreen or overlapping OnboardingScreen.',
+                  'Added strict ModalRoute.isCurrent guards on SplashScreen, HomeScreen, and GameScreen plus pushNamedAndRemoveUntil clean stack transitions.',
+                ],
+              ),
+              (
+                '🎬 Zero Home White Flash & Smooth Popup Loading Curtains (v1.1.4)',
                 [
                   'Preloaded and cached the Home Big Ben Rive animation during SplashScreen (HomeBackgroundPreloader), added a themed gradient base + ScreenLoadingView ready curtain on HomeScreen so a blank white frame can never flash before the animation appears.',
                   'Wrapped Music Picker, How-to-Play Guides (single & all modes), and Update Notes popups in SmoothSheetShell — sliding up at 60fps with a compact loading card while pre-rendering frosted glass content invisibly behind the curtain.',

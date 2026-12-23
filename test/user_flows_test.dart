@@ -31,6 +31,8 @@ Widget _buildTestApp({
         navigatorObservers: [GlobalKeys.routeObserver],
         home: home,
         initialRoute: home == null ? (initialRoute ?? RouteNames.root) : null,
+        onGenerateInitialRoutes:
+            home == null ? AppRouter.onGenerateInitialRoutes : null,
         onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     ),
@@ -1006,6 +1008,76 @@ void main() {
 
         expect(find.text('Async Loaded Content'), findsOneWidget);
         expect(find.byType(ScreenLoadingView), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    test(
+      'AppRouter.onGenerateInitialRoutes strips Messenger/Zalo query strings and returns a single Splash route',
+      () {
+        expect(
+          AppRouter.normalizeRoutePath('/?fbclid=IwAR12345&utm_source=messenger'),
+          RouteNames.root,
+        );
+        expect(
+          AppRouter.normalizeRoutePath('/EnglishConnectApp/?zarsrc=30'),
+          RouteNames.root,
+        );
+        expect(
+          AppRouter.normalizeRoutePath('/index.html?fbclid=abc'),
+          RouteNames.root,
+        );
+
+        final routes = AppRouter.onGenerateInitialRoutes(
+          '/?fbclid=IwAR_messenger_link',
+        );
+        expect(routes.length, 1);
+        expect(routes.first.settings.name, RouteNames.root);
+      },
+    );
+
+    testWidgets(
+      'Opening Messenger link (/?fbclid=...) shows Splash -> Onboarding -> Home cleanly without overlapping CoachMarkOverlay',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        GameSettingsService.instance.resetForTest(
+          hasSeenOnboarding: false,
+          hasSeenHomeTour: false,
+          hasSeenGameTour: false,
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(initialRoute: '/?fbclid=IwAR1234567890'),
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // Phase 1: ONLY SplashScreen is shown (NEVER HomeScreen or CoachMarkOverlay!)
+        expect(find.byType(SplashScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsNothing);
+        expect(find.byType(OnboardingScreen), findsNothing);
+        expect(find.byType(CoachMarkOverlay), findsNothing);
+
+        // Phase 2: After Splash duration, ONLY OnboardingScreen is shown (NO CoachMarkOverlay!)
+        await tester.pump(const Duration(milliseconds: 1200));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.byType(OnboardingScreen), findsOneWidget);
+        expect(find.byType(HomeScreen), findsNothing);
+        expect(find.byType(CoachMarkOverlay), findsNothing);
+
+        // Phase 3: Skip onboarding -> HomeScreen mounts -> THEN Home spotlight tour launches cleanly!
+        await tester.tap(find.byType(TextButton).first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 550));
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(find.byType(OnboardingScreen), findsNothing);
+        expect(find.byType(CoachMarkOverlay), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

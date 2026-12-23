@@ -106,21 +106,30 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _scheduleHomeTourIfNeeded() {
-    if (_tourRunning || GameSettingsService.instance.hasSeenHomeTour) return;
+    if (_tourRunning ||
+        !_riveReady ||
+        GameSettingsService.instance.hasSeenHomeTour) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future<void>.delayed(const Duration(milliseconds: 420));
       if (!mounted ||
           !_isRouteVisible ||
           _tourRunning ||
+          !_riveReady ||
           GameSettingsService.instance.hasSeenHomeTour) {
         return;
       }
+      // Never show Home spotlight tour if another route (Splash/Onboarding/Settings) is on top.
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      if (_playBtnKey.currentContext == null) return;
       await _startHomeTour();
     });
   }
 
   Future<void> _startHomeTour() async {
     if (_tourRunning || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _tourRunning = true;
     try {
       await CoachMarkOverlay.show(

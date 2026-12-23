@@ -94,7 +94,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (widget.isReplay && Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
     } else {
-      Navigator.of(context).pushReplacementNamed(RouteNames.homeView);
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(RouteNames.homeView, (_) => false);
     }
   }
 

@@ -103,6 +103,7 @@ class _EnglishConnectAppState extends State<EnglishConnectApp>
               navigatorKey: GlobalKeys.appRootNavigatorKey,
               navigatorObservers: [GlobalKeys.routeObserver],
               initialRoute: RouteNames.root,
+              onGenerateInitialRoutes: AppRouter.onGenerateInitialRoutes,
               onGenerateRoute: AppRouter.onGenerateRoute,
             );
           },
