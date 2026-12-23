@@ -26,13 +26,13 @@
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.0',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.1',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
         'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1 mượt mà trên Web và Android.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.0)',
-      cta_download_apk_full: 'Tải APK v1.2.0 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.1)',
+      cta_download_apk_full: 'Tải APK v1.2.1 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -42,7 +42,7 @@
       metric_topics: 'Chủ đề sát nghĩa',
       metric_ads: 'Quảng cáo làm phiền',
       stage_try_label: 'Thử nối từ ngay tại đây',
-      mini_hint_tap: 'Chạm từng chữ cái theo thứ tự (hoặc kéo bằng chuột)',
+      mini_hint_tap: 'Chạm hoặc kéo nối trực tiếp từ các chữ cái',
       mini_status_ready: 'Chọn từng chữ để ghép từ',
       mini_status_correct: 'Chính xác! +25 🪙',
       mini_status_wrong: 'Chưa đúng, thử lại nhé!',
@@ -87,7 +87,7 @@
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.0+8',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.1+9',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
@@ -98,16 +98,16 @@
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_121:
+        'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps (Noel, Tết, Pháo hoa, Trung Thu…) & kéo nối chữ mượt trên Landing.',
       rel_120:
         'Mở rộng 480 từ CEFR (16 chủ đề), ảnh minh họa AI sát nghĩa & nâng cấp chế độ trend TikTok “What is this called?”.',
       rel_115:
         'Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).',
       rel_114:
         'Tải trước nền động Big Ben ngay từ Splash Screen và thêm Loading mượt cho mọi Popup.',
-      rel_113:
-        'Cơ chế màn chắn Loading 3 pha chờ tải xong hẳn mới hiện & tối ưu GPU kính mờ trên Web.',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.0',
+      footer_apk: 'Tải APK v1.2.1',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
       toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
@@ -118,13 +118,13 @@
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.0',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.1',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
         'Ten handcrafted game modes — from Classic Word Connect, the viral TikTok “What is this called?” speaking trend with studio AI illustrations, and 1v1 PK Arena to Boss Rush Tower — 480+ CEFR A1–C1 words on Web & Android.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.0)',
-      cta_download_apk_full: 'Download APK v1.2.0 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.1)',
+      cta_download_apk_full: 'Download APK v1.2.1 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -134,7 +134,7 @@
       metric_topics: 'Curated Topics',
       metric_ads: 'Intrusive Ads',
       stage_try_label: 'Try connecting letters right here',
-      mini_hint_tap: 'Tap letters in order (or drag with a mouse)',
+      mini_hint_tap: 'Tap or drag directly across the letter tiles',
       mini_status_ready: 'Select letters to spell the word',
       mini_status_correct: 'Spot on! +25 🪙',
       mini_status_wrong: 'Not quite — try again!',
@@ -179,7 +179,7 @@
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.0+8',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.1+9',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
@@ -190,16 +190,16 @@
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_121:
+        'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects (Christmas, Tết, Fireworks, Mid-Autumn…) & touch drag-connect on Landing.',
       rel_120:
         'Expanded to 480 CEFR words (16 topics), meaning-accurate AI flashcards & viral TikTok “What is this called?” mode.',
       rel_115:
         'Fixed Messenger/Zalo in-app browser query routing (?fbclid, ?zarsrc) preventing Splash/Onboarding overlap.',
       rel_114:
         'Preloaded Home Big Ben Rive animation during Splash and added SmoothSheetShell curtains to all popups.',
-      rel_113:
-        '3-phase post-load route curtain & CanvasKit WebGL Liquid Glass blur optimization.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.0',
+      footer_apk: 'Download APK v1.2.1',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
       toast_copied: 'Web link copied — ready to share!',
@@ -837,13 +837,13 @@
     const resetBtn = document.getElementById('mini-reset-btn');
     if (!wheel) return;
 
-    function hitTile(clientX, clientY) {
+    function hitTile(clientX, clientY, radius = 36) {
       const rect = wheel.getBoundingClientRect();
       const x = clientX - rect.left;
       const y = clientY - rect.top;
       for (let i = 0; i < miniLetters.length; i++) {
         const pos = tileCoords(i, miniLetters.length);
-        if (Math.hypot(x - pos.x, y - pos.y) <= 32) {
+        if (Math.hypot(x - pos.x, y - pos.y) <= radius) {
           return { index: i, x, y };
         }
       }
@@ -854,40 +854,43 @@
     let dragged = false;
     let downX = 0;
     let downY = 0;
-    let pointerType = 'mouse';
-    let scrollMoved = false;
+    let activePointerId = null;
 
     wheel.addEventListener('pointerdown', (e) => {
       if (isSolvedLock) return;
-      const hit = hitTile(e.clientX, e.clientY);
+      // Only start a connect gesture when touching directly on a letter tile;
+      // touching empty wheel background lets the page scroll naturally.
+      const hit = hitTile(e.clientX, e.clientY, 32);
       if (hit.index < 0) return;
       downTile = hit.index;
       downX = e.clientX;
       downY = e.clientY;
-      pointerType = e.pointerType || 'mouse';
       dragged = false;
-      scrollMoved = false;
       isDragging = false;
-      // Only capture fine mouse pointers for click-drag; on touch devices let
-      // vertical page scrolling remain completely unobstructed.
-      if (pointerType === 'mouse') {
+      activePointerId = e.pointerId;
+      try {
         wheel.setPointerCapture?.(e.pointerId);
-      }
+      } catch (_) {}
     });
+
+    // Guard iOS Safari / Android Chrome from stealing an active letter-tile drag.
+    // Never calls preventDefault() unless the gesture started directly on a letter tile.
+    wheel.addEventListener(
+      'touchmove',
+      (e) => {
+        if (downTile >= 0 && !isSolvedLock) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
 
     wheel.addEventListener('pointermove', (e) => {
       if (downTile < 0 || isSolvedLock) return;
+      if (activePointerId !== null && e.pointerId !== activePointerId) return;
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (pointerType !== 'mouse') {
-        // Touch finger moved -> treat as page scroll rather than locking the wheel
-        if (dist > 10) {
-          scrollMoved = true;
-          downTile = -1;
-        }
-        return;
-      }
-      const hit = hitTile(e.clientX, e.clientY);
-      if (!dragged && dist > 10) {
+      const hit = hitTile(e.clientX, e.clientY, 36);
+      if (!dragged && dist > 8) {
         dragged = true;
         isDragging = true;
         selectedIndices = [];
@@ -896,23 +899,36 @@
       if (!dragged) return;
       pointerPos = { x: hit.x, y: hit.y };
       if (hit.index >= 0) {
-        selectTile(hit.index);
+        // Allow smooth backtracking onto the previous tile
+        if (
+          selectedIndices.length >= 2 &&
+          selectedIndices[selectedIndices.length - 2] === hit.index
+        ) {
+          selectedIndices.pop();
+          renderMiniSlots(false);
+          renderWheelPath();
+          updateTileHighlights();
+        } else {
+          selectTile(hit.index);
+        }
       } else {
         renderWheelPath();
       }
     });
 
-    function finishPointer() {
+    function finishPointer(e) {
       if (downTile < 0) return;
-      const tapped = downTile;
-      const wasScroll = scrollMoved;
-      downTile = -1;
-      scrollMoved = false;
-      if (wasScroll) {
-        isDragging = false;
-        dragged = false;
+      if (
+        e &&
+        activePointerId !== null &&
+        e.pointerId !== undefined &&
+        e.pointerId !== activePointerId
+      ) {
         return;
       }
+      const tapped = downTile;
+      downTile = -1;
+      activePointerId = null;
       if (dragged) {
         isDragging = false;
         pointerPos = null;
@@ -930,8 +946,8 @@
     wheel.addEventListener('pointerup', finishPointer);
     wheel.addEventListener('pointercancel', () => {
       downTile = -1;
+      activePointerId = null;
       dragged = false;
-      scrollMoved = false;
       isDragging = false;
       pointerPos = null;
       renderWheelPath();
@@ -1231,6 +1247,123 @@
     }
   }
 
+  /* ------------------------------------------------------------------------
+     8. Lightweight Seasonal & Holiday Hero Canvas (Auto by Calendar Date)
+     ------------------------------------------------------------------------ */
+  function detectHolidaySeason() {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    if (m === 12 && d <= 26) return 'christmas';
+    if ((m === 12 && d >= 27) || (m === 1 && d <= 10)) return 'newYear';
+    if (m === 2 && d >= 10 && d <= 16) return 'valentine';
+    if ((m === 1 && d >= 15) || m === 2) return 'lunarNewYear';
+    if (m === 9 || (m === 10 && d <= 5)) return 'midAutumn';
+    if ((m === 10 && d >= 20) || (m === 11 && d <= 2)) return 'halloween';
+    return 'christmas';
+  }
+
+  function setupHolidayCanvas() {
+    const canvas = document.getElementById('holiday-canvas');
+    if (!canvas) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const season = detectHolidaySeason();
+    const count = window.innerWidth < 768 ? 22 : 38;
+    const particles = Array.from({ length: count }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 2.2 + Math.random() * 4.2,
+      speed: 0.00045 + Math.random() * 0.0009,
+      sway: 0.0003 + Math.random() * 0.0007,
+      phase: Math.random() * Math.PI * 2,
+      variant: i % 3,
+    }));
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    let frame = 0;
+    function tick(ts) {
+      if (document.hidden) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      frame = ts * 0.001;
+      const w = canvas.clientWidth || 1;
+      const h = canvas.clientHeight || 1;
+      ctx.clearRect(0, 0, w, h);
+
+      for (const p of particles) {
+        const goesUp = season === 'midAutumn' || season === 'valentine';
+        p.y = goesUp ? p.y - p.speed : p.y + p.speed;
+        if (p.y > 1.06) {
+          p.y = -0.05;
+          p.x = Math.random();
+        } else if (p.y < -0.06) {
+          p.y = 1.05;
+          p.x = Math.random();
+        }
+        p.x += Math.sin(frame * 1.1 + p.phase) * p.sway;
+        if (p.x > 1.04) p.x = -0.03;
+        if (p.x < -0.04) p.x = 1.03;
+
+        const cx = p.x * w;
+        const cy = p.y * h;
+        const twinkle = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(frame * 2.2 + p.phase));
+
+        ctx.save();
+        if (season === 'christmas') {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.22 * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, p.r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle =
+            p.variant === 0
+              ? `rgba(246, 196, 83, ${(0.72 * twinkle).toFixed(3)})`
+              : `rgba(255, 255, 255, ${(0.82 * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, p.r * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (season === 'lunarNewYear') {
+          ctx.fillStyle =
+            p.variant === 0
+              ? `rgba(250, 204, 21, ${(0.78 * twinkle).toFixed(3)})`
+              : `rgba(255, 133, 179, ${(0.75 * twinkle).toFixed(3)})`;
+          ctx.translate(cx, cy);
+          ctx.rotate(frame + p.phase);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.r * 1.15, p.r * 0.62, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (season === 'midAutumn') {
+          ctx.fillStyle = `rgba(255, 183, 77, ${(0.26 * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, p.r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = `rgba(255, 232, 163, ${(0.85 * twinkle).toFixed(3)})`;
+          ctx.fillRect(cx - p.r * 0.65, cy - p.r * 0.85, p.r * 1.3, p.r * 1.7);
+        } else {
+          ctx.fillStyle = `rgba(246, 196, 83, ${(0.78 * twinkle).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, p.r * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   // Boot everything cleanly on DOM ready
   document.addEventListener('DOMContentLoaded', () => {
     setupInteractions();
@@ -1240,5 +1373,6 @@
     renderModeStage();
     updateAudioUi();
     renderTrackGrid();
+    setupHolidayCanvas();
   });
 })();

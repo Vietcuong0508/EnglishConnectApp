@@ -3,6 +3,7 @@ export 'coach_mark_overlay.dart';
 export 'custom_button.dart';
 export 'custom_popup.dart';
 export 'firework_effect.dart';
+export 'holiday_effect_overlay.dart';
 export 'liquid_glass_surface.dart';
 export 'mode_guide_sheet.dart';
 export 'music_picker_sheet.dart';

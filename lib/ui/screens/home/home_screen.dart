@@ -6,7 +6,8 @@ import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:rive/rive.dart' show RiveAnimation, RiveFile;
+import 'package:rive/rive.dart'
+    show Artboard, RiveAnimation, RiveFile, SimpleAnimation;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen>
   bool _tourRunning = false;
 
   late final RiveFile? _preloadedRive;
+  SimpleAnimation? _riveAnimController;
   bool _riveReady = false;
   bool _hideLoadingCurtain = false;
   Timer? _riveFallbackTimer;
@@ -63,6 +65,22 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
+  /// Explicitly starts the artboard's default timeline animation whenever
+  /// `onInit` is supplied (Rive skips auto-starting default animations when `onInit != null`).
+  void _handleRiveInit(Artboard artboard) {
+    _riveAnimController?.dispose();
+    _riveAnimController = null;
+    if (artboard.animations.isNotEmpty) {
+      final anim = SimpleAnimation(
+        artboard.animations.first.name,
+        autoplay: _isRouteVisible,
+      );
+      _riveAnimController = anim;
+      artboard.addController(anim);
+    }
+    _markRiveReady();
+  }
+
   void _markRiveReady() {
     if (_riveReady || !mounted) return;
     _riveFallbackTimer?.cancel();
@@ -87,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen>
   void didPushNext() {
     // Pause background Rive animation and Play pulse when another route covers Home.
     _controller.stop();
+    _riveAnimController?.isActive = false;
     if (mounted && _isRouteVisible) {
       setState(() => _isRouteVisible = false);
     }
@@ -97,6 +116,7 @@ class _HomeScreenState extends State<HomeScreen>
     if (mounted && !_isRouteVisible) {
       setState(() => _isRouteVisible = true);
     }
+    _riveAnimController?.isActive = true;
     if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
@@ -186,6 +206,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void dispose() {
     _riveFallbackTimer?.cancel();
+    _riveAnimController?.dispose();
     GlobalKeys.routeObserver.unsubscribe(this);
     _controller.dispose();
     super.dispose();
@@ -265,12 +286,12 @@ class _HomeScreenState extends State<HomeScreen>
                             ? RiveAnimation.direct(
                               _preloadedRive,
                               fit: BoxFit.cover,
-                              onInit: (_) => _markRiveReady(),
+                              onInit: _handleRiveInit,
                             )
                             : RiveAnimation.asset(
                               HomeBackgroundPreloader.assetPath,
                               fit: BoxFit.cover,
-                              onInit: (_) => _markRiveReady(),
+                              onInit: _handleRiveInit,
                             ),
                   ),
                 ),
@@ -294,6 +315,19 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                 ),
+              ),
+            ),
+
+            // Seasonal & Holiday ambient effects (Christmas snow & lights, Tết blossoms, Fireworks, etc.)
+            Positioned.fill(
+              child: Selector<GameSettingsService, HolidayEffectMode>(
+                selector: (_, s) => s.holidayEffectMode,
+                builder:
+                    (_, holidayMode, __) => HolidayEffectOverlay(
+                      mode: holidayMode,
+                      enabled: _isRouteVisible,
+                      showTopGarland: true,
+                    ),
               ),
             ),
 

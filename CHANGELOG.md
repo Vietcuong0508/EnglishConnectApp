@@ -2,6 +2,22 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.1] — 2026-12-23 (Home Rive Animation Fix, Seasonal Holiday Effects & Landing Drag-Connect)
+
+### 🎬 Restored Home Screen Big Ben Animated Background
+- **Root Cause**: Passing `onInit` to `RiveAnimation` in `rive: ^0.13.20` causes Rive to skip auto-attaching the default timeline animation controller (`artboard.animations.first.name`), leaving the Home Big Ben stage frozen; additionally, transient preload failures previously set `HomeBackgroundPreloader._unavailable = true` permanently.
+- **Fix**: Explicitly attach and manage a `SimpleAnimation` controller inside `HomeScreen._handleRiveInit(Artboard)` (synced with `RouteAware` `didPushNext`/`didPopNext` and cleanly disposed), call `RiveFile.initialize()` before `RiveFile.asset`, and keep headless-test disablement isolated from runtime retries.
+
+### 🎄 60fps Seasonal & Holiday Effects Engine (`HolidayEffectOverlay`)
+- Added `HolidayEffectMode` (`auto`, `christmas`, `lunarNewYear`, `newYear`, `valentine`, `midAutumn`, `halloween`, `off`) with automatic calendar-based activation (Christmas snow & twinkling fairy-light garland in Dec, New Year fireworks, Tết peach/apricot blossoms, Valentine hearts, Mid-Autumn sky lanterns, Halloween embers & bats).
+- Mounted GPU-friendly single-`CustomPainter` `HolidayEffectOverlay` on `HomeScreen` and `SplashScreen` (auto-pausing off-route) plus an interactive selector card in `SettingsScreen` (`GameSettingsService.holidayEffectMode`), and a matching seasonal canvas overlay on the Landing Page hero.
+
+### 👆 Landing Page Mini-Game: Smooth Scroll + Full Drag-to-Connect
+- Scoped `touch-action: none` strictly to the circular `.mini-tile` letter buttons while keeping `touch-action: pan-y` on `.phone-showcase` and `.mini-wheel`.
+- Restored real-time touch & mouse drag-to-connect (with glowing golden SVG connector line, backtracking to the previous tile, and tap-to-select) whenever starting on a letter tile, while swiping anywhere outside a tile scrolls the page effortlessly.
+
+---
+
 ## [v1.2.0] — 2026-12-23 (480 CEFR Words, Studio AI Flashcards, Viral "What is this called?" & Landing Scroll Fix)
 
 ### 🔥 Viral TikTok Mode — "What is this called?"

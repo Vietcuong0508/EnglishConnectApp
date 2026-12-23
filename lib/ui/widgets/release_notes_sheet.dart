@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.0 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.1 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.0';
+  static const String currentVersion = 'v1.2.1';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,15 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🔥 Trend TikTok "What is this called?", Ảnh AI & 480 Từ CEFR (Mới v1.2.0)',
+                '🎄 Khôi phục nền động Big Ben, Hiệu ứng Ngày Lễ & Kéo nối chữ Landing (Mới v1.2.1)',
+                [
+                  'Khôi phục 100% hoạt ảnh động nền Big Ben trên Trang chủ (gắn controller SimpleAnimation trực tiếp trong onInit của Rive và sửa lỗi cờ ẩn tạm thời trong HomeBackgroundPreloader).',
+                  'Ra mắt bộ Hiệu ứng theo Ngày Lễ 60fps tự động theo lịch (❄️ Tuyết rơi & dây đèn Giáng Sinh, 🌸 Hoa đào/Hoa mai Tết, 🎆 Pháo hoa Năm Mới, 🏮 Đèn lồng Trung Thu, 💖 Valentine, 🎃 Halloween) — có thể chọn xem trước hoặc bật/tắt ngay trong Cài đặt.',
+                  'Khôi phục đầy đủ thao tác kéo trượt nối từ trực tiếp trên các ô chữ của khung chơi thử Landing Page (hỗ trợ cả quay lui ô chữ) đồng thời giữ nguyên thao tác vuốt cuộn trang mượt mà trên điện thoại.',
+                ],
+              ),
+              (
+                '🔥 Trend TikTok "What is this called?", Ảnh AI & 480 Từ CEFR (v1.2.0)',
                 [
                   'Đổi tên & làm mới chế độ phát âm theo trend hot TikTok "What is this called?" kèm huy hiệu 🔥 TREND TIKTOK, giọng hỏi/đáp chuẩn ("What is this called?" → "It is called...") và chấm điểm câu trả lời tự nhiên.',
                   'Bổ sung bộ 11 ảnh minh họa AI 3D sắc nét sát từng nghĩa từ (apple, avocado, pineapple, durian, submarine, helicopter, compass, volcano, dolphin, flamingo, chameleon) và ưu tiên hiển thị ngay đầu màn chơi.',
@@ -108,7 +116,15 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🔥 Viral "What is this called?" Mode, AI Art & 480 CEFR Words (New v1.2.0)',
+                '🎄 Restored Big Ben Animation, Holiday Effects & Landing Drag-Connect (New v1.2.1)',
+                [
+                  'Fixed frozen Home Big Ben Rive background by explicitly attaching SimpleAnimation in onInit and preventing transient preload failures from hiding Rive.',
+                  'Added a 60fps Seasonal & Holiday Effects engine (❄️ Christmas snow & fairy lights, 🌸 Lunar New Year blossoms, 🎆 New Year fireworks, 🏮 Mid-Autumn lanterns, 💖 Valentine hearts, 🎃 Halloween) with Auto calendar detection and manual picker/off switch in Settings.',
+                  'Restored smooth touch & mouse drag-to-connect (with backtracking) directly from letter tiles on the Landing Page preview while preserving unobstructed vertical mobile scrolling everywhere else.',
+                ],
+              ),
+              (
+                '🔥 Viral "What is this called?" Mode, AI Art & 480 CEFR Words (v1.2.0)',
                 [
                   'Rebranded the voice speaking mode to the viral TikTok "What is this called?" trend with a 🔥 TREND TIKTOK badge, spoken "What is this called?" / "It is called..." prompts, and natural phrase scoring.',
                   'Added 11 studio-grade meaning-accurate 3D AI flashcard illustrations (apple, avocado, pineapple, durian, submarine, helicopter, compass, volcano, dolphin, flamingo, chameleon) prioritized first in speaking sessions.',

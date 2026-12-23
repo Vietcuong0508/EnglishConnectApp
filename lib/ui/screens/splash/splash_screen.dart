@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/holiday_effect_overlay.dart';
 import 'package:flutter/material.dart';
 
 /// Animated launch splash screen displaying the English Connect icon and title
@@ -123,12 +124,20 @@ class _SplashScreenState extends State<SplashScreen>
                 stops: [0.0, 0.52, 1.0],
               ),
             ),
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ui.horizontalPadding + 8,
-                  vertical: 24,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: HolidayEffectOverlay(
+                    mode: GameSettingsService.instance.holidayEffectMode,
+                    showTopGarland: false,
+                  ),
                 ),
+                SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: ui.horizontalPadding + 8,
+                      vertical: 24,
+                    ),
                 child: Column(
                   children: [
                     const Spacer(flex: 3),
@@ -250,7 +259,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(flex: 3),
                     Text(
-                      'v1.2.0',
+                      'v1.2.1',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,
@@ -260,7 +269,9 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ],
                 ),
-              ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

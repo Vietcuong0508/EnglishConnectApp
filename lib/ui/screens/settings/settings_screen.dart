@@ -98,6 +98,88 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
 
+                    // Seasonal & Holiday ambient effects picker
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.celebration_rounded,
+                                  color: currentTheme.iconColor,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        Strings.holidayEffects,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15.5,
+                                          color: currentTheme.textColor,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        Strings.holidayEffectsDesc,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: currentTheme.textColor
+                                              .withValues(alpha: 0.72),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children:
+                                  HolidayEffectMode.values.map((mode) {
+                                    final selected =
+                                        settings.holidayEffectMode == mode;
+                                    return ChoiceChip(
+                                      label: Text(
+                                        '${mode.emoji} ${mode.label(isVietnamese: isVietnamese)}',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight:
+                                              selected
+                                                  ? FontWeight.w800
+                                                  : FontWeight.w600,
+                                          color:
+                                              selected
+                                                  ? Colors.white
+                                                  : currentTheme.textColor,
+                                        ),
+                                      ),
+                                      selected: selected,
+                                      selectedColor: currentTheme.primaryColor,
+                                      backgroundColor: currentTheme.cardColor
+                                          .withValues(alpha: 0.55),
+                                      checkmarkColor: Colors.white,
+                                      onSelected:
+                                          (_) => settings.setHolidayEffectMode(
+                                            mode,
+                                          ),
+                                    );
+                                  }).toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
                     // Gameplay audio & haptic settings
                     _buildSettingsCard(
                       theme: currentTheme,

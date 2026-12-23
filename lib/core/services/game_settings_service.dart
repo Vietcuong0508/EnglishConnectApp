@@ -1,3 +1,4 @@
+import 'package:english_connect/core/enums/holiday_effect_mode.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +18,7 @@ class GameSettingsService extends ChangeNotifier {
   static const String _liquidGlassKey = 'settings_liquid_glass_enabled';
   static const String _homeTourKey = 'settings_has_seen_home_tour';
   static const String _gameTourKey = 'settings_has_seen_game_tour';
+  static const String _holidayEffectKey = 'settings_holiday_effect_mode';
 
   bool _soundEnabled = true;
   bool _hapticsEnabled = true;
@@ -29,6 +31,7 @@ class GameSettingsService extends ChangeNotifier {
   bool _liquidGlassEnabled = true;
   bool _hasSeenHomeTour = false;
   bool _hasSeenGameTour = false;
+  HolidayEffectMode _holidayEffectMode = HolidayEffectMode.auto;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
@@ -41,6 +44,7 @@ class GameSettingsService extends ChangeNotifier {
   bool get liquidGlassEnabled => _liquidGlassEnabled;
   bool get hasSeenHomeTour => _hasSeenHomeTour;
   bool get hasSeenGameTour => _hasSeenGameTour;
+  HolidayEffectMode get holidayEffectMode => _holidayEffectMode;
 
   Future<void> load() async {
     try {
@@ -56,6 +60,9 @@ class GameSettingsService extends ChangeNotifier {
       _liquidGlassEnabled = prefs.getBool(_liquidGlassKey) ?? true;
       _hasSeenHomeTour = prefs.getBool(_homeTourKey) ?? false;
       _hasSeenGameTour = prefs.getBool(_gameTourKey) ?? false;
+      _holidayEffectMode = HolidayEffectMode.fromStorageKey(
+        prefs.getString(_holidayEffectKey),
+      );
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load game settings: $e');
@@ -136,6 +143,14 @@ class GameSettingsService extends ChangeNotifier {
     await prefs.setBool(_liquidGlassKey, value);
   }
 
+  Future<void> setHolidayEffectMode(HolidayEffectMode mode) async {
+    if (_holidayEffectMode == mode) return;
+    _holidayEffectMode = mode;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_holidayEffectKey, mode.storageKey);
+  }
+
   Future<void> setHasSeenHomeTour(bool value) async {
     if (_hasSeenHomeTour == value) return;
     _hasSeenHomeTour = value;
@@ -169,6 +184,7 @@ class GameSettingsService extends ChangeNotifier {
     bool liquidGlassEnabled = true,
     bool hasSeenHomeTour = true,
     bool hasSeenGameTour = true,
+    HolidayEffectMode holidayEffectMode = HolidayEffectMode.auto,
   }) async {
     _soundEnabled = true;
     _hapticsEnabled = true;
@@ -181,6 +197,7 @@ class GameSettingsService extends ChangeNotifier {
     _liquidGlassEnabled = liquidGlassEnabled;
     _hasSeenHomeTour = hasSeenHomeTour;
     _hasSeenGameTour = hasSeenGameTour;
+    _holidayEffectMode = holidayEffectMode;
     notifyListeners();
   }
 }

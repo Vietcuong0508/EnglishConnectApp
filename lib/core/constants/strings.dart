@@ -296,4 +296,6 @@ class Strings {
   static String get loadingTip2 => "loading_tip_2".tr();
   static String get loadingTip3 => "loading_tip_3".tr();
   static String get loadingTip4 => "loading_tip_4".tr();
+  static String get holidayEffects => "holiday_effects".tr();
+  static String get holidayEffectsDesc => "holiday_effects_desc".tr();
 }

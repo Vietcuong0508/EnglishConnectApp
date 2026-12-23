@@ -10,18 +10,17 @@ class HomeBackgroundPreloader {
 
   static RiveFile? _cachedFile;
   static Future<RiveFile?>? _inFlight;
-  static bool _unavailable = false;
+  static bool _disabledForTest = false;
 
   static RiveFile? get cachedFile => _cachedFile;
 
-  /// True when the current runtime cannot load Rive native/FFI libraries
-  /// (e.g. headless `flutter_tester` on Linux), allowing [HomeScreen] to
-  /// gracefully show its themed gradient backdrop without unhandled FFI errors.
-  static bool get isUnavailable => _unavailable;
+  /// True only when explicitly disabled in headless `flutter_tester` widget tests
+  /// where native Rive FFI symbols are absent.
+  static bool get isUnavailable => _disabledForTest;
 
   /// Marks Rive unavailable in headless widget tests where native FFI symbols are absent.
   static void markUnavailableForTest() {
-    _unavailable = true;
+    _disabledForTest = true;
     _cachedFile = null;
     _inFlight = null;
   }
@@ -31,7 +30,7 @@ class HomeBackgroundPreloader {
     if (_cachedFile != null) {
       return Future<RiveFile?>.value(_cachedFile);
     }
-    if (_unavailable) {
+    if (_disabledForTest) {
       return Future<RiveFile?>.value(null);
     }
     return _inFlight ??= _loadInternal();
@@ -39,11 +38,13 @@ class HomeBackgroundPreloader {
 
   static Future<RiveFile?> _loadInternal() async {
     try {
+      await RiveFile.initialize();
       final file = await RiveFile.asset(assetPath);
       _cachedFile = file;
       return file;
     } catch (_) {
-      _unavailable = true;
+      // Do not permanently disable Rive on transient preload failures;
+      // HomeScreen can still fall back to RiveAnimation.asset.
       return null;
     } finally {
       _inFlight = null;

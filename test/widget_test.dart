@@ -4,7 +4,7 @@ import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -606,6 +606,72 @@ void main() {
           RouteSettings(name: routeName, arguments: 'unexpected'),
         );
         expect(route, isA<PageRoute<dynamic>>());
+      }
+    });
+  });
+
+  group('Seasonal & Holiday Effects', () {
+    test('HolidayEffectMode resolves calendar dates accurately & persists selection', () async {
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2026, 12, 23)),
+        HolidayEffectMode.christmas,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2026, 12, 31)),
+        HolidayEffectMode.newYear,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2027, 1, 25)),
+        HolidayEffectMode.lunarNewYear,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2027, 2, 14)),
+        HolidayEffectMode.valentine,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2026, 9, 25)),
+        HolidayEffectMode.midAutumn,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2026, 10, 31)),
+        HolidayEffectMode.halloween,
+      );
+      expect(
+        HolidayEffectMode.auto.resolveEffective(DateTime(2026, 6, 15)),
+        HolidayEffectMode.off,
+      );
+      expect(
+        HolidayEffectMode.lunarNewYear.resolveEffective(DateTime(2026, 6, 15)),
+        HolidayEffectMode.lunarNewYear,
+      );
+
+      await GameSettingsService.instance.setHolidayEffectMode(
+        HolidayEffectMode.lunarNewYear,
+      );
+      expect(
+        GameSettingsService.instance.holidayEffectMode,
+        HolidayEffectMode.lunarNewYear,
+      );
+    });
+
+    testWidgets('HolidayEffectOverlay renders all seasonal modes without error', (tester) async {
+      for (final mode in HolidayEffectMode.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 360,
+                height: 640,
+                child: HolidayEffectOverlay(
+                  mode: mode,
+                  referenceDate: DateTime(2026, 12, 23),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(tester.takeException(), isNull);
       }
     });
   });
