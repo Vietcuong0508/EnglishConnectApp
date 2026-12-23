@@ -3,9 +3,9 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.0 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.1.1 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.0';
+  static const String currentVersion = 'v1.1.1';
 
   const ReleaseNotesSheet({super.key});
 
@@ -28,6 +28,14 @@ class ReleaseNotesSheet extends StatelessWidget {
     final sections =
         isVi
             ? const [
+              (
+                '🪄 Hướng dẫn động Spotlight (Mới v1.1.1)',
+                [
+                  'Tự động soi sáng từng nút thật trên Trang chủ (5 bước) và màn Nối từ (3 bước) cho người chơi mới với vòng halo phát sáng, mũi tên chỉ hướng & bong bóng Liquid Glass.',
+                  'Tích hợp mô phỏng chuyển động trực quan: tự vẽ đường ngón tay vuốt nối chữ C → A → T và vuốt trượt thanh Bottom Dock ngay trong hướng dẫn.',
+                  'Xem lại Hướng dẫn động bất cứ lúc nào trong Cài đặt hoặc nút (?) khi đang chơi; sửa giới hạn chiều cao hộp hướng dẫn trên màn nhỏ 360px.',
+                ],
+              ),
               (
                 '✨ Giao diện & Trải nghiệm',
                 [
@@ -54,6 +62,14 @@ class ReleaseNotesSheet extends StatelessWidget {
               ),
             ]
             : const [
+              (
+                '🪄 Interactive Spotlight Coach-Marks (New v1.1.1)',
+                [
+                  'First-time animated spotlight walkthroughs on Home (5 steps) and Classic Word Connect (3 steps) with glowing halo cutouts, bouncing pointer arrows & Liquid Glass tooltips.',
+                  'Built-in live visual play demos showing an animated finger connecting C → A → T and gliding across the swipeable Bottom Dock.',
+                  'Replay the Interactive Spotlight Tour anytime from Settings or the in-game (?) Guide sheet; constrained modal height cleanly on compact 360px phones.',
+                ],
+              ),
               (
                 '✨ Liquid Glass UI & Experience',
                 [

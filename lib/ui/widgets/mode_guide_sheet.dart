@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/ui/widgets/coach_mark_overlay.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -20,15 +21,28 @@ enum GameModeType {
 /// Interactive, illustrated How-to-Play guide modal for all 10 game modes.
 class ModeGuideSheet extends StatelessWidget {
   final GameModeType mode;
+  final VoidCallback? onStartInteractiveTour;
 
-  const ModeGuideSheet({super.key, required this.mode});
+  const ModeGuideSheet({
+    super.key,
+    required this.mode,
+    this.onStartInteractiveTour,
+  });
 
-  static Future<void> show(BuildContext context, GameModeType mode) {
+  static Future<void> show(
+    BuildContext context,
+    GameModeType mode, {
+    VoidCallback? onStartInteractiveTour,
+  }) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => ModeGuideSheet(mode: mode),
+      builder:
+          (_) => ModeGuideSheet(
+            mode: mode,
+            onStartInteractiveTour: onStartInteractiveTour,
+          ),
     );
   }
 
@@ -46,14 +60,18 @@ class ModeGuideSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
     final ui = ResponsiveUi.of(context);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: LiquidGlassSurface(
-          margin: const EdgeInsets.fromLTRB(12, 24, 12, 12),
-          borderRadius: 28,
-          blurSigma: 18,
-          child: SingleChildScrollView(
+    return SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 560,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+          ),
+          child: LiquidGlassSurface(
+            margin: const EdgeInsets.fromLTRB(12, 16, 12, 12),
+            borderRadius: 28,
+            blurSigma: 18,
+            child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -71,7 +89,35 @@ class ModeGuideSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 _ModeGuideContent(mode: mode, theme: theme),
-                const SizedBox(height: 18),
+                if (onStartInteractiveTour != null) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: Size(0, ui.buttonHeight - 4),
+                      foregroundColor: _accentFor(mode, theme),
+                      side: BorderSide(
+                        color: _accentFor(mode, theme).withValues(alpha: 0.55),
+                        width: 1.4,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+                      onStartInteractiveTour!.call();
+                    },
+                    icon: const Icon(Icons.auto_fix_high_rounded, size: 19),
+                    label: Text(
+                      Strings.replayInteractiveTour,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 12),
                 SizedBox(
                   height: ui.buttonHeight,
                   child: ElevatedButton(
@@ -97,6 +143,7 @@ class ModeGuideSheet extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -493,18 +540,7 @@ class _ModeGuideContent extends StatelessWidget {
           ],
         );
       case GameModeType.classic:
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _miniTile('C', accent),
-            Icon(Icons.arrow_forward_rounded, size: 16, color: accent),
-            _miniTile('A', accent),
-            Icon(Icons.arrow_forward_rounded, size: 16, color: accent),
-            _miniTile('T', accent),
-            const SizedBox(width: 8),
-            const Text('🐱', style: TextStyle(fontSize: 24)),
-          ],
-        );
+        return const AnimatedWordConnectDemo();
     }
   }
 

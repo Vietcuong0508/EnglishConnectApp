@@ -2,6 +2,25 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.1.1] — 2026-12-23 (Interactive Spotlight Tour & Live Play Demos)
+
+### 🪄 Interactive New-User Coach-Mark Walkthrough
+- **Live Spotlight Cutout Engine (`CoachMarkOverlay`)**:
+  - Smoothly glides a glowing gold halo spotlight (`Rect.lerp` + `PathOperation.difference`) from one live UI control to the next with a bouncing directional arrow, step counter (`1/5`), Back / Next / Skip controls, tap-on-spotlight-to-advance, and smart above/below Liquid Glass tooltip placement.
+- **First-Time Home Walkthrough (5 Steps)**:
+  - Automatically guides new players through **Play**, **Explore (10 Game Modes)**, **Profile HUD (Level / Coins / Streak)**, **Background Music Switcher**, and the **Swipeable Bottom Dock**.
+- **First-Time Classic Word Connect Walkthrough (3 Steps)**:
+  - Highlights the **Meaning & Associative Visual Card**, the **Circular Letter Wheel**, and the **Shuffle / Reveal Hint / Pronounce Action Bar**.
+- **Live Animated Gameplay Mini-Demos**:
+  - `AnimatedWordConnectDemo`: looping animated golden stroke + moving `👆` pointer demonstrating connecting `C → A → T` to spell `CAT ✓` (shown inside both the Game spotlight tour and Classic `ModeGuideSheet`).
+  - `AnimatedSwipeDockDemo`: looping animated miniature Liquid Glass dock + moving `👆` pointer demonstrating finger-glide tab switching.
+- **Replay Anytime & Compact-Phone Polish**:
+  - Added persisted completion flags (`hasSeenHomeTour`, `hasSeenGameTour`) and a **"Hướng dẫn động (Spotlight)" / "Interactive Spotlight Tour"** replay option in `SettingsScreen` and inside Classic `ModeGuideSheet`.
+  - Fixed `ModeGuideSheet` max-height clamping (`86%` viewport) so longer guides scroll cleanly on compact `360px` phones.
+  - Added 3 new automated unit & widget tests (49/49 tests passing, 0 analyzer errors/warnings).
+
+---
+
 ## [v1.1.0] — 2026-12-23 (Holiday Liquid Glass Update)
 
 ### ✨ UI & Visual Experience

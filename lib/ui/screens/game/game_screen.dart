@@ -25,12 +25,17 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
 
   final GlobalKey _progressBarKey = GlobalKey();
   final GlobalKey _controlsBarKey = GlobalKey();
+  final GlobalKey _promptCardKey = GlobalKey();
+  final GlobalKey _actionsRowKey = GlobalKey();
+  final GlobalKey _wheelAreaKey = GlobalKey();
   final ValueNotifier<Offset?> _dragPositionNotifier = ValueNotifier<Offset?>(
     null,
   );
 
   bool _isDragging = false;
   bool _isEvaluating = false;
+  bool _tourScheduled = false;
+  bool _tourRunning = false;
   int? _pointerDownTileIndex;
   Offset? _pointerDownPosition;
 
@@ -40,6 +45,65 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _setupAnimations();
     _leftController = ConfettiController(duration: const Duration(seconds: 2));
     _rightController = ConfettiController(duration: const Duration(seconds: 2));
+  }
+
+  void _maybeScheduleGameTour(GameViewModel viewModel) {
+    if (_tourScheduled ||
+        _tourRunning ||
+        viewModel.words.isEmpty ||
+        GameSettingsService.instance.hasSeenGameTour) {
+      return;
+    }
+    _tourScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (!mounted ||
+          _tourRunning ||
+          GameSettingsService.instance.hasSeenGameTour) {
+        return;
+      }
+      await _startGameTour();
+    });
+  }
+
+  Future<void> _startGameTour() async {
+    if (_tourRunning || !mounted) return;
+    _tourRunning = true;
+    try {
+      await CoachMarkOverlay.show(
+        context,
+        steps: [
+          CoachMarkStep(
+            targetKey: _promptCardKey,
+            emoji: '🖼️',
+            title: Strings.tourGamePromptTitle,
+            description: Strings.tourGamePromptDesc,
+            spotlightPadding: 8,
+          ),
+          CoachMarkStep(
+            targetKey: _wheelAreaKey,
+            emoji: '🔤',
+            title: Strings.tourGameWheelTitle,
+            description: Strings.tourGameWheelDesc,
+            isCircle: true,
+            spotlightPadding: 10,
+            visualDemo: const AnimatedWordConnectDemo(),
+          ),
+          CoachMarkStep(
+            targetKey: _actionsRowKey,
+            emoji: '💡',
+            title: Strings.tourGameActionsTitle,
+            description: Strings.tourGameActionsDesc,
+            spotlightPadding: 8,
+          ),
+        ],
+        onComplete: () {
+          GameSettingsService.instance.setHasSeenGameTour(true);
+        },
+      );
+    } finally {
+      _tourRunning = false;
+    }
   }
 
   void _setupAnimations() {
@@ -262,6 +326,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         mainAxisSize: MainAxisSize.min,
         children: [
           Wrap(
+            key: _actionsRowKey,
             alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
@@ -301,6 +366,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           ),
           const SizedBox(height: 12),
           Container(
+            key: _promptCardKey,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.30),
@@ -719,6 +785,8 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           );
         }
 
+        _maybeScheduleGameTour(viewModel);
+
         return Stack(
           children: [
             Container(
@@ -745,6 +813,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         () => ModeGuideSheet.show(
                           context,
                           GameModeType.classic,
+                          onStartInteractiveTour: _startGameTour,
                         ),
                   ),
                   IconButton(
@@ -794,6 +863,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     constraints.maxWidth,
                     constraints.maxHeight,
                   );
+                  final wheelMetrics = _computeCircleMetrics(
+                    bodySize,
+                    max(1, viewModel.letters.length),
+                  );
+                  final wheelDiameter =
+                      wheelMetrics.radius * 2 + wheelMetrics.itemSize;
 
                   return Listener(
                     behavior: HitTestBehavior.translucent,
@@ -903,6 +978,15 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     },
                     child: Stack(
                       children: [
+                        Positioned(
+                          left: wheelMetrics.center.dx - wheelDiameter / 2,
+                          top: wheelMetrics.center.dy - wheelDiameter / 2,
+                          width: wheelDiameter,
+                          height: wheelDiameter,
+                          child: IgnorePointer(
+                            child: SizedBox.expand(key: _wheelAreaKey),
+                          ),
+                        ),
                         Positioned.fill(
                           child: IgnorePointer(
                             child: RepaintBoundary(

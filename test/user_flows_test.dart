@@ -612,4 +612,194 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Interactive Coach-Mark Spotlight Walkthrough Tests', () {
+    test('GameSettingsService tracks and resets Home & Game tour flags', () async {
+      GameSettingsService.instance.resetForTest(
+        hasSeenHomeTour: true,
+        hasSeenGameTour: true,
+      );
+      expect(GameSettingsService.instance.hasSeenHomeTour, isTrue);
+      expect(GameSettingsService.instance.hasSeenGameTour, isTrue);
+
+      await GameSettingsService.instance.resetInteractiveTours();
+      expect(GameSettingsService.instance.hasSeenHomeTour, isFalse);
+      expect(GameSettingsService.instance.hasSeenGameTour, isFalse);
+
+      await GameSettingsService.instance.setHasSeenHomeTour(true);
+      await GameSettingsService.instance.setHasSeenGameTour(true);
+      expect(GameSettingsService.instance.hasSeenHomeTour, isTrue);
+      expect(GameSettingsService.instance.hasSeenGameTour, isTrue);
+    });
+
+    testWidgets(
+      'CoachMarkOverlay glides across steps with animated demos on 360px phone without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final topKey = GlobalKey();
+        final midKey = GlobalKey();
+        final bottomKey = GlobalKey();
+        bool completed = false;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 40),
+                        child: ElevatedButton(
+                          key: topKey,
+                          onPressed: () {
+                            CoachMarkOverlay.show(
+                              context,
+                              steps: [
+                                CoachMarkStep(
+                                  targetKey: topKey,
+                                  emoji: '▶️',
+                                  title: 'Step 1',
+                                  description: 'Top target button description',
+                                  isCircle: true,
+                                ),
+                                CoachMarkStep(
+                                  targetKey: midKey,
+                                  emoji: '🔤',
+                                  title: 'Step 2',
+                                  description: 'Wheel target with animated demo',
+                                  isCircle: true,
+                                  visualDemo: const AnimatedWordConnectDemo(),
+                                ),
+                                CoachMarkStep(
+                                  targetKey: bottomKey,
+                                  emoji: '✨',
+                                  title: 'Step 3',
+                                  description: 'Dock target with swipe demo',
+                                  visualDemo: const AnimatedSwipeDockDemo(),
+                                ),
+                              ],
+                              onComplete: () => completed = true,
+                            );
+                          },
+                          child: const Text('Launch Tour'),
+                        ),
+                      ),
+                      Container(
+                        key: midKey,
+                        width: 140,
+                        height: 140,
+                        color: Colors.amber,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: Container(
+                          key: bottomKey,
+                          width: 300,
+                          height: 58,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Open interactive coach-mark spotlight tour
+        await tester.tap(find.text('Launch Tour'));
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.byType(CoachMarkOverlay), findsOneWidget);
+        expect(find.text('1/3'), findsOneWidget);
+        expect(find.text('▶️ Step 1'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Step 1 -> Step 2 (shows AnimatedWordConnectDemo)
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.text('2/3'), findsOneWidget);
+        expect(find.byType(AnimatedWordConnectDemo), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Step 2 -> Back to Step 1
+        await tester.tap(find.byType(OutlinedButton).first);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.text('1/3'), findsOneWidget);
+
+        // Step 1 -> Step 2 -> Step 3 (shows AnimatedSwipeDockDemo)
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.text('3/3'), findsOneWidget);
+        expect(find.byType(AnimatedSwipeDockDemo), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Finish on last step
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(completed, isTrue);
+        expect(find.byType(CoachMarkOverlay), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ModeGuideSheet renders live AnimatedWordConnectDemo for Classic mode and triggers tour callback',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        bool startedTour = false;
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        ModeGuideSheet.show(
+                          context,
+                          GameModeType.classic,
+                          onStartInteractiveTour: () => startedTour = true,
+                        );
+                      },
+                      child: const Text('Open Guide'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Open Guide'));
+        await tester.pump(const Duration(milliseconds: 450));
+
+        expect(find.byType(AnimatedWordConnectDemo), findsOneWidget);
+        final tourBtn = find.byIcon(Icons.auto_fix_high_rounded);
+        expect(tourBtn, findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.ensureVisible(tourBtn);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.tap(tourBtn);
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(startedTour, isTrue);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }

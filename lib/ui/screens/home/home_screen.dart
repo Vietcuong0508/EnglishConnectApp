@@ -20,6 +20,13 @@ class _HomeScreenState extends State<HomeScreen>
 
   bool _isRouteVisible = true;
   bool _isNavigating = false;
+  bool _tourRunning = false;
+
+  final GlobalKey _playBtnKey = GlobalKey();
+  final GlobalKey _exploreBtnKey = GlobalKey();
+  final GlobalKey _profilePillKey = GlobalKey();
+  final GlobalKey _musicBtnKey = GlobalKey();
+  final GlobalKey _dockKey = GlobalKey();
 
   @override
   void initState() {
@@ -33,6 +40,8 @@ class _HomeScreenState extends State<HomeScreen>
       begin: 1.0,
       end: 1.05,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _scheduleHomeTourIfNeeded();
   }
 
   @override
@@ -62,6 +71,76 @@ class _HomeScreenState extends State<HomeScreen>
     if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
+    _scheduleHomeTourIfNeeded();
+  }
+
+  void _scheduleHomeTourIfNeeded() {
+    if (_tourRunning || GameSettingsService.instance.hasSeenHomeTour) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 420));
+      if (!mounted ||
+          !_isRouteVisible ||
+          _tourRunning ||
+          GameSettingsService.instance.hasSeenHomeTour) {
+        return;
+      }
+      await _startHomeTour();
+    });
+  }
+
+  Future<void> _startHomeTour() async {
+    if (_tourRunning || !mounted) return;
+    _tourRunning = true;
+    try {
+      await CoachMarkOverlay.show(
+        context,
+        steps: [
+          CoachMarkStep(
+            targetKey: _playBtnKey,
+            emoji: '▶️',
+            title: Strings.tourHomePlayTitle,
+            description: Strings.tourHomePlayDesc,
+            isCircle: true,
+            spotlightPadding: 10,
+          ),
+          CoachMarkStep(
+            targetKey: _exploreBtnKey,
+            emoji: '🧭',
+            title: Strings.tourHomeExploreTitle,
+            description: Strings.tourHomeExploreDesc,
+            spotlightPadding: 8,
+          ),
+          CoachMarkStep(
+            targetKey: _profilePillKey,
+            emoji: '👤',
+            title: Strings.tourHomeProfileTitle,
+            description: Strings.tourHomeProfileDesc,
+            spotlightPadding: 6,
+          ),
+          CoachMarkStep(
+            targetKey: _musicBtnKey,
+            emoji: '🎵',
+            title: Strings.tourHomeMusicTitle,
+            description: Strings.tourHomeMusicDesc,
+            isCircle: true,
+            spotlightPadding: 8,
+          ),
+          CoachMarkStep(
+            targetKey: _dockKey,
+            emoji: '✨',
+            title: Strings.tourHomeDockTitle,
+            description: Strings.tourHomeDockDesc,
+            spotlightPadding: 8,
+            visualDemo: const AnimatedSwipeDockDemo(),
+          ),
+        ],
+        onComplete: () {
+          GameSettingsService.instance.setHasSeenHomeTour(true);
+        },
+      );
+    } finally {
+      _tourRunning = false;
+    }
   }
 
   @override
@@ -85,6 +164,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   Widget _buildTopCircleButton({
+    Key? buttonKey,
     required IconData icon,
     required VoidCallback onTap,
     required ThemeColors theme,
@@ -93,6 +173,7 @@ class _HomeScreenState extends State<HomeScreen>
     bool active = true,
   }) {
     final button = LiquidGlassSurface(
+      key: buttonKey,
       isCircle: true,
       width: size,
       height: size,
@@ -169,34 +250,39 @@ class _HomeScreenState extends State<HomeScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      RepaintBoundary(
-                        child: ScaleTransition(
-                          scale: _scaleAnimation,
-                          child: LiquidGlassSurface(
-                            isCircle: true,
-                            width: ui.playButtonSize,
-                            height: ui.playButtonSize,
-                            blurSigma: 16,
-                            tintColor: theme.buttonColor,
-                            onTap: () => _navigateTo(RouteNames.gameView),
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.play_arrow_rounded,
-                                    size: ui.playButtonSize * 0.44,
-                                    color: theme.iconColor,
-                                  ),
-                                  Text(
-                                    Strings.play,
-                                    style: TextStyle(
-                                      fontSize: ui.fontSize(15),
-                                      fontWeight: FontWeight.w900,
-                                      color: theme.textColor,
+                      SizedBox(
+                        key: _playBtnKey,
+                        width: ui.playButtonSize,
+                        height: ui.playButtonSize,
+                        child: RepaintBoundary(
+                          child: ScaleTransition(
+                            scale: _scaleAnimation,
+                            child: LiquidGlassSurface(
+                              isCircle: true,
+                              width: ui.playButtonSize,
+                              height: ui.playButtonSize,
+                              blurSigma: 16,
+                              tintColor: theme.buttonColor,
+                              onTap: () => _navigateTo(RouteNames.gameView),
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: ui.playButtonSize * 0.44,
+                                      color: theme.iconColor,
                                     ),
-                                  ),
-                                ],
+                                    Text(
+                                      Strings.play,
+                                      style: TextStyle(
+                                        fontSize: ui.fontSize(15),
+                                        fontWeight: FontWeight.w900,
+                                        color: theme.textColor,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -206,6 +292,7 @@ class _HomeScreenState extends State<HomeScreen>
 
                       // Clean short primary CTA ("Khám phá" / "Explore")
                       LiquidGlassSurface(
+                        key: _exploreBtnKey,
                         borderRadius: 26,
                         blurSigma: 14,
                         constraints: const BoxConstraints(minHeight: 48),
@@ -261,6 +348,7 @@ class _HomeScreenState extends State<HomeScreen>
                       child: Consumer2<PlayerStatsService, MonetizationService>(
                         builder: (_, stats, econ, __) {
                           return LiquidGlassSurface(
+                            key: _profilePillKey,
                             borderRadius: 26,
                             blurSigma: 14,
                             constraints: const BoxConstraints(minHeight: 46),
@@ -333,6 +421,7 @@ class _HomeScreenState extends State<HomeScreen>
                         Consumer<GameSettingsService>(
                           builder: (_, settings, __) {
                             return _buildTopCircleButton(
+                              buttonKey: _musicBtnKey,
                               theme: theme,
                               icon:
                                   settings.musicEnabled
@@ -377,6 +466,7 @@ class _HomeScreenState extends State<HomeScreen>
                         horizontal: ui.horizontalPadding,
                       ),
                       child: SwipeableGlassDock(
+                        key: _dockKey,
                         items: [
                           DockTabItem(
                             icon: Icons.menu_book_rounded,

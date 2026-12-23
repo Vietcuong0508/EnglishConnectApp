@@ -15,6 +15,8 @@ class GameSettingsService extends ChangeNotifier {
   static const String _selectedMusicKey = 'settings_selected_music_id';
   static const String _musicVolumeKey = 'settings_music_volume';
   static const String _liquidGlassKey = 'settings_liquid_glass_enabled';
+  static const String _homeTourKey = 'settings_has_seen_home_tour';
+  static const String _gameTourKey = 'settings_has_seen_game_tour';
 
   bool _soundEnabled = true;
   bool _hapticsEnabled = true;
@@ -25,6 +27,8 @@ class GameSettingsService extends ChangeNotifier {
   String _selectedMusicId = 'sunny';
   double _musicVolume = 0.30;
   bool _liquidGlassEnabled = true;
+  bool _hasSeenHomeTour = false;
+  bool _hasSeenGameTour = false;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
@@ -35,6 +39,8 @@ class GameSettingsService extends ChangeNotifier {
   String get selectedMusicId => _selectedMusicId;
   double get musicVolume => _musicVolume;
   bool get liquidGlassEnabled => _liquidGlassEnabled;
+  bool get hasSeenHomeTour => _hasSeenHomeTour;
+  bool get hasSeenGameTour => _hasSeenGameTour;
 
   Future<void> load() async {
     try {
@@ -48,6 +54,8 @@ class GameSettingsService extends ChangeNotifier {
       _selectedMusicId = prefs.getString(_selectedMusicKey) ?? 'sunny';
       _musicVolume = (prefs.getDouble(_musicVolumeKey) ?? 0.30).clamp(0.05, 1.0);
       _liquidGlassEnabled = prefs.getBool(_liquidGlassKey) ?? true;
+      _hasSeenHomeTour = prefs.getBool(_homeTourKey) ?? false;
+      _hasSeenGameTour = prefs.getBool(_gameTourKey) ?? false;
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load game settings: $e');
@@ -128,9 +136,39 @@ class GameSettingsService extends ChangeNotifier {
     await prefs.setBool(_liquidGlassKey, value);
   }
 
+  Future<void> setHasSeenHomeTour(bool value) async {
+    if (_hasSeenHomeTour == value) return;
+    _hasSeenHomeTour = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_homeTourKey, value);
+  }
+
+  Future<void> setHasSeenGameTour(bool value) async {
+    if (_hasSeenGameTour == value) return;
+    _hasSeenGameTour = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_gameTourKey, value);
+  }
+
+  /// Resets both interactive spotlight tours so the user can replay them anytime.
+  Future<void> resetInteractiveTours() async {
+    _hasSeenHomeTour = false;
+    _hasSeenGameTour = false;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await Future.wait([
+      prefs.setBool(_homeTourKey, false),
+      prefs.setBool(_gameTourKey, false),
+    ]);
+  }
+
   Future<void> resetForTest({
     bool hasSeenOnboarding = false,
     bool liquidGlassEnabled = true,
+    bool hasSeenHomeTour = true,
+    bool hasSeenGameTour = true,
   }) async {
     _soundEnabled = true;
     _hapticsEnabled = true;
@@ -141,6 +179,8 @@ class GameSettingsService extends ChangeNotifier {
     _selectedMusicId = 'sunny';
     _musicVolume = 0.30;
     _liquidGlassEnabled = liquidGlassEnabled;
+    _hasSeenHomeTour = hasSeenHomeTour;
+    _hasSeenGameTour = hasSeenGameTour;
     notifyListeners();
   }
 }

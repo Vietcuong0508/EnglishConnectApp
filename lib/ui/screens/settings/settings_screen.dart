@@ -308,6 +308,44 @@ class SettingsScreen extends StatelessWidget {
                       theme: currentTheme,
                       child: ListTile(
                         leading: Icon(
+                          Icons.auto_fix_high_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.replayInteractiveTour,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        subtitle: Text(
+                          Strings.replayInteractiveTourDesc,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: currentTheme.textColor.withValues(
+                              alpha: 0.72,
+                            ),
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.play_circle_outline_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        onTap: () async {
+                          await GameSettingsService.instance
+                              .resetInteractiveTours();
+                          if (context.mounted) {
+                            Navigator.of(
+                              context,
+                            ).popUntil((route) => route.isFirst);
+                          }
+                        },
+                      ),
+                    ),
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: ListTile(
+                        leading: Icon(
                           Icons.waving_hand_rounded,
                           color: currentTheme.iconColor,
                         ),

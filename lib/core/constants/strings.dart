@@ -270,4 +270,24 @@ class Strings {
   static String get liquidGlass => "liquid_glass".tr();
   static String get liquidGlassDesc => "liquid_glass_desc".tr();
   static String get updateNotesTitle => "update_notes_title".tr();
+  static String get replayInteractiveTour => "replay_interactive_tour".tr();
+  static String get replayInteractiveTourDesc =>
+      "replay_interactive_tour_desc".tr();
+  static String get tourDone => "tour_done".tr();
+  static String get tourHomePlayTitle => "tour_home_play_title".tr();
+  static String get tourHomePlayDesc => "tour_home_play_desc".tr();
+  static String get tourHomeExploreTitle => "tour_home_explore_title".tr();
+  static String get tourHomeExploreDesc => "tour_home_explore_desc".tr();
+  static String get tourHomeProfileTitle => "tour_home_profile_title".tr();
+  static String get tourHomeProfileDesc => "tour_home_profile_desc".tr();
+  static String get tourHomeMusicTitle => "tour_home_music_title".tr();
+  static String get tourHomeMusicDesc => "tour_home_music_desc".tr();
+  static String get tourHomeDockTitle => "tour_home_dock_title".tr();
+  static String get tourHomeDockDesc => "tour_home_dock_desc".tr();
+  static String get tourGamePromptTitle => "tour_game_prompt_title".tr();
+  static String get tourGamePromptDesc => "tour_game_prompt_desc".tr();
+  static String get tourGameWheelTitle => "tour_game_wheel_title".tr();
+  static String get tourGameWheelDesc => "tour_game_wheel_desc".tr();
+  static String get tourGameActionsTitle => "tour_game_actions_title".tr();
+  static String get tourGameActionsDesc => "tour_game_actions_desc".tr();
 }
