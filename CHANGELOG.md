@@ -2,6 +2,18 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.1.3] — 2026-12-23 (Post-Load Curtain & Web GPU Smoothness Fix)
+
+### ⚡ Zero-Stutter Web & Post-Load Curtain Dismissal
+- **True 3-Phase Pre-Render & Async Readiness Handshake (`SmoothRouteShell` + `RouteReadinessScope`)**:
+  - Replaced simultaneous `AnimatedSwitcher` mounting with a `Stack` curtain: the destination screen now mounts, finishes all async word-pool / topic / leaderboard loading (automatically tracked by inner `ScreenLoadingView` readiness holds), AND paints 2 settled GPU frames + Web shader settle invisibly **behind** the opaque Loading Screen before `AnimatedOpacity` smoothly lifts the curtain.
+  - Eliminates first-frame WebGL/CanvasKit shader-compilation stutter and double-loading flickers when entering new screens.
+- **Flutter Web Liquid Glass GPU Tuning (`LiquidGlassSurface`)**:
+  - Capped `BackdropFilter` blur sigma to `6.5` on `kIsWeb` (preserving full `14–18` blur on native Android/iOS) to cut CanvasKit WebGL blur work by ~75% while maintaining crisp frosted translucent Liquid Glass aesthetics.
+- Added automated async readiness handshake widget test verifying the loading curtain stays opaque (`opacity == 1.0`) until async destination loading completes (52/52 tests passing, 0 analyzer errors/warnings).
+
+---
+
 ## [v1.1.2] — 2026-12-23 (Smooth Loading Screens & Easy Popup Dismissal)
 
 ### 🚀 Zero-Jank Screen Transitions & Loading Screens

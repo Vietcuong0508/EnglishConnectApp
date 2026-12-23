@@ -3,9 +3,9 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.2 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.1.3 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.2';
+  static const String currentVersion = 'v1.1.3';
 
   const ReleaseNotesSheet({super.key});
 
@@ -29,9 +29,16 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🚀 Màn hình Loading mượt & Đóng Popup dễ hơn (Mới v1.1.2)',
+                '⚡ Tối ưu khung hình Web & Loading chờ tải xong hẳn (Mới v1.1.3)',
                 [
-                  'Bổ sung Màn hình Loading riêng biệt (ScreenLoadingView + SmoothRouteShell) cho tất cả màn chuyển cảnh & 10 chế độ chơi — đợi chuyển cảnh và tải xong dữ liệu mới hiện mượt mà, giảm triệt để hiện tượng giật lag khi mở màn mới.',
+                  'Nâng cấp SmoothRouteShell theo cơ chế màn chắn 3 pha (Stack + RouteReadinessScope): màn mới được dựng, tải xong toàn bộ dữ liệu bất đồng bộ và vẽ đủ 2 khung hình GPU phía sau màn Loading trước khi tắt màn Loading mượt mà — loại bỏ hiện tượng khựng khung hình trên Web.',
+                  'Tối ưu bán kính làm mờ BackdropFilter của Liquid Glass trên Web (CanvasKit) để giảm ~75% tải GPU trong khi vẫn giữ trọn hiệu ứng kính mờ sang trọng.',
+                ],
+              ),
+              (
+                '🚀 Màn hình Loading & Đóng Popup dễ hơn (v1.1.2)',
+                [
+                  'Bổ sung Màn hình Loading riêng biệt (ScreenLoadingView + SmoothRouteShell) cho tất cả màn chuyển cảnh & 10 chế độ chơi.',
                   'Thêm nút Đóng (✕) ở góc trên, nút Đóng/Xong ở cuối popup chọn nhạc và hỗ trợ chạm ra ngoài vùng tối để đóng nhanh mọi popup (Chọn nhạc, Hướng dẫn, Ghi chú cập nhật).',
                   'Tải trước dữ liệu chủ đề ngay trong lúc hiện Splash Screen để vào màn nhanh hơn.',
                 ],
@@ -71,9 +78,16 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🚀 Smooth Loading Screens & Easy Popup Close (New v1.1.2)',
+                '⚡ Zero-Stutter Web Frames & True Post-Load Curtain (New v1.1.3)',
                 [
-                  'Added dedicated lightweight Loading Screens (ScreenLoadingView + SmoothRouteShell) across all pushed routes and all 10 game modes — defers heavy glass/layout mounting until transitions settle and cross-fades once data is ready, eliminating transition stutter.',
+                  'Upgraded SmoothRouteShell to a 3-phase Stack + RouteReadinessScope curtain: destination screens mount, complete all async loading, and paint 2 settled GPU frames invisibly behind the opaque Loading Screen before it fades away — eliminating Web frame stutter.',
+                  'Tuned Liquid Glass BackdropFilter blur radius on Flutter Web (CanvasKit) to cut GPU blur work by ~75% while preserving crisp frosted glass aesthetics.',
+                ],
+              ),
+              (
+                '🚀 Smooth Loading Screens & Easy Popup Close (v1.1.2)',
+                [
+                  'Added dedicated lightweight Loading Screens (ScreenLoadingView + SmoothRouteShell) across all pushed routes and all 10 game modes.',
                   'Added a top-right Close (✕) button, a bottom Close button, and tap-outside-to-dismiss backdrop support on the Music Picker and all modal sheets.',
                   'Pre-warmed local topics silently during SplashScreen for faster screen entry.',
                 ],

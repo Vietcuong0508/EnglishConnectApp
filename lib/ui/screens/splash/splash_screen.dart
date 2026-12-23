@@ -233,7 +233,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(flex: 3),
                     Text(
-                      'v1.1.2',
+                      'v1.1.3',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,

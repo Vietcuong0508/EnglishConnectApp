@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:english_connect/core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -175,8 +176,15 @@ class LiquidGlassSurface extends StatelessWidget {
     }
 
     if (glassOn && enableBackdropBlur) {
+      // On Flutter Web (CanvasKit), large Gaussian blur radii across multiple
+      // surfaces can cause GPU frame spikes. Capping sigma keeps crisp frosted
+      // refraction while cutting fragment shader work dramatically.
+      final effectiveSigma = kIsWeb ? blurSigma.clamp(0.0, 6.5) : blurSigma;
       content = BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+        filter: ImageFilter.blur(
+          sigmaX: effectiveSigma,
+          sigmaY: effectiveSigma,
+        ),
         child: content,
       );
     }

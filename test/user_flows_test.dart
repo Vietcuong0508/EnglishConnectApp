@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
@@ -860,7 +862,7 @@ void main() {
     );
 
     testWidgets(
-      'SmoothRouteShell shows ScreenLoadingView during route push and smoothly reveals target screen',
+      'SmoothRouteShell keeps loading curtain opaque during push and pre-renders destination before fading out',
       (tester) async {
         tester.view.physicalSize = const Size(360, 740);
         tester.view.devicePixelRatio = 1.0;
@@ -902,20 +904,128 @@ void main() {
 
         await tester.tap(find.text('Push Smooth Route'));
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 50));
 
-        // During route push animation, only the lightweight ScreenLoadingView is shown
+        // Mid-transition: only the lightweight ScreenLoadingView is mounted & opaque
         expect(find.byType(ScreenLoadingView), findsOneWidget);
         expect(find.text('Boss Arena'), findsOneWidget);
+        expect(
+          tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity,
+          1.0,
+        );
         expect(find.text('Destination Ready'), findsNothing);
         expect(tester.takeException(), isNull);
 
-        // Once route transition finishes + settle delay, destination screen cross-fades in cleanly
-        await tester.pump(const Duration(milliseconds: 450));
+        // Let push finish, mount behind curtain + 2 painted frames + settle + fade out
         await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 280));
+
         expect(find.text('Destination Ready'), findsOneWidget);
+        expect(find.byType(ScreenLoadingView), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'SmoothRouteShell keeps loading curtain up until async destination finishes loading completely',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final completer = Completer<void>();
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder:
+                                (_) => SmoothRouteShell(
+                                  emoji: '⚡',
+                                  titleBuilder: () => 'Async Blitz',
+                                  builder:
+                                      (_) => _DelayedTestScreen(
+                                        readyFuture: completer.future,
+                                      ),
+                                ),
+                          ),
+                        );
+                      },
+                      child: const Text('Push Async Route'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Push Async Route'));
+        await tester.pump();
+        // Complete the 300ms push transition + 500ms while async screen is still loading
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+
+        // Curtain MUST still be opaque (opacity == 1.0) because async screen is not ready yet!
+        final opacityBefore = tester.widget<AnimatedOpacity>(
+          find.byType(AnimatedOpacity),
+        );
+        expect(opacityBefore.opacity, 1.0);
+        expect(find.text('Async Loaded Content'), findsNothing);
+
+        // Now complete async loading and pump settled frames + curtain fade-out
+        completer.complete();
+        await tester.pump();
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 280));
+
+        expect(find.text('Async Loaded Content'), findsOneWidget);
+        expect(find.byType(ScreenLoadingView), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );
   });
+}
+
+class _DelayedTestScreen extends StatefulWidget {
+  final Future<void> readyFuture;
+  const _DelayedTestScreen({required this.readyFuture});
+
+  @override
+  State<_DelayedTestScreen> createState() => _DelayedTestScreenState();
+}
+
+class _DelayedTestScreenState extends State<_DelayedTestScreen> {
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.readyFuture.then((_) {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const ScreenLoadingView(emoji: '⚡', title: 'Async Blitz');
+    }
+    return const Scaffold(body: Center(child: Text('Async Loaded Content')));
+  }
 }
