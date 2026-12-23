@@ -3,9 +3,9 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.1 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.1.2 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.1';
+  static const String currentVersion = 'v1.1.2';
 
   const ReleaseNotesSheet({super.key});
 
@@ -29,7 +29,15 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🪄 Hướng dẫn động Spotlight (Mới v1.1.1)',
+                '🚀 Màn hình Loading mượt & Đóng Popup dễ hơn (Mới v1.1.2)',
+                [
+                  'Bổ sung Màn hình Loading riêng biệt (ScreenLoadingView + SmoothRouteShell) cho tất cả màn chuyển cảnh & 10 chế độ chơi — đợi chuyển cảnh và tải xong dữ liệu mới hiện mượt mà, giảm triệt để hiện tượng giật lag khi mở màn mới.',
+                  'Thêm nút Đóng (✕) ở góc trên, nút Đóng/Xong ở cuối popup chọn nhạc và hỗ trợ chạm ra ngoài vùng tối để đóng nhanh mọi popup (Chọn nhạc, Hướng dẫn, Ghi chú cập nhật).',
+                  'Tải trước dữ liệu chủ đề ngay trong lúc hiện Splash Screen để vào màn nhanh hơn.',
+                ],
+              ),
+              (
+                '🪄 Hướng dẫn động Spotlight (v1.1.1)',
                 [
                   'Tự động soi sáng từng nút thật trên Trang chủ (5 bước) và màn Nối từ (3 bước) cho người chơi mới với vòng halo phát sáng, mũi tên chỉ hướng & bong bóng Liquid Glass.',
                   'Tích hợp mô phỏng chuyển động trực quan: tự vẽ đường ngón tay vuốt nối chữ C → A → T và vuốt trượt thanh Bottom Dock ngay trong hướng dẫn.',
@@ -63,7 +71,15 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🪄 Interactive Spotlight Coach-Marks (New v1.1.1)',
+                '🚀 Smooth Loading Screens & Easy Popup Close (New v1.1.2)',
+                [
+                  'Added dedicated lightweight Loading Screens (ScreenLoadingView + SmoothRouteShell) across all pushed routes and all 10 game modes — defers heavy glass/layout mounting until transitions settle and cross-fades once data is ready, eliminating transition stutter.',
+                  'Added a top-right Close (✕) button, a bottom Close button, and tap-outside-to-dismiss backdrop support on the Music Picker and all modal sheets.',
+                  'Pre-warmed local topics silently during SplashScreen for faster screen entry.',
+                ],
+              ),
+              (
+                '🪄 Interactive Spotlight Coach-Marks (v1.1.1)',
                 [
                   'First-time animated spotlight walkthroughs on Home (5 steps) and Classic Word Connect (3 steps) with glowing halo cutouts, bouncing pointer arrows & Liquid Glass tooltips.',
                   'Built-in live visual play demos showing an animated finger connecting C → A → T and gliding across the swipeable Bottom Dock.',
@@ -97,7 +113,9 @@ class ReleaseNotesSheet extends StatelessWidget {
             ];
 
     return SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1.0,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 560,

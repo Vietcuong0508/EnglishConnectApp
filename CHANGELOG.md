@@ -2,6 +2,24 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.1.2] — 2026-12-23 (Smooth Loading Screens & Easy Popup Dismissal)
+
+### 🚀 Zero-Jank Screen Transitions & Loading Screens
+- **Dedicated Lightweight Loading Screen (`ScreenLoadingView`)**:
+  - Replaced all raw `CircularProgressIndicator` loading placeholders across all 11 async screens (Classic Word Connect, Speed Blitz, Listening Quiz, Daily Wordle, Match Pairs, Speak & Picture, Word Search 8×8, Sentence Builder, Boss Rush, Leaderboard, and Topics) with a cohesive themed Loading Screen featuring each mode's emblem, smooth progress bar, and bilingual study tips (zero expensive `BackdropFilter` blurs during loading).
+- **Deferred Route Mounting (`SmoothRouteShell` in `AppRouter`)**:
+  - All pushed routes now animate smoothly at 60fps showing `ScreenLoadingView`, and lazily mount heavy Liquid Glass / game widgets only after the route push transition completes, then smoothly cross-fade (`AnimatedSwitcher`) into the fully loaded screen.
+  - Pre-warmed local topics silently during `SplashScreen` for instant entry.
+
+### 🎵 Music Picker & Modal Popup Usability Fix
+- **1-Tap Close Controls on `MusicPickerSheet`**:
+  - Added a clear circular **Close (`✕`)** button in the top-right header AND a full-width **Close / Done** button at the bottom of the Music Picker popup so players no longer have to rely on swiping down.
+- **Tap-Outside-to-Dismiss Fix across All Modal Bottom Sheets**:
+  - Replaced full-height `Center` wrappers with shrink-wrapped `Align(alignment: Alignment.bottomCenter, heightFactor: 1.0)` in `MusicPickerSheet`, `ModeGuideSheet` (plus top-right `✕`), and `ReleaseNotesSheet` so tapping anywhere on the dimmed backdrop immediately closes the popup.
+- Added 2 new automated widget tests covering all 3 dismissal paths on `360px` phones and `SmoothRouteShell` transition timing (51/51 tests passing, 0 analyzer errors/warnings).
+
+---
+
 ## [v1.1.1] — 2026-12-23 (Interactive Spotlight Tour & Live Play Demos)
 
 ### 🪄 Interactive New-User Coach-Mark Walkthrough

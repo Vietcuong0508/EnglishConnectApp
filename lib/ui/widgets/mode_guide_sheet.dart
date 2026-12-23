@@ -61,7 +61,9 @@ class ModeGuideSheet extends StatelessWidget {
     final theme = context.watch<ThemeManager>().currentTheme;
     final ui = ResponsiveUi.of(context);
     return SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1.0,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 560,
@@ -77,17 +79,37 @@ class ModeGuideSheet extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: theme.textColor.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(10),
+                Row(
+                  children: [
+                    const SizedBox(width: 36),
+                    Expanded(
+                      child: Center(
+                        child: Container(
+                          width: 44,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: theme.textColor.withValues(alpha: 0.22),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    IconButton(
+                      tooltip: Strings.close,
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: IconButton.styleFrom(
+                        backgroundColor: theme.textColor.withValues(
+                          alpha: 0.08,
+                        ),
+                        foregroundColor: theme.textColor,
+                        minimumSize: const Size(36, 36),
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 19),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 _ModeGuideContent(mode: mode, theme: theme),
                 if (onStartInteractiveTour != null) ...[
                   const SizedBox(height: 12),
@@ -211,8 +233,11 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
-    return Center(
-      child: ConstrainedBox(
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1.0,
+        child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: LiquidGlassSurface(
           margin: const EdgeInsets.fromLTRB(12, 32, 12, 12),
@@ -295,6 +320,7 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }

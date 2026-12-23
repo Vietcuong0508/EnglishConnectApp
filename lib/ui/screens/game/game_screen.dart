@@ -738,9 +738,10 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       },
       builder: (context, viewModel, _) {
         if (viewModel.isLoading) {
-          return Container(
-            decoration: BoxDecoration(gradient: themeColor.backgroundGradient),
-            child: const Center(child: CircularProgressIndicator()),
+          return ScreenLoadingView(
+            emoji: '🎯',
+            title: widget.topicName ?? Strings.modeClassicTitle,
+            fullScreen: true,
           );
         }
 

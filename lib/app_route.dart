@@ -1,4 +1,4 @@
-import 'package:english_connect/core/enums/word_difficulty.dart';
+import 'package:english_connect/core/core.dart';
 import 'package:flutter/material.dart';
 
 import 'ui/ui.dart';
@@ -58,6 +58,26 @@ class AppRouter {
     );
   }
 
+  /// Wraps a pushed route in [SmoothRouteShell] so the route push animation runs
+  /// at a locked 60fps showing a lightweight Loading Screen, and only mounts heavy
+  /// glass/game widgets once the transition finishes.
+  static PageRoute<dynamic> _buildSmoothRoute(
+    RouteSettings settings, {
+    required String emoji,
+    required String Function() titleBuilder,
+    required WidgetBuilder builder,
+  }) {
+    return MaterialPageRoute<dynamic>(
+      settings: settings,
+      builder:
+          (_) => SmoothRouteShell(
+            emoji: emoji,
+            titleBuilder: titleBuilder,
+            builder: builder,
+          ),
+    );
+  }
+
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? arguments = settings.arguments;
     switch (settings.name) {
@@ -89,102 +109,162 @@ class AppRouter {
       case RouteNames.tabbarView:
         return _buildRoute(settings, (_) => const AppTabbarScreen());
       case RouteNames.gameView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => GameScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🎯',
+          titleBuilder: () => Strings.modeClassicTitle,
+          builder:
+              (_) => GameScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.gameModesView:
-        return _buildRoute(settings, (_) => const GameModesScreen());
-      case RouteNames.speedBlitzView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => SpeedBlitzScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🧭',
+          titleBuilder: () => Strings.gameModes,
+          builder: (_) => const GameModesScreen(),
+        );
+      case RouteNames.speedBlitzView:
+        return _buildSmoothRoute(
+          settings,
+          emoji: '⚡',
+          titleBuilder: () => Strings.modeBlitzTitle,
+          builder:
+              (_) => SpeedBlitzScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.listeningView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => ListeningQuizScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🎧',
+          titleBuilder: () => Strings.modeListeningTitle,
+          builder:
+              (_) => ListeningQuizScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.wordleView:
         final bool dailyMode =
             arguments is Map && arguments['dailyMode'] is bool
                 ? arguments['dailyMode'] as bool
                 : false;
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => WordGuessScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-            dailyMode: dailyMode,
-          ),
+          emoji: '🧩',
+          titleBuilder: () => Strings.modeWordleTitle,
+          builder:
+              (_) => WordGuessScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+                dailyMode: dailyMode,
+              ),
         );
       case RouteNames.matchPairsView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => MatchPairsScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🃏',
+          titleBuilder: () => Strings.modeMatchTitle,
+          builder:
+              (_) => MatchPairsScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.pkArenaView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => PkArenaScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '⚔️',
+          titleBuilder: () => Strings.modePkTitle,
+          builder:
+              (_) => PkArenaScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.speakPictureView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => SpeakPictureScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🎙️',
+          titleBuilder: () => Strings.modeSpeakTitle,
+          builder:
+              (_) => SpeakPictureScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.wordSearchView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => WordSearchScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🔍',
+          titleBuilder: () => Strings.modeWordSearchTitle,
+          builder:
+              (_) => WordSearchScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.sentenceBuilderView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => SentenceBuilderScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '✍️',
+          titleBuilder: () => Strings.modeSentenceTitle,
+          builder:
+              (_) => SentenceBuilderScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.bossRushView:
-        return _buildRoute(
+        return _buildSmoothRoute(
           settings,
-          (_) => BossRushScreen(
-            topicName: _extractTopicName(arguments),
-            difficulty: _extractDifficulty(arguments),
-          ),
+          emoji: '🐉',
+          titleBuilder: () => Strings.modeBossTitle,
+          builder:
+              (_) => BossRushScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
         );
       case RouteNames.leaderboardView:
-        return _buildRoute(settings, (_) => const LeaderboardScreen());
+        return _buildSmoothRoute(
+          settings,
+          emoji: '🏆',
+          titleBuilder: () => Strings.leaderboard,
+          builder: (_) => const LeaderboardScreen(),
+        );
       case RouteNames.shopView:
-        return _buildRoute(settings, (_) => const ShopScreen());
+        return _buildSmoothRoute(
+          settings,
+          emoji: '🛍️',
+          titleBuilder: () => Strings.shop,
+          builder: (_) => const ShopScreen(),
+        );
       case RouteNames.settingsView:
-        return _buildRoute(settings, (_) => const SettingsScreen());
+        return _buildSmoothRoute(
+          settings,
+          emoji: '⚙️',
+          titleBuilder: () => Strings.settingsTab,
+          builder: (_) => const SettingsScreen(),
+        );
       case RouteNames.profileView:
-        return _buildRoute(settings, (_) => const ProfileScreen());
+        return _buildSmoothRoute(
+          settings,
+          emoji: '👤',
+          titleBuilder: () => Strings.profile,
+          builder: (_) => const ProfileScreen(),
+        );
       case RouteNames.topicView:
-        return _buildRoute(settings, (_) => const TopicScreen());
+        return _buildSmoothRoute(
+          settings,
+          emoji: '📚',
+          titleBuilder: () => Strings.topic,
+          builder: (_) => const TopicScreen(),
+        );
       default:
         // Gracefully recover to HomeScreen instead of showing a dead-end error page.
         return _buildRoute(settings, (_) => const HomeScreen());

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
@@ -296,7 +297,10 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
             body: SafeArea(
               child:
                   _isLoading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? ScreenLoadingView(
+                        emoji: '🧩',
+                        title: Strings.modeWordleTitle,
+                      )
                       : Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 560),

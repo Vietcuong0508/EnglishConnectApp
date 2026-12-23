@@ -1,6 +1,7 @@
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -161,7 +162,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     final unit = _unitFor(category);
     final entries = _rankings[category];
     if (_isLoading || entries == null) {
-      return const Center(child: CircularProgressIndicator());
+      return ScreenLoadingView(
+        emoji: '🏆',
+        title: Strings.leaderboard,
+      );
     }
     final myRank = entries.indexWhere((e) => e.isCurrentUser) + 1;
     final myEntry = myRank > 0 ? entries[myRank - 1] : null;

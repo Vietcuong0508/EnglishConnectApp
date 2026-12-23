@@ -290,4 +290,10 @@ class Strings {
   static String get tourGameWheelDesc => "tour_game_wheel_desc".tr();
   static String get tourGameActionsTitle => "tour_game_actions_title".tr();
   static String get tourGameActionsDesc => "tour_game_actions_desc".tr();
+  static String get loadingScreenTitle => "loading_screen_title".tr();
+  static String get loadingScreenSubtitle => "loading_screen_subtitle".tr();
+  static String get loadingTip1 => "loading_tip_1".tr();
+  static String get loadingTip2 => "loading_tip_2".tr();
+  static String get loadingTip3 => "loading_tip_3".tr();
+  static String get loadingTip4 => "loading_tip_4".tr();
 }

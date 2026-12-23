@@ -29,7 +29,9 @@ class MusicPickerSheet extends StatelessWidget {
     final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.78;
 
     return SafeArea(
-      child: Center(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1.0,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 520,
@@ -48,14 +50,14 @@ class MusicPickerSheet extends StatelessWidget {
                 Container(
                   width: 42,
                   height: 4.5,
-                  margin: const EdgeInsets.only(bottom: 12),
+                  margin: const EdgeInsets.only(bottom: 10),
                   decoration: BoxDecoration(
                     color: theme.textColor.withValues(alpha: 0.24),
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),
 
-                // Header + Master Toggle
+                // Header + Master Toggle + Close Button
                 Row(
                   children: [
                     Container(
@@ -73,7 +75,7 @@ class MusicPickerSheet extends StatelessWidget {
                         color: theme.iconColor,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,7 +85,7 @@ class MusicPickerSheet extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 17,
+                              fontSize: 16.5,
                               fontWeight: FontWeight.w800,
                               color: theme.textColor,
                             ),
@@ -93,7 +95,7 @@ class MusicPickerSheet extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: 11.5,
                               color: theme.textColor.withValues(alpha: 0.76),
                             ),
                           ),
@@ -105,9 +107,23 @@ class MusicPickerSheet extends StatelessWidget {
                       activeTrackColor: theme.iconColor,
                       onChanged: (value) => bgm.setEnabled(value),
                     ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      tooltip: Strings.close,
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: IconButton.styleFrom(
+                        backgroundColor: theme.textColor.withValues(
+                          alpha: 0.08,
+                        ),
+                        foregroundColor: theme.textColor,
+                        minimumSize: const Size(38, 38),
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                    ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
                 // Scrollable 8 Royalty-Free Track Cards
                 Flexible(
@@ -208,7 +224,7 @@ class MusicPickerSheet extends StatelessWidget {
 
                 // Volume Slider
                 if (musicEnabled) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Icon(
@@ -241,6 +257,31 @@ class MusicPickerSheet extends StatelessWidget {
                     ],
                   ),
                 ],
+
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  height: 44,
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: theme.iconColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    icon: const Icon(Icons.check_rounded, size: 19),
+                    label: Text(
+                      Strings.close,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

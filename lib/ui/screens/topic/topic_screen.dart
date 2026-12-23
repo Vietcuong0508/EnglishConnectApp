@@ -513,6 +513,14 @@ class _TopicScreenState extends State<TopicScreen> {
         await viewModel.loadTopics();
       },
       builder: (context, viewModel, _) {
+        if (viewModel.isLoading && viewModel.topics.isEmpty) {
+          return ScreenLoadingView(
+            emoji: '📚',
+            title: Strings.topic,
+            fullScreen: true,
+          );
+        }
+
         final query = _searchQuery.trim().toLowerCase();
         final filteredTopics =
             query.isEmpty

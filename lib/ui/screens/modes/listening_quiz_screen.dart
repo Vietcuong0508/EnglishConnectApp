@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
@@ -241,12 +242,25 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
             ],
           ),
           body: SafeArea(
-            child:
-                _isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _isFinished
-                    ? _buildSummary(theme)
-                    : _buildQuizBody(theme),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child:
+                  _isLoading
+                      ? ScreenLoadingView(
+                        key: const ValueKey('loading'),
+                        emoji: '🎧',
+                        title: Strings.modeListeningTitle,
+                      )
+                      : _isFinished
+                      ? KeyedSubtree(
+                        key: const ValueKey('summary'),
+                        child: _buildSummary(theme),
+                      )
+                      : KeyedSubtree(
+                        key: const ValueKey('play'),
+                        child: _buildQuizBody(theme),
+                      ),
+            ),
           ),
         ),
         FireworksEffect(

@@ -802,4 +802,120 @@ void main() {
       },
     );
   });
+
+  group('Popup Close Controls & Smooth Loading Screen Tests', () {
+    testWidgets(
+      'MusicPickerSheet closes via top-right X button, bottom Done button, and outside tap on 360px phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () => MusicPickerSheet.show(context),
+                      child: const Text('Open Music'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // 1) Open and close via top-right X button
+        await tester.tap(find.text('Open Music'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MusicPickerSheet), findsOneWidget);
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byIcon(Icons.close_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(MusicPickerSheet), findsNothing);
+
+        // 2) Open and close via bottom Close button
+        await tester.tap(find.text('Open Music'));
+        await tester.pumpAndSettle();
+        expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.check_rounded));
+        await tester.pumpAndSettle();
+        expect(find.byType(MusicPickerSheet), findsNothing);
+
+        // 3) Open and close by tapping dimmed backdrop at top of screen
+        await tester.tap(find.text('Open Music'));
+        await tester.pumpAndSettle();
+        expect(find.byType(MusicPickerSheet), findsOneWidget);
+        await tester.tapAt(const Offset(180, 24));
+        await tester.pumpAndSettle();
+        expect(find.byType(MusicPickerSheet), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'SmoothRouteShell shows ScreenLoadingView during route push and smoothly reveals target screen',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder: (context) {
+                return Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder:
+                                (_) => SmoothRouteShell(
+                                  emoji: '🐉',
+                                  titleBuilder: () => 'Boss Arena',
+                                  builder:
+                                      (_) => const Scaffold(
+                                        body: Center(
+                                          child: Text('Destination Ready'),
+                                        ),
+                                      ),
+                                ),
+                          ),
+                        );
+                      },
+                      child: const Text('Push Smooth Route'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pump();
+
+        await tester.tap(find.text('Push Smooth Route'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+
+        // During route push animation, only the lightweight ScreenLoadingView is shown
+        expect(find.byType(ScreenLoadingView), findsOneWidget);
+        expect(find.text('Boss Arena'), findsOneWidget);
+        expect(find.text('Destination Ready'), findsNothing);
+        expect(tester.takeException(), isNull);
+
+        // Once route transition finishes + settle delay, destination screen cross-fades in cleanly
+        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(find.text('Destination Ready'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }

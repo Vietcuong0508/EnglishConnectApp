@@ -373,5 +373,11 @@
     "tour_game_wheel_title": "Connect the Letters",
     "tour_game_wheel_desc": "Drag across the letter tiles (or tap them one by one) in order to spell the English word!",
     "tour_game_actions_title": "Helpful Tools",
-    "tour_game_actions_desc": "Use Hint 💡 to reveal a letter, Pronounce 🔊 to hear native speech, Shuffle 🔀 to remix, or Clear ⌫ to retry."
+    "tour_game_actions_desc": "Use Hint 💡 to reveal a letter, Pronounce 🔊 to hear native speech, Shuffle 🔀 to remix, or Clear ⌫ to retry.",
+    "loading_screen_title": "Preparing...",
+    "loading_screen_subtitle": "Loading vocabulary & visuals for a smooth experience",
+    "loading_tip_1": "💡 Tip: Tap the speaker icon anytime to train native pronunciation.",
+    "loading_tip_2": "🔥 Tip: Keep a daily streak to earn bonus coins & XP faster!",
+    "loading_tip_3": "🎵 Tip: Switch between 8 cheerful royalty-free tracks right from Home.",
+    "loading_tip_4": "✨ Tip: You can toggle Liquid Glass UI ON/OFF anytime in Settings."
 }
