@@ -1,18 +1,20 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="English Connect — Interactive English vocabulary & pronunciation game.">
+  <meta name="theme-color" content="#0A367A">
+  <meta name="description" content="English Connect — Interactive English vocabulary, listening & pronunciation game.">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS & Mobile PWA meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="English Connect">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
@@ -26,16 +28,114 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background: #0A367A;
       overscroll-behavior: none;
       overscroll-behavior-x: none;
       touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(160deg, #07245C 0%, #0E4D92 52%, #00B4A6 100%);
+      color: #FFFFFF;
+      transition: opacity 0.35s ease-out, visibility 0.35s ease-out;
+    }
+
+    #app-splash.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      box-shadow: 0 18px 40px rgba(4, 18, 48, 0.42), 0 0 0 3px rgba(255, 255, 255, 0.24);
+      animation: splashFloat 1.8s ease-in-out infinite;
+    }
+
+    .splash-title {
+      margin: 22px 0 8px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .splash-subtitle {
+      margin: 0 0 28px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+      text-align: center;
+      max-width: 280px;
+    }
+
+    .splash-bar-track {
+      width: 180px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .splash-bar-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFD54F, #FFFFFF);
+      animation: splashSlide 1.15s ease-in-out infinite;
+    }
+
+    @keyframes splashFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes splashSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(260%); }
     }
   </style>
 </head>
 <body>
+  <div id="app-splash" role="status" aria-label="Loading English Connect">
+    <img class="splash-logo" src="icons/Icon-192.png" alt="English Connect" width="112" height="112">
+    <h1 class="splash-title">English Connect</h1>
+    <p class="splash-subtitle">Learn English through fun word games</p>
+    <div class="splash-bar-track">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        var el = document.getElementById('app-splash');
+        if (!el) return;
+        el.classList.add('splash-hidden');
+        setTimeout(function () {
+          if (el && el.parentNode) el.parentNode.removeChild(el);
+        }, 400);
+      }
+      window.addEventListener('flutter-first-frame', dismissSplash, { once: true });
+      setTimeout(dismissSplash, 8000);
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

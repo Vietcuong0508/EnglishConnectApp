@@ -1,11 +1,11 @@
 {
-    "name": "english_connect",
-    "short_name": "english_connect",
+    "name": "English Connect",
+    "short_name": "English Connect",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A367A",
+    "theme_color": "#0A367A",
+    "description": "English Connect — Interactive English vocabulary, listening & pronunciation game.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

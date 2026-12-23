@@ -1,37 +1,246 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import '../../../core/constants/strings.dart';
 
+import 'package:english_connect/app_route.dart';
+import 'package:english_connect/core/core.dart';
+import 'package:flutter/material.dart';
+
+/// Animated launch splash screen displaying the English Connect icon and title
+/// before seamlessly replacing itself with [HomeScreen] at the root of the stack.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  final Duration displayDuration;
+
+  const SplashScreen({
+    super.key,
+    this.displayDuration = const Duration(milliseconds: 1450),
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _logoScale;
+  late final Animation<double> _contentFade;
+  late final Animation<Offset> _textSlide;
   Timer? _navigationTimer;
+  bool _hasNavigated = false;
 
   @override
   void initState() {
     super.initState();
-    _navigationTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
-      Navigator.pushReplacementNamed(context, '/home');
-    });
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.displayDuration,
+    )..forward();
+
+    _logoScale = Tween<double>(begin: 0.82, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.55, curve: Curves.easeOutBack),
+      ),
+    );
+    _contentFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.45, curve: Curves.easeOut),
+      ),
+    );
+    _textSlide = Tween<Offset>(
+      begin: const Offset(0, 0.25),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.12, 0.55, curve: Curves.easeOutCubic),
+      ),
+    );
+
+    _navigationTimer = Timer(widget.displayDuration, _goHome);
+  }
+
+  void _goHome() {
+    if (_hasNavigated || !mounted) return;
+    _hasNavigated = true;
+    _navigationTimer?.cancel();
+    Navigator.of(context).pushReplacementNamed(RouteNames.homeView);
   }
 
   @override
   void dispose() {
     _navigationTimer?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Text(Strings.appName, style: const TextStyle(fontSize: 24)),
+    final ui = ResponsiveUi.of(context);
+    final double iconSize = ui.isCompactPhone ? 116 : 136;
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _goHome,
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF07245C),
+                  Color(0xFF0E4D92),
+                  Color(0xFF00B4A6),
+                ],
+                stops: [0.0, 0.52, 1.0],
+              ),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: ui.horizontalPadding + 8,
+                  vertical: 24,
+                ),
+                child: Column(
+                  children: [
+                    const Spacer(flex: 3),
+                    FadeTransition(
+                      opacity: _contentFade,
+                      child: ScaleTransition(
+                        scale: _logoScale,
+                        child: Container(
+                          width: iconSize,
+                          height: iconSize,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(28),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF041230)
+                                    .withValues(alpha: 0.45),
+                                blurRadius: 32,
+                                offset: const Offset(0, 14),
+                              ),
+                              BoxShadow(
+                                color: const Color(0xFFFFD54F)
+                                    .withValues(alpha: 0.22),
+                                blurRadius: 24,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.30),
+                              width: 2.5,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(25.5),
+                            child: Image.asset(
+                              'assets/icons/app_icon.png',
+                              width: iconSize,
+                              height: iconSize,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: const Color(0xFF0E4D92),
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.school_rounded,
+                                  color: Colors.white,
+                                  size: 56,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    FadeTransition(
+                      opacity: _contentFade,
+                      child: SlideTransition(
+                        position: _textSlide,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              Strings.appName,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: ui.isCompactPhone ? 28 : 32,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                                shadows: const [
+                                  Shadow(
+                                    color: Color(0x45000000),
+                                    blurRadius: 10,
+                                    offset: Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 300),
+                              child: Text(
+                                Strings.welcomeSubtitle,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                  fontSize: 14,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: 184,
+                      child: AnimatedBuilder(
+                        animation: _controller,
+                        builder: (context, _) {
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(999),
+                            child: LinearProgressIndicator(
+                              value: _controller.value.clamp(0.08, 1.0),
+                              minHeight: 6,
+                              backgroundColor: Colors.white.withValues(
+                                alpha: 0.22,
+                              ),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFFFFD54F),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const Spacer(flex: 3),
+                    Text(
+                      'v1.0.0',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.65),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

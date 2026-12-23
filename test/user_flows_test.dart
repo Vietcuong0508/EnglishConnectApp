@@ -68,18 +68,107 @@ void main() {
     await MonetizationService.instance.resetForTest();
   });
 
-  group('Navigation & Root Back-Swipe Protection', () {
-    test('root route "/" and unknown routes resolve cleanly to HomeScreen route', () {
+  group('Navigation, Splash Screen & Root Back-Swipe Protection', () {
+    test('root "/", "/splash", "/home" and unknown routes resolve cleanly to PageRoute', () {
       final rootRoute = AppRouter.onGenerateRoute(
         const RouteSettings(name: RouteNames.root),
       );
       expect(rootRoute, isA<PageRoute<dynamic>>());
       expect(rootRoute!.settings.name, RouteNames.root);
 
+      final splashRoute = AppRouter.onGenerateRoute(
+        const RouteSettings(name: RouteNames.splashView),
+      );
+      expect(splashRoute, isA<PageRoute<dynamic>>());
+
+      final homeRoute = AppRouter.onGenerateRoute(
+        const RouteSettings(name: RouteNames.homeView),
+      );
+      expect(homeRoute, isA<PageRoute<dynamic>>());
+
       final unknownRoute = AppRouter.onGenerateRoute(
         const RouteSettings(name: '/totally-unknown-route'),
       );
       expect(unknownRoute, isA<PageRoute<dynamic>>());
+    });
+
+    testWidgets('SplashScreen renders cleanly on 360px phone and replaces itself with home route', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      bool canPopHome = true;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: RouteNames.root,
+          onGenerateRoute: (settings) {
+            if (settings.name == RouteNames.homeView) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (ctx) {
+                  canPopHome = Navigator.of(ctx).canPop();
+                  return const Scaffold(body: Center(child: Text('HOME_READY')));
+                },
+              );
+            }
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => const SplashScreen(
+                displayDuration: Duration(milliseconds: 500),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 150));
+
+      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(find.byType(Image), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Advance past displayDuration to verify automatic replacement with Home
+      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pumpAndSettle();
+
+      expect(find.text('HOME_READY'), findsOneWidget);
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(canPopHome, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SplashScreen supports tap-to-skip without leaving pending timers', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: RouteNames.root,
+          onGenerateRoute: (settings) {
+            if (settings.name == RouteNames.homeView) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const Scaffold(body: Center(child: Text('HOME_SKIPPED'))),
+              );
+            }
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => const SplashScreen(
+                displayDuration: Duration(milliseconds: 1450),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(find.byType(SplashScreen));
+      await tester.pumpAndSettle();
+
+      expect(find.text('HOME_SKIPPED'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('Root PopScope(canPop: false) blocks back-pop at root', (

@@ -5,6 +5,7 @@ import 'ui/ui.dart';
 
 class RouteNames {
   static const root = "/";
+  static const splashView = "/splash";
   static const tabbarView = "/tabbar";
   static const homeView = "/home";
   static const gameView = "/game";
@@ -60,8 +61,17 @@ class AppRouter {
     final Object? arguments = settings.arguments;
     switch (settings.name) {
       case RouteNames.root:
+      case RouteNames.splashView:
+        return _buildRoute(settings, (_) => const SplashScreen());
       case RouteNames.homeView:
-        return _buildRoute(settings, (_) => const HomeScreen());
+        return PageRouteBuilder<dynamic>(
+          settings: settings,
+          transitionDuration: const Duration(milliseconds: 300),
+          pageBuilder: (_, __, ___) => const HomeScreen(),
+          transitionsBuilder: (_, animation, __, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+        );
       case RouteNames.tabbarView:
         return _buildRoute(settings, (_) => const AppTabbarScreen());
       case RouteNames.gameView:
