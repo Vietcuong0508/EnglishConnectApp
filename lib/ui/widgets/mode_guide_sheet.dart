@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/coach_mark_overlay.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -39,9 +40,15 @@ class ModeGuideSheet extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder:
-          (_) => ModeGuideSheet(
-            mode: mode,
-            onStartInteractiveTour: onStartInteractiveTour,
+          (_) => SmoothSheetShell(
+            emoji: '📖',
+            title: Strings.guideTitle,
+            maxWidth: 560,
+            builder:
+                (_) => ModeGuideSheet(
+                  mode: mode,
+                  onStartInteractiveTour: onStartInteractiveTour,
+                ),
           ),
     );
   }
@@ -52,7 +59,13 @@ class ModeGuideSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const _AllModesGuideSheet(),
+      builder:
+          (_) => SmoothSheetShell(
+            emoji: '📖',
+            title: Strings.guideAllModesTitle,
+            maxWidth: 620,
+            builder: (_) => const _AllModesGuideSheet(),
+          ),
     );
   }
 

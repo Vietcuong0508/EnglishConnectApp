@@ -57,19 +57,32 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Pre-warm local topic data silently during the splash animation.
+    // Pre-warm local topic data & Home Rive background silently during splash.
     unawaited(LocalTopicStorage.loadTopics().then((_) {}, onError: (_) {}));
+    unawaited(HomeBackgroundPreloader.preload());
     _navigationTimer = Timer(widget.displayDuration, _goNext);
   }
 
-  void _goNext() {
+  Future<void> _goNext() async {
     if (_hasNavigated || !mounted) return;
     _hasNavigated = true;
     _navigationTimer?.cancel();
+
     final targetRoute =
         GameSettingsService.instance.hasSeenOnboarding
             ? RouteNames.homeView
             : RouteNames.onboardingView;
+
+    if (targetRoute == RouteNames.homeView &&
+        HomeBackgroundPreloader.cachedFile == null) {
+      try {
+        await HomeBackgroundPreloader.preload().timeout(
+          const Duration(milliseconds: 500),
+        );
+      } catch (_) {}
+      if (!mounted) return;
+    }
+
     Navigator.of(context).pushReplacementNamed(targetRoute);
   }
 
@@ -233,7 +246,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(flex: 3),
                     Text(
-                      'v1.1.3',
+                      'v1.1.4',
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,

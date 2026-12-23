@@ -48,6 +48,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() {
+    HomeBackgroundPreloader.markUnavailableForTest();
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     for (final channelName in const [
@@ -788,7 +789,18 @@ void main() {
         await tester.pump();
 
         await tester.tap(find.text('Open Guide'));
-        await tester.pump(const Duration(milliseconds: 450));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        // During slide-up, SmoothSheetShell renders its lightweight loading card first
+        expect(find.byType(SmoothSheetShell), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+        // Complete bottom sheet slide-up (250ms) + 2 pre-render frames + settle + fade out
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 240));
 
         expect(find.byType(AnimatedWordConnectDemo), findsOneWidget);
         final tourBtn = find.byIcon(Icons.auto_fix_high_rounded);

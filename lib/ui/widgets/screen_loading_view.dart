@@ -441,3 +441,271 @@ class _SmoothRouteShellState extends State<SmoothRouteShell> {
     );
   }
 }
+
+/// Wraps a modal bottom sheet (`MusicPickerSheet`, `ModeGuideSheet`,
+/// `ReleaseNotesSheet`) with a 3-phase loading curtain so:
+/// 1. The slide-up animation renders only a lightweight Loading Card at 60fps
+///    (zero heavy BackdropFilter / list / demo compilation mid-animation).
+/// 2. Once slid up, the real sheet mounts and pre-renders invisibly behind the
+///    opaque loading cover for 2 painted frames + [postRenderSettle].
+/// 3. The loading cover smoothly fades out revealing the 100%-ready popup.
+class SmoothSheetShell extends StatefulWidget {
+  final WidgetBuilder builder;
+  final String emoji;
+  final String title;
+  final double maxWidth;
+  final double minLoadingHeight;
+  final Duration postRenderSettle;
+
+  const SmoothSheetShell({
+    super.key,
+    required this.builder,
+    required this.emoji,
+    required this.title,
+    this.maxWidth = 560,
+    this.minLoadingHeight = 230,
+    this.postRenderSettle = const Duration(milliseconds: kIsWeb ? 110 : 40),
+  });
+
+  @override
+  State<SmoothSheetShell> createState() => _SmoothSheetShellState();
+}
+
+class _SmoothSheetShellState extends State<SmoothSheetShell> {
+  Animation<double>? _routeAnimation;
+  Timer? _settleTimer;
+
+  bool _mountChild = false;
+  bool _dismissOverlay = false;
+  bool _removeOverlay = false;
+  Widget? _builtChild;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mountChild) return;
+
+    final anim = ModalRoute.of(context)?.animation;
+    if (anim == _routeAnimation && _routeAnimation != null) return;
+
+    _routeAnimation?.removeStatusListener(_handleAnimationStatus);
+    _routeAnimation = anim;
+
+    if (anim == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _beginMountChild());
+    } else if (anim.status == AnimationStatus.completed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _mountChild) return;
+        if (anim.status == AnimationStatus.completed) {
+          _beginMountChild();
+        } else {
+          anim.addStatusListener(_handleAnimationStatus);
+        }
+      });
+    } else {
+      anim.addStatusListener(_handleAnimationStatus);
+    }
+  }
+
+  void _handleAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed) {
+      _routeAnimation?.removeStatusListener(_handleAnimationStatus);
+      _beginMountChild();
+    }
+  }
+
+  void _beginMountChild() {
+    if (_mountChild || !mounted) return;
+    setState(() {
+      _builtChild = widget.builder(context);
+      _mountChild = true;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _dismissOverlay) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _dismissOverlay) return;
+        _settleTimer = Timer(widget.postRenderSettle, () {
+          if (!mounted || _dismissOverlay) return;
+          setState(() => _dismissOverlay = true);
+        });
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_handleAnimationStatus);
+    _settleTimer?.cancel();
+    super.dispose();
+  }
+
+  Widget _buildLoadingCard(BuildContext context) {
+    final theme = context.watch<ThemeManager>().currentTheme;
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1.0,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: widget.maxWidth,
+            minHeight: widget.minLoadingHeight,
+          ),
+          child: Container(
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  theme.cardColor.withValues(alpha: 0.98),
+                  Color.alphaBlend(
+                    theme.primaryColor.withValues(alpha: 0.10),
+                    theme.cardColor,
+                  ).withValues(alpha: 0.96),
+                ],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.72),
+                width: 1.4,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 22,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    const SizedBox(width: 36),
+                    Expanded(
+                      child: Center(
+                        child: Container(
+                          width: 42,
+                          height: 4.5,
+                          decoration: BoxDecoration(
+                            color: theme.textColor.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: Strings.close,
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: IconButton.styleFrom(
+                        backgroundColor: theme.textColor.withValues(
+                          alpha: 0.08,
+                        ),
+                        foregroundColor: theme.textColor,
+                        minimumSize: const Size(36, 36),
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: 19),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  width: 62,
+                  height: 62,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.iconColor.withValues(alpha: 0.14),
+                    border: Border.all(
+                      color: theme.iconColor.withValues(alpha: 0.35),
+                      width: 1.5,
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    widget.emoji,
+                    style: const TextStyle(fontSize: 30),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.title,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: theme.textColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  Strings.loadingScreenTitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    color: theme.textColor.withValues(alpha: 0.72),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: 150,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      minHeight: 5,
+                      backgroundColor: theme.iconColor.withValues(alpha: 0.16),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        theme.iconColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_removeOverlay && _builtChild != null) {
+      return _builtChild!;
+    }
+
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        if (_mountChild && _builtChild != null)
+          IgnorePointer(
+            ignoring: !_dismissOverlay,
+            child: Opacity(
+              opacity: _dismissOverlay ? 1.0 : 0.01,
+              child: _builtChild!,
+            ),
+          ),
+        if (!_removeOverlay)
+          IgnorePointer(
+            ignoring: _dismissOverlay,
+            child: AnimatedOpacity(
+              opacity: _dismissOverlay ? 0.0 : 1.0,
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOut,
+              onEnd: () {
+                if (mounted && _dismissOverlay && !_removeOverlay) {
+                  setState(() => _removeOverlay = true);
+                }
+              },
+              child: _buildLoadingCard(context),
+            ),
+          ),
+      ],
+    );
+  }
+}

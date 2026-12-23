@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -15,7 +16,13 @@ class MusicPickerSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const MusicPickerSheet(),
+      builder:
+          (_) => SmoothSheetShell(
+            emoji: '🎵',
+            title: Strings.musicPickerTitle,
+            maxWidth: 520,
+            builder: (_) => const MusicPickerSheet(),
+          ),
     );
   }
 

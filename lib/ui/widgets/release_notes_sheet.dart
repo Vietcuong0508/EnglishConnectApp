@@ -1,11 +1,12 @@
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.3 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.1.4 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.3';
+  static const String currentVersion = 'v1.1.4';
 
   const ReleaseNotesSheet({super.key});
 
@@ -14,7 +15,13 @@ class ReleaseNotesSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const ReleaseNotesSheet(),
+      builder:
+          (_) => SmoothSheetShell(
+            emoji: '✨',
+            title: Strings.updateNotesTitle,
+            maxWidth: 560,
+            builder: (_) => const ReleaseNotesSheet(),
+          ),
     );
   }
 
@@ -29,7 +36,14 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '⚡ Tối ưu khung hình Web & Loading chờ tải xong hẳn (Mới v1.1.3)',
+                '🎬 Không còn màn trắng Home & Loading mượt cho mọi Popup (Mới v1.1.4)',
+                [
+                  'Tải trước file hoạt ảnh nền Big Ben (HomeBackgroundPreloader) ngay trong lúc chạy Splash Screen + phủ nền gradient và màn chắn Loading trên Trang chủ tới khi hoạt ảnh Rive khởi tạo xong hoàn toàn — xóa sạch khoảng trắng nhấp nháy khi vào Home.',
+                  'Bổ sung SmoothSheetShell (màn Loading 3 pha riêng) cho các popup Chọn nhạc, Hướng dẫn chơi (từng chế độ & tất cả chế độ) và Ghi chú cập nhật: trượt lên 60fps rồi mới dựng ngầm kính mờ phía sau trước khi hiện ra, hết khựng trên Web.',
+                ],
+              ),
+              (
+                '⚡ Tối ưu khung hình Web & Loading chờ tải xong hẳn (v1.1.3)',
                 [
                   'Nâng cấp SmoothRouteShell theo cơ chế màn chắn 3 pha (Stack + RouteReadinessScope): màn mới được dựng, tải xong toàn bộ dữ liệu bất đồng bộ và vẽ đủ 2 khung hình GPU phía sau màn Loading trước khi tắt màn Loading mượt mà — loại bỏ hiện tượng khựng khung hình trên Web.',
                   'Tối ưu bán kính làm mờ BackdropFilter của Liquid Glass trên Web (CanvasKit) để giảm ~75% tải GPU trong khi vẫn giữ trọn hiệu ứng kính mờ sang trọng.',
@@ -78,7 +92,14 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '⚡ Zero-Stutter Web Frames & True Post-Load Curtain (New v1.1.3)',
+                '🎬 Zero Home White Flash & Smooth Popup Loading Curtains (New v1.1.4)',
+                [
+                  'Preloaded and cached the Home Big Ben Rive animation during SplashScreen (HomeBackgroundPreloader), added a themed gradient base + ScreenLoadingView ready curtain on HomeScreen so a blank white frame can never flash before the animation appears.',
+                  'Wrapped Music Picker, How-to-Play Guides (single & all modes), and Update Notes popups in SmoothSheetShell — sliding up at 60fps with a compact loading card while pre-rendering frosted glass content invisibly behind the curtain.',
+                ],
+              ),
+              (
+                '⚡ Zero-Stutter Web Frames & True Post-Load Curtain (v1.1.3)',
                 [
                   'Upgraded SmoothRouteShell to a 3-phase Stack + RouteReadinessScope curtain: destination screens mount, complete all async loading, and paint 2 settled GPU frames invisibly behind the opaque Loading Screen before it fades away — eliminating Web frame stutter.',
                   'Tuned Liquid Glass BackdropFilter blur radius on Flutter Web (CanvasKit) to cut GPU blur work by ~75% while preserving crisp frosted glass aesthetics.',

@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:rive/rive.dart' show RiveAnimation;
+import 'package:rive/rive.dart' show RiveAnimation, RiveFile;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -22,6 +24,11 @@ class _HomeScreenState extends State<HomeScreen>
   bool _isNavigating = false;
   bool _tourRunning = false;
 
+  late final RiveFile? _preloadedRive;
+  bool _riveReady = false;
+  bool _hideLoadingCurtain = false;
+  Timer? _riveFallbackTimer;
+
   final GlobalKey _playBtnKey = GlobalKey();
   final GlobalKey _exploreBtnKey = GlobalKey();
   final GlobalKey _profilePillKey = GlobalKey();
@@ -31,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+    _preloadedRive = HomeBackgroundPreloader.cachedFile;
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1150),
@@ -41,7 +49,28 @@ class _HomeScreenState extends State<HomeScreen>
       end: 1.05,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
-    _scheduleHomeTourIfNeeded();
+    if (_preloadedRive != null || HomeBackgroundPreloader.isUnavailable) {
+      // Preloaded during Splash (or headless test runtime): paint 1 frame then reveal seamlessly.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _markRiveReady());
+    } else {
+      // Deep-link or slow network fallback: hold themed Loading Screen until
+      // Rive finishes initializing (capped at 1.8s so it never stalls).
+      unawaited(HomeBackgroundPreloader.preload());
+      _riveFallbackTimer = Timer(
+        const Duration(milliseconds: 1800),
+        _markRiveReady,
+      );
+    }
+  }
+
+  void _markRiveReady() {
+    if (_riveReady || !mounted) return;
+    _riveFallbackTimer?.cancel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _riveReady) return;
+      setState(() => _riveReady = true);
+      _scheduleHomeTourIfNeeded();
+    });
   }
 
   @override
@@ -71,7 +100,9 @@ class _HomeScreenState extends State<HomeScreen>
     if (!_controller.isAnimating) {
       _controller.repeat(reverse: true);
     }
-    _scheduleHomeTourIfNeeded();
+    if (_riveReady) {
+      _scheduleHomeTourIfNeeded();
+    }
   }
 
   void _scheduleHomeTourIfNeeded() {
@@ -145,6 +176,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void dispose() {
+    _riveFallbackTimer?.cancel();
     GlobalKeys.routeObserver.unsubscribe(this);
     _controller.dispose();
     super.dispose();
@@ -202,20 +234,38 @@ class _HomeScreenState extends State<HomeScreen>
     return PopScope(
       canPop: false,
       child: Scaffold(
+        backgroundColor: const Color(0xFF0A2E5C),
         body: Stack(
           children: [
-            // Isolated Rive background: paused completely when another route is open.
+            // Rich themed gradient underneath Rive so a white canvas can NEVER flash.
             Positioned.fill(
-              child: RepaintBoundary(
-                child: TickerMode(
-                  enabled: _isRouteVisible,
-                  child: const RiveAnimation.asset(
-                    'assets/animations/big_ben_english.riv',
-                    fit: BoxFit.cover,
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: theme.backgroundGradient),
+              ),
+            ),
+
+            // Isolated Rive background: uses preloaded RiveFile for frame-0 render
+            // and pauses completely when another route covers Home.
+            if (!HomeBackgroundPreloader.isUnavailable)
+              Positioned.fill(
+                child: RepaintBoundary(
+                  child: TickerMode(
+                    enabled: _isRouteVisible,
+                    child:
+                        _preloadedRive != null
+                            ? RiveAnimation.direct(
+                              _preloadedRive,
+                              fit: BoxFit.cover,
+                              onInit: (_) => _markRiveReady(),
+                            )
+                            : RiveAnimation.asset(
+                              HomeBackgroundPreloader.assetPath,
+                              fit: BoxFit.cover,
+                              onInit: (_) => _markRiveReady(),
+                            ),
                   ),
                 ),
               ),
-            ),
 
             // Subtle top & bottom gradient scrim so Liquid Glass surfaces pop cleanly
             Positioned.fill(
@@ -497,6 +547,31 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ),
             ),
+
+            // Smooth Loading Curtain: stays opaque until Big Ben Rive animation is
+            // fully decoded & painted so a white screen never flashes on Web/mobile.
+            if (!_hideLoadingCurtain)
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: _riveReady,
+                  child: AnimatedOpacity(
+                    opacity: _riveReady ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOut,
+                    onEnd: () {
+                      if (mounted && _riveReady && !_hideLoadingCurtain) {
+                        setState(() => _hideLoadingCurtain = true);
+                      }
+                    },
+                    child: ScreenLoadingView(
+                      emoji: '🇬🇧',
+                      title: Strings.appName,
+                      fullScreen: true,
+                      isOverlayCover: true,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

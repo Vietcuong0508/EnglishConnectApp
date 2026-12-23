@@ -2,6 +2,21 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.1.4] — 2026-12-23 (Zero Home White Flash & Smooth Popup Loading Curtains)
+
+### 🎬 Home Background Preloading (Zero White Flash)
+- **Preloaded Big Ben Rive Animation (`HomeBackgroundPreloader`)**:
+  - Preloads and caches `assets/animations/big_ben_english.riv` in memory during `SplashScreen` (with a bounded grace wait before entering Home) so `HomeScreen` renders via `RiveAnimation.direct(...)` on frame 0 with zero async decode flash.
+  - Added a themed gradient backdrop underneath Rive (`Scaffold.backgroundColor` + `theme.backgroundGradient`) plus an opaque `ScreenLoadingView` ready curtain on `HomeScreen` that lifts smoothly only after Rive initializes & paints its first frame.
+
+### 🪟 Smooth Popup Loading Curtains (`SmoothSheetShell`)
+- **Zero-Hitch Modal Bottom Sheets**:
+  - Added `SmoothSheetShell` wrapping `MusicPickerSheet.show`, `ModeGuideSheet.show`, `ModeGuideSheet.showAllModes`, and `ReleaseNotesSheet.show`.
+  - During the bottom-sheet slide-up animation, renders a lightweight compact Loading Card at 60fps (complete with top-right `✕` Close button and tap-outside dismissal); once slid up, pre-renders the real frosted glass sheet invisibly for 2 painted GPU frames + Web settle window before fading out the loading cover cleanly.
+- Verified with automated widget tests covering `SmoothSheetShell` loading phase, all 3 `MusicPickerSheet` close paths, and `SmoothRouteShell` readiness handshakes (52/52 tests passing, 0 analyzer errors/warnings).
+
+---
+
 ## [v1.1.3] — 2026-12-23 (Post-Load Curtain & Web GPU Smoothness Fix)
 
 ### ⚡ Zero-Stutter Web & Post-Load Curtain Dismissal
