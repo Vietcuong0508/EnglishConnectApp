@@ -2,6 +2,23 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.2] — 2026-12-23 (Holiday AI Soundtracks & 6 Seasonal Color Themes)
+
+### 🎶 5 New Multi-Instrument Holiday AI Soundtracks (13 Built-In Tracks Total)
+- Synthesized and bundled 5 seamless-looping polyphonic AI-composed MP3 soundtracks under `assets/sounds/` (~180 KB each):
+  - `bgm_tet_spring.mp3` (`🌸 Tết Xuân Rộn Ràng` — Vietnamese pentatonic đàn tranh & sáo trúc bamboo flute)
+  - `bgm_new_year.mp3` (`🎆 Pháo Hoa Năm Mới` — celebratory chime bells & countdown synth energy)
+  - `bgm_mid_autumn.mp3` (`🏮 Đêm Trăng Trung Thu` — moonlit bamboo flute & glowing kalimba chimes)
+  - `bgm_valentine.mp3` (`💖 Giai Điệu Valentine` — warm electric Rhodes piano & acoustic harp)
+  - `bgm_halloween.mp3` (`🎃 Vũ Điệu Halloween` — playful D-minor harpsichord & celesta waltz)
+- Added `isAiComposed`, `holiday` metadata, and `BackgroundMusicService.recommendedTrackIdForHoliday(...)` plus crisp `AI` badges in `MusicPickerSheet` and live preview playback for all 13 tracks on the Product Landing Page.
+
+### 🎨 6 Seasonal Holiday Color Themes & 1-Tap Holiday Pack Sync
+- Added 6 bespoke `ThemeColors` palettes (`ChristmasTheme`, `LunarNewYearTheme`, `NewYearTheme`, `ValentineTheme`, `MidAutumnTheme`, `HalloweenTheme`) with unique seasonal radial gradients, high-contrast typography, and `ThemeManager.themeForHoliday(...)` persistence (11 total themes).
+- Redesigned `SettingsScreen`'s Theme Picker into a frosted Liquid Glass `SmoothSheetShell` separating Holiday Themes & Classic Themes, and added a 1-tap **"✨ Sync Matching Holiday Theme & AI Music"** button in Settings to apply matching Theme + Particle Effects + AI Soundtrack simultaneously.
+
+---
+
 ## [v1.2.1] — 2026-12-23 (Home Rive Animation Fix, Seasonal Holiday Effects & Landing Drag-Connect)
 
 ### 🎬 Restored Home Screen Big Ben Animated Background

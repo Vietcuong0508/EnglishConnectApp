@@ -132,7 +132,7 @@ class MusicPickerSheet extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
 
-                // Scrollable 8 Royalty-Free Track Cards
+                // Scrollable 13 Royalty-Free & Holiday AI Track Cards
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
@@ -141,8 +141,7 @@ class MusicPickerSheet extends StatelessWidget {
                     itemBuilder: (_, index) {
                       final track = BackgroundMusicService.tracks[index];
                       final isSelected = musicEnabled && track.id == selectedId;
-                      final isFestive =
-                          track.id == 'christmas' || track.id == 'winter_bell';
+                      final isFestive = track.holiday != null;
                       return Material(
                         color:
                             isSelected
@@ -164,8 +163,8 @@ class MusicPickerSheet extends StatelessWidget {
                                     isSelected
                                         ? theme.iconColor
                                         : isFestive
-                                        ? Colors.redAccent.withValues(
-                                          alpha: 0.35,
+                                        ? Colors.orangeAccent.withValues(
+                                          alpha: 0.42,
                                         )
                                         : Colors.white.withValues(alpha: 0.45),
                                 width: isSelected ? 1.8 : 1.1,
@@ -183,15 +182,52 @@ class MusicPickerSheet extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        track.titleKey.tr(),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 14.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: theme.textColor,
-                                        ),
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              track.titleKey.tr(),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 14.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: theme.textColor,
+                                              ),
+                                            ),
+                                          ),
+                                          if (track.isAiComposed) ...[
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                    vertical: 2,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: (isFestive
+                                                        ? Colors.deepOrange
+                                                        : theme.iconColor)
+                                                    .withValues(alpha: 0.16),
+                                                borderRadius:
+                                                    BorderRadius.circular(999),
+                                              ),
+                                              child: Text(
+                                                'AI',
+                                                style: TextStyle(
+                                                  fontSize: 9.5,
+                                                  fontWeight: FontWeight.w900,
+                                                  color:
+                                                      isFestive
+                                                          ? Colors
+                                                              .deepOrange
+                                                              .shade700
+                                                          : theme.iconColor,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
                                       Text(
                                         track.moodKey.tr(),

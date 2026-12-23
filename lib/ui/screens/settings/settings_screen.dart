@@ -175,6 +175,64 @@ class SettingsScreen extends StatelessWidget {
                                     );
                                   }).toList(),
                             ),
+                            if (settings.holidayEffectMode.resolveEffective() !=
+                                HolidayEffectMode.off) ...[
+                              const SizedBox(height: 12),
+                              SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () async {
+                                    final mode = settings.holidayEffectMode;
+                                    final matchedTheme =
+                                        ThemeManager.themeForHoliday(mode);
+                                    final matchedTrack =
+                                        BackgroundMusicService
+                                            .recommendedTrackIdForHoliday(mode);
+                                    if (matchedTheme != null) {
+                                      await context
+                                          .read<ThemeManager>()
+                                          .setTheme(matchedTheme);
+                                    }
+                                    if (matchedTrack != null) {
+                                      await BackgroundMusicService.instance
+                                          .selectTrack(matchedTrack);
+                                    }
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context)
+                                      ..hideCurrentSnackBar()
+                                      ..showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            Strings.holidayPackApplied,
+                                          ),
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: currentTheme.iconColor,
+                                    side: BorderSide(
+                                      color: currentTheme.iconColor.withValues(
+                                        alpha: 0.45,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.auto_awesome_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    Strings.applyHolidayPack,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         ),
                       ),
@@ -571,76 +629,106 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _showThemeSelection(BuildContext context) {
-    final themes = [
-      BlueFreshTheme(),
-      LemonPeachTheme(),
-      CoralBreezeTheme(),
-      CandySoftTheme(),
-      NatureCalmTheme(),
-    ];
     final themeManager = context.read<ThemeManager>();
     final current = themeManager.currentTheme;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (sheetContext) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                Strings.chooseTheme,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 16),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (sheetContext) => SmoothSheetShell(
+            emoji: '🎨',
+            title: Strings.chooseTheme,
+            maxWidth: 520,
+            builder: (_) {
+              Widget buildThemeRow(List<ThemeColors> list) {
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
                   children:
-                      themes.map((theme) {
+                      list.map((theme) {
                         final isSelected =
                             theme.runtimeType == current.runtimeType;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: GestureDetector(
-                            onTap: () {
-                              themeManager.setTheme(theme);
-                              Navigator.pop(sheetContext);
-                            },
+                        return GestureDetector(
+                          onTap: () {
+                            themeManager.setTheme(theme);
+                            if (theme.linkedHoliday != null) {
+                              GameSettingsService.instance.setHolidayEffectMode(
+                                theme.linkedHoliday!,
+                              );
+                            }
+                            Navigator.pop(sheetContext);
+                          },
+                          child: SizedBox(
+                            width: 86,
                             child: Column(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                CircleAvatar(
-                                  radius: isSelected ? 28 : 24,
-                                  backgroundColor: theme.primaryColor,
+                                Container(
+                                  width: isSelected ? 58 : 52,
+                                  height: isSelected ? 58 : 52,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [
+                                        theme.primaryColor,
+                                        theme.buttonColor,
+                                      ],
+                                    ),
+                                    border: Border.all(
+                                      color:
+                                          isSelected
+                                              ? current.textColor
+                                              : Colors.white.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                      width: isSelected ? 3 : 1.8,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: theme.primaryColor.withValues(
+                                          alpha: 0.32,
+                                        ),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
                                   child:
                                       isSelected
                                           ? const Icon(
-                                            Icons.check,
+                                            Icons.check_rounded,
                                             color: Colors.white,
+                                            size: 26,
                                           )
-                                          : null,
+                                          : Text(
+                                            theme.emoji,
+                                            style: const TextStyle(
+                                              fontSize: 22,
+                                            ),
+                                          ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   theme.name,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11,
+                                    height: 1.2,
                                     color:
                                         isSelected
                                             ? theme.primaryColor
-                                            : Colors.black87,
+                                            : current.textColor,
                                     fontWeight:
                                         isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
+                                            ? FontWeight.w900
+                                            : FontWeight.w600,
                                   ),
                                 ),
                               ],
@@ -648,13 +736,97 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         );
                       }).toList(),
+                );
+              }
+
+              return SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  heightFactor: 1.0,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: 520,
+                      maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+                    ),
+                    child: LiquidGlassSurface(
+                      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                      borderRadius: 28,
+                      blurSigma: 18,
+                      tintColor: current.cardColor,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Center(
+                              child: Container(
+                                width: 42,
+                                height: 4.5,
+                                margin: const EdgeInsets.only(bottom: 10),
+                                decoration: BoxDecoration(
+                                  color: current.textColor.withValues(
+                                    alpha: 0.24,
+                                  ),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                            ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    Strings.chooseTheme,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                      color: current.textColor,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  tooltip: Strings.close,
+                                  onPressed: () => Navigator.pop(sheetContext),
+                                  icon: Icon(
+                                    Icons.close_rounded,
+                                    color: current.textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              Strings.holidayThemesSection,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: current.iconColor,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            buildThemeRow(ThemeManager.holidayThemes),
+                            const SizedBox(height: 18),
+                            Text(
+                              Strings.classicThemesSection,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: current.textColor.withValues(
+                                  alpha: 0.75,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            buildThemeRow(ThemeManager.classicThemes),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
+              );
+            },
           ),
-        );
-      },
     );
   }
 }

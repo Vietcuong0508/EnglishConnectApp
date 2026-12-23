@@ -298,4 +298,8 @@ class Strings {
   static String get loadingTip4 => "loading_tip_4".tr();
   static String get holidayEffects => "holiday_effects".tr();
   static String get holidayEffectsDesc => "holiday_effects_desc".tr();
+  static String get holidayThemesSection => "holiday_themes_section".tr();
+  static String get classicThemesSection => "classic_themes_section".tr();
+  static String get applyHolidayPack => "apply_holiday_pack".tr();
+  static String get holidayPackApplied => "holiday_pack_applied".tr();
 }

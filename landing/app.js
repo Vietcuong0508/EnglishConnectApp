@@ -26,13 +26,13 @@
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.1',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.2',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
-        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1 mượt mà trên Web và Android.',
+        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, 6 Theme & nhạc AI ngày lễ mượt mà trên Web và Android.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.1)',
-      cta_download_apk_full: 'Tải APK v1.2.1 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.2)',
+      cta_download_apk_full: 'Tải APK v1.2.2 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -56,9 +56,9 @@
       pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
       pillars_desc:
         'Mọi tương tác đều được tối ưu tốc độ, bố cục gọn gàng cho điện thoại nhỏ lẫn màn hình lớn và thân thiện tuyệt đối với người chơi mới.',
-      p1_title: 'Liquid Glass 60fps & Màn hình Loading 3 pha',
+      p1_title: 'Liquid Glass 60fps & 6 Theme màu Ngày Lễ',
       p1_desc:
-        'Hiệu ứng kính mờ trong suốt toàn ứng dụng (có thể bật/tắt tức thì trong Cài đặt), kết hợp thanh Bottom vuốt trượt và màn chắn Loading chờ tải xong hẳn mới hiện — mượt mà trên cả Web lẫn Android.',
+        'Hiệu ứng kính mờ trong suốt toàn ứng dụng kèm 6 bộ Theme màu lễ hội (Noel, Tết, Năm Mới, Valentine, Trung Thu, Halloween), hiệu ứng rơi theo lịch và màn chắn Loading 3 pha mượt mà.',
       p2_title: 'Hướng dẫn động Spotlight & Minh họa AI sát nghĩa',
       p2_desc:
         'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật, hoạt ảnh ngón tay nối chữ và bộ ảnh minh họa AI 3D sắc nét chuẩn từng từ vựng.',
@@ -66,9 +66,9 @@
       p3_desc:
         'Kho 480 từ chuẩn nghĩa qua 16 chủ đề thiết yếu (Thiên nhiên, Nhà cửa, Trường học, Sức khỏe, Thể thao, Trang phục…), kèm phiên âm IPA, câu ví dụ thực tế và phát âm bản xứ.',
       music_kicker: 'ÂM THANH TRUYỀN CẢM HỨNG',
-      music_title: 'Nghe thử ngay 8 bản nhạc nền không bản quyền',
+      music_title: 'Nghe thử ngay 13 bản nhạc nền & nhạc AI ngày lễ',
       music_desc:
-        'Gồm 2 bản nhạc Giáng Sinh ấm áp, Synthwave AI hiện đại và Lo-Fi thư giãn — đổi bài 1 chạm ngay trên Trang chủ, tự tạm dừng khi bạn luyện phát âm.',
+        'Đầy đủ nhạc AI Giáng Sinh, Tết Xuân đàn tranh & sáo trúc, Pháo Hoa Năm Mới, Đêm Trăng Trung Thu, Valentine, Halloween, Synthwave & Lo-Fi — đổi bài 1 chạm ngay trên Trang chủ.',
       music_play: '▶ Nghe thử',
       music_pause: '⏸ Tạm dừng',
       music_ready: 'Nhấn để phát nhạc gốc từ ứng dụng',
@@ -82,32 +82,32 @@
       dl_web_title: 'Bản Web trực tuyến',
       dl_web_desc:
         'Mở trực tiếp trên Safari (iPhone/iPad), Chrome (Android) hoặc máy tính mà không cần tải file cài đặt.',
-      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 480+ từ CEFR & 8 bản nhạc nền',
+      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 480+ từ CEFR & 13 bản nhạc AI ngày lễ',
       dl_web_s2: 'Tối ưu mở link từ Messenger, Zalo & trình duyệt di động',
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.1+9',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.2+10',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
-      dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 480 từ vựng & ảnh AI offline',
+      dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 480 từ, 6 Theme & 13 nhạc AI offline',
       dl_apk_s2: 'Hiệu ứng Liquid Glass full-blur & nền động Big Ben Rive',
       dl_apk_s3: 'Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%',
       dl_apk_note:
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_122:
+        'Thêm 5 bản nhạc AI ngày lễ (13 bài), 6 bộ Theme màu lễ hội (Noel, Tết, Trung Thu, Valentine, Halloween…) & đồng bộ 1 chạm.',
       rel_121:
-        'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps (Noel, Tết, Pháo hoa, Trung Thu…) & kéo nối chữ mượt trên Landing.',
+        'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps & kéo nối chữ mượt trên Landing.',
       rel_120:
         'Mở rộng 480 từ CEFR (16 chủ đề), ảnh minh họa AI sát nghĩa & nâng cấp chế độ trend TikTok “What is this called?”.',
       rel_115:
         'Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).',
-      rel_114:
-        'Tải trước nền động Big Ben ngay từ Splash Screen và thêm Loading mượt cho mọi Popup.',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.1',
+      footer_apk: 'Tải APK v1.2.2',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
       toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
@@ -118,13 +118,13 @@
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.1',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.2',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
-        'Ten handcrafted game modes — from Classic Word Connect, the viral TikTok “What is this called?” speaking trend with studio AI illustrations, and 1v1 PK Arena to Boss Rush Tower — 480+ CEFR A1–C1 words on Web & Android.',
+        'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 6 Seasonal Themes & Holiday AI Soundtracks.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.1)',
-      cta_download_apk_full: 'Download APK v1.2.1 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.2)',
+      cta_download_apk_full: 'Download APK v1.2.2 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -148,9 +148,9 @@
       pillars_title: 'Crafted like a flagship store title',
       pillars_desc:
         'Every transition, touch target, and audio cue is tuned for effortless 60fps smoothness across compact 360px phones and desktop browsers.',
-      p1_title: '60fps Liquid Glass & 3-Phase Loading Screens',
+      p1_title: '60fps Liquid Glass & 6 Seasonal Holiday Themes',
       p1_desc:
-        'App-wide frosted Liquid Glass surfaces with an instant ON/OFF toggle in Settings, a gliding swipeable bottom dock, and post-load curtains that eliminate transition stutter.',
+        'App-wide frosted Liquid Glass paired with 6 curated Holiday Themes (Christmas, Tết, New Year, Valentine, Mid-Autumn, Halloween), calendar particle effects, and smooth 3-phase loading curtains.',
       p2_title: 'Animated Spotlight Tour & Meaning-Accurate AI Art',
       p2_desc:
         'New players are guided step by step with live spotlight pointers, animated finger guides, and custom 3D studio AI flashcard illustrations matched tightly to each word.',
@@ -158,9 +158,9 @@
       p3_desc:
         'Curated vocabulary covering Nature, Home, School, Health, Sports, Clothes, Travel & more — complete with IPA, natural example sentences, and adjustable native TTS.',
       music_kicker: 'CURATED SOUNDTRACK',
-      music_title: 'Preview all 8 built-in royalty-free tracks',
+      music_title: 'Preview all 13 built-in & Holiday AI tracks',
       music_desc:
-        'Includes 2 festive Christmas tracks, modern AI Neon Synthwave, and Rainy Café Lo-Fi — 1-tap switching from Home with smart pause during speaking practice.',
+        'Includes Christmas chimes, Tết zither & bamboo flute, New Year fanfare, Mid-Autumn lanterns, Valentine Rhodes, Halloween waltz, Synthwave & Lo-Fi — 1-tap switching from Home.',
       music_play: '▶ Preview Track',
       music_pause: '⏸ Pause',
       music_ready: 'Press play to hear the real in-app track',
@@ -174,32 +174,32 @@
       dl_web_title: 'Web Version (Browser)',
       dl_web_desc:
         'Runs directly in Safari (iOS), Chrome (Android), and desktop browsers with zero installation required.',
-      dl_web_s1: 'All 10 game modes, 480+ CEFR words & 8 BGM tracks',
+      dl_web_s1: 'All 10 game modes, 480+ CEFR words & 13 Holiday AI tracks',
       dl_web_s2: 'Tested cleanly inside Messenger, Zalo & mobile browsers',
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.1+9',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.2+10',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
-      dl_apk_s1: 'Native ARM64 release · 480 CEFR words & offline AI flashcards',
+      dl_apk_s1: 'Native ARM64 release · 480 words, 6 Holiday Themes & 13 AI tracks offline',
       dl_apk_s2: 'Full-radius Liquid Glass blur & animated Big Ben Rive stage',
       dl_apk_s3: 'Fast native TTS speech & 100% local privacy-first storage',
       dl_apk_note:
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_122:
+        'Added 5 Holiday AI soundtracks (13 tracks), 6 Seasonal Holiday Themes (Christmas, Tết, Mid-Autumn, Valentine, Halloween…) & 1-tap sync.',
       rel_121:
-        'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects (Christmas, Tết, Fireworks, Mid-Autumn…) & touch drag-connect on Landing.',
+        'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects & touch drag-connect on Landing.',
       rel_120:
         'Expanded to 480 CEFR words (16 topics), meaning-accurate AI flashcards & viral TikTok “What is this called?” mode.',
       rel_115:
         'Fixed Messenger/Zalo in-app browser query routing (?fbclid, ?zarsrc) preventing Splash/Onboarding overlap.',
-      rel_114:
-        'Preloaded Home Big Ben Rive animation during Splash and added SmoothSheetShell curtains to all popups.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.1',
+      footer_apk: 'Download APK v1.2.2',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
       toast_copied: 'Web link copied — ready to share!',
@@ -549,7 +549,7 @@
   ];
 
   /* ------------------------------------------------------------------------
-     3. 8 Royalty-Free BGM Tracks Data
+     3. 13 Royalty-Free & Holiday AI BGM Tracks Data
      ------------------------------------------------------------------------ */
   const TRACKS = [
     {
@@ -557,14 +557,63 @@
       file: 'bgm_christmas.mp3',
       emoji: '🎄',
       title: { vi: 'Giáng Sinh Rộn Ràng', en: 'Jingle Bells Joy' },
-      mood: { vi: 'Tiếng chuông Noel vui nhộn', en: 'Festive holiday bells' },
+      mood: { vi: 'Tiếng chuông Noel vui nhộn (AI)', en: 'Festive holiday bells (AI)' },
     },
     {
       id: 'winter_bell',
       file: 'bgm_winter_bell.mp3',
       emoji: '❄️',
       title: { vi: 'Hộp Nhạc Đêm Noel', en: 'Snowy Music Box' },
-      mood: { vi: 'Êm dịu mùa đông giáng sinh', en: 'Cozy winter chime box' },
+      mood: { vi: 'Êm dịu mùa đông giáng sinh (AI)', en: 'Cozy winter chime box (AI)' },
+    },
+    {
+      id: 'tet_spring',
+      file: 'bgm_tet_spring.mp3',
+      emoji: '🌸',
+      title: { vi: 'Tết Xuân Rộn Ràng', en: 'Tết Spring Blossoms' },
+      mood: { vi: 'Đàn tranh & sáo trúc AI đón xuân', en: 'AI Vietnamese zither & flute' },
+    },
+    {
+      id: 'new_year',
+      file: 'bgm_new_year.mp3',
+      emoji: '🎆',
+      title: { vi: 'Pháo Hoa Năm Mới', en: 'New Year Celebration' },
+      mood: { vi: 'Chuông lễ hội & nhịp đếm ngược (AI)', en: 'AI festive bells & countdown' },
+    },
+    {
+      id: 'mid_autumn',
+      file: 'bgm_mid_autumn.mp3',
+      emoji: '🏮',
+      title: { vi: 'Đêm Trăng Trung Thu', en: 'Mid-Autumn Lanterns' },
+      mood: { vi: 'Sáo trúc đêm trăng & đèn hoa đăng', en: 'AI moonlit flute & lantern chimes' },
+    },
+    {
+      id: 'valentine',
+      file: 'bgm_valentine.mp3',
+      emoji: '💖',
+      title: { vi: 'Giai Điệu Valentine', en: 'Valentine Serenade' },
+      mood: { vi: 'Piano Rhodes & đàn hạc AI ngọt ngào', en: 'AI warm Rhodes & romantic harp' },
+    },
+    {
+      id: 'halloween',
+      file: 'bgm_halloween.mp3',
+      emoji: '🎃',
+      title: { vi: 'Vũ Điệu Halloween', en: 'Spooky Playful Waltz' },
+      mood: { vi: 'Điệu valse clavecin huyền bí (AI)', en: 'AI mischievous harpsichord waltz' },
+    },
+    {
+      id: 'neon_arcade',
+      file: 'bgm_neon_arcade.mp3',
+      emoji: '🌆',
+      title: { vi: 'Synthwave Tương Lai', en: 'Neon Synthwave' },
+      mood: { vi: 'Nhạc AI điện tử cực cuốn', en: 'AI retro-future groove' },
+    },
+    {
+      id: 'lofi_cafe',
+      file: 'bgm_lofi_cafe.mp3',
+      emoji: '☕',
+      title: { vi: 'Quán Cà Phê Lo-Fi', en: 'Rainy Café Lo-Fi' },
+      mood: { vi: 'Thư giãn tập trung học từ (AI)', en: 'Warm chill study beats (AI)' },
     },
     {
       id: 'sunny',
@@ -579,20 +628,6 @@
       emoji: '🍬',
       title: { vi: 'Kẹo Ngọt Nhịp Nhàng', en: 'Candy Pop' },
       mood: { vi: 'Nhí nhảnh & bắt tai', en: 'Playful bouncy synth' },
-    },
-    {
-      id: 'neon_arcade',
-      file: 'bgm_neon_arcade.mp3',
-      emoji: '🌆',
-      title: { vi: 'Synthwave Tương Lai', en: 'Neon Synthwave' },
-      mood: { vi: 'Nhạc AI điện tử cực cuốn', en: 'AI retro-future groove' },
-    },
-    {
-      id: 'lofi_cafe',
-      file: 'bgm_lofi_cafe.mp3',
-      emoji: '☕',
-      title: { vi: 'Quán Cà Phê Lo-Fi', en: 'Rainy Café Lo-Fi' },
-      mood: { vi: 'Thư giãn tập trung học từ', en: 'Warm chill study beats' },
     },
     {
       id: 'chill',

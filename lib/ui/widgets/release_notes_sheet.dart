@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.1 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.2 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.1';
+  static const String currentVersion = 'v1.2.2';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,15 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🎄 Khôi phục nền động Big Ben, Hiệu ứng Ngày Lễ & Kéo nối chữ Landing (Mới v1.2.1)',
+                '🎶 Nhạc AI & 6 Bộ Theme Màu Theo Ngày Lễ (Mới v1.2.2)',
+                [
+                  'Bổ sung 5 bản nhạc AI phối khí đa nhạc cụ riêng cho từng dịp lễ (🌸 Tết Xuân đàn tranh & sáo trúc, 🎆 Pháo Hoa Năm Mới, 🏮 Đêm Trăng Trung Thu, 💖 Giai Điệu Valentine Rhodes & đàn hạc, 🎃 Vũ Điệu Halloween) — nâng tổng kho lên 13 bản nhạc không bản quyền có gắn nhãn AI.',
+                  'Ra mắt 6 bộ Theme màu ngày lễ riêng biệt (Noel Giáng Sinh 🎄, Tết Nguyên Đán 🌸, Pháo Hoa Năm Mới 🎆, Valentine Ngọt Ngào 💖, Đêm Trăng Trung Thu 🏮, Đêm Hội Halloween 🎃) trong popup chọn Theme Liquid Glass hoàn toàn mới.',
+                  'Thêm nút "✨ Đồng bộ Theme & Nhạc AI theo lễ" 1 chạm trong Cài đặt giúp đổi đồng bộ cả Màu giao diện + Hiệu ứng rơi + Nhạc AI theo đúng ngày lễ đang chọn.',
+                ],
+              ),
+              (
+                '🎄 Khôi phục nền động Big Ben, Hiệu ứng Ngày Lễ & Kéo nối chữ Landing (v1.2.1)',
                 [
                   'Khôi phục 100% hoạt ảnh động nền Big Ben trên Trang chủ (gắn controller SimpleAnimation trực tiếp trong onInit của Rive và sửa lỗi cờ ẩn tạm thời trong HomeBackgroundPreloader).',
                   'Ra mắt bộ Hiệu ứng theo Ngày Lễ 60fps tự động theo lịch (❄️ Tuyết rơi & dây đèn Giáng Sinh, 🌸 Hoa đào/Hoa mai Tết, 🎆 Pháo hoa Năm Mới, 🏮 Đèn lồng Trung Thu, 💖 Valentine, 🎃 Halloween) — có thể chọn xem trước hoặc bật/tắt ngay trong Cài đặt.',
@@ -116,7 +124,15 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🎄 Restored Big Ben Animation, Holiday Effects & Landing Drag-Connect (New v1.2.1)',
+                '🎶 Holiday AI Soundtracks & 6 Seasonal Themes (New v1.2.2)',
+                [
+                  'Composed 5 new multi-instrument Holiday AI soundtracks (🌸 Tết Spring Zither & Flute, 🎆 New Year Celebration, 🏮 Mid-Autumn Lanterns, 💖 Valentine Serenade, 🎃 Spooky Playful Waltz) — expanding the library to 13 royalty-free tracks with AI badges.',
+                  'Launched 6 bespoke Seasonal Holiday Themes (Christmas 🎄, Lunar New Year 🌸, New Year Gala 🎆, Valentine Rose 💖, Mid-Autumn Moon 🏮, Halloween Night 🎃) in a redesigned Liquid Glass Theme Picker.',
+                  'Added a 1-tap "✨ Sync Matching Holiday Theme & AI Music" action in Settings to apply matching Theme + Particles + AI Soundtrack together.',
+                ],
+              ),
+              (
+                '🎄 Restored Big Ben Animation, Holiday Effects & Landing Drag-Connect (v1.2.1)',
                 [
                   'Fixed frozen Home Big Ben Rive background by explicitly attaching SimpleAnimation in onInit and preventing transient preload failures from hiding Rive.',
                   'Added a 60fps Seasonal & Holiday Effects engine (❄️ Christmas snow & fairy lights, 🌸 Lunar New Year blossoms, 🎆 New Year fireworks, 🏮 Mid-Autumn lanterns, 💖 Valentine hearts, 🎃 Halloween) with Auto calendar detection and manual picker/off switch in Settings.',

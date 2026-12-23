@@ -674,5 +674,40 @@ void main() {
         expect(tester.takeException(), isNull);
       }
     });
+
+    test('ThemeManager & BackgroundMusicService provide 11 themes and 13 holiday AI tracks', () async {
+      expect(ThemeManager.classicThemes.length, 5);
+      expect(ThemeManager.holidayThemes.length, 6);
+      expect(ThemeManager.allThemes.length, 11);
+      expect(BackgroundMusicService.tracks.length, 13);
+
+      // Every active holiday resolves to a dedicated Theme + Holiday AI soundtrack
+      for (final holiday in const [
+        HolidayEffectMode.christmas,
+        HolidayEffectMode.lunarNewYear,
+        HolidayEffectMode.newYear,
+        HolidayEffectMode.valentine,
+        HolidayEffectMode.midAutumn,
+        HolidayEffectMode.halloween,
+      ]) {
+        final theme = ThemeManager.themeForHoliday(holiday);
+        expect(theme, isNotNull);
+        expect(theme!.isHoliday, isTrue);
+        expect(theme.linkedHoliday, holiday);
+
+        final trackId = BackgroundMusicService.recommendedTrackIdForHoliday(holiday);
+        expect(trackId, isNotNull);
+        final track = BackgroundMusicService.trackById(trackId!);
+        expect(track.id, trackId);
+        expect(track.isAiComposed, isTrue);
+      }
+
+      // Persists and reloads holiday theme via SharedPreferences
+      final tm = ThemeManager();
+      await tm.setTheme(LunarNewYearTheme());
+      final reloaded = ThemeManager();
+      await reloaded.loadThemeFromPrefs();
+      expect(reloaded.currentTheme, isA<LunarNewYearTheme>());
+    });
   });
 }

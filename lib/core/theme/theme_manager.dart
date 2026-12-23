@@ -5,6 +5,54 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ThemeManager extends ChangeNotifier {
   static const _themeKey = 'selected_theme';
 
+  static List<ThemeColors> get classicThemes => [
+    BlueFreshTheme(),
+    LemonPeachTheme(),
+    CoralBreezeTheme(),
+    CandySoftTheme(),
+    NatureCalmTheme(),
+  ];
+
+  static List<ThemeColors> get holidayThemes => [
+    ChristmasTheme(),
+    LunarNewYearTheme(),
+    NewYearTheme(),
+    ValentineTheme(),
+    MidAutumnTheme(),
+    HalloweenTheme(),
+  ];
+
+  static List<ThemeColors> get allThemes => [
+    ...classicThemes,
+    ...holidayThemes,
+  ];
+
+  /// Returns the matching holiday color theme for a resolved [HolidayEffectMode],
+  /// or `null` when [mode] resolves to [HolidayEffectMode.off].
+  static ThemeColors? themeForHoliday(
+    HolidayEffectMode mode, {
+    DateTime? referenceDate,
+  }) {
+    final effective = mode.resolveEffective(referenceDate);
+    switch (effective) {
+      case HolidayEffectMode.christmas:
+        return ChristmasTheme();
+      case HolidayEffectMode.lunarNewYear:
+        return LunarNewYearTheme();
+      case HolidayEffectMode.newYear:
+        return NewYearTheme();
+      case HolidayEffectMode.valentine:
+        return ValentineTheme();
+      case HolidayEffectMode.midAutumn:
+        return MidAutumnTheme();
+      case HolidayEffectMode.halloween:
+        return HalloweenTheme();
+      case HolidayEffectMode.auto:
+      case HolidayEffectMode.off:
+        return null;
+    }
+  }
+
   ThemeColors _currentTheme = BlueFreshTheme(); // Mặc định
 
   ThemeColors get currentTheme => _currentTheme;
@@ -29,17 +77,12 @@ class ThemeManager extends ChangeNotifier {
 
   // Xoay vòng themes
   void switchTheme() {
-    if (_currentTheme is BlueFreshTheme) {
-      setTheme(LemonPeachTheme());
-    } else if (_currentTheme is LemonPeachTheme) {
-      setTheme(CoralBreezeTheme());
-    } else if (_currentTheme is CoralBreezeTheme) {
-      setTheme(CandySoftTheme());
-    } else if (_currentTheme is CandySoftTheme) {
-      setTheme(NatureCalmTheme());
-    } else {
-      setTheme(BlueFreshTheme());
-    }
+    final list = allThemes;
+    final currentIndex = list.indexWhere(
+      (t) => t.runtimeType == _currentTheme.runtimeType,
+    );
+    final next = list[(currentIndex + 1) % list.length];
+    setTheme(next);
   }
 
   // Trả về instance tương ứng từ tên class (chuỗi)
@@ -55,6 +98,18 @@ class ThemeManager extends ChangeNotifier {
         return CandySoftTheme();
       case 'NatureCalmTheme':
         return NatureCalmTheme();
+      case 'ChristmasTheme':
+        return ChristmasTheme();
+      case 'LunarNewYearTheme':
+        return LunarNewYearTheme();
+      case 'NewYearTheme':
+        return NewYearTheme();
+      case 'ValentineTheme':
+        return ValentineTheme();
+      case 'MidAutumnTheme':
+        return MidAutumnTheme();
+      case 'HalloweenTheme':
+        return HalloweenTheme();
       default:
         return null;
     }

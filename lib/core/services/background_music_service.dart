@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:english_connect/core/enums/holiday_effect_mode.dart';
 import 'package:english_connect/core/services/game_settings_service.dart';
 import 'package:flutter/foundation.dart';
 
@@ -9,6 +10,8 @@ class MusicTrack {
   final String emoji;
   final String titleKey;
   final String moodKey;
+  final bool isAiComposed;
+  final HolidayEffectMode? holiday;
 
   const MusicTrack({
     required this.id,
@@ -16,6 +19,8 @@ class MusicTrack {
     required this.emoji,
     required this.titleKey,
     required this.moodKey,
+    this.isAiComposed = false,
+    this.holiday,
   });
 }
 
@@ -34,6 +39,8 @@ class BackgroundMusicService extends ChangeNotifier {
       emoji: '🎄',
       titleKey: 'bgm_christmas_title',
       moodKey: 'bgm_christmas_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.christmas,
     ),
     MusicTrack(
       id: 'winter_bell',
@@ -41,6 +48,69 @@ class BackgroundMusicService extends ChangeNotifier {
       emoji: '❄️',
       titleKey: 'bgm_winter_bell_title',
       moodKey: 'bgm_winter_bell_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.christmas,
+    ),
+    MusicTrack(
+      id: 'tet_spring',
+      assetPath: 'sounds/bgm_tet_spring.mp3',
+      emoji: '🌸',
+      titleKey: 'bgm_tet_spring_title',
+      moodKey: 'bgm_tet_spring_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.lunarNewYear,
+    ),
+    MusicTrack(
+      id: 'new_year',
+      assetPath: 'sounds/bgm_new_year.mp3',
+      emoji: '🎆',
+      titleKey: 'bgm_new_year_title',
+      moodKey: 'bgm_new_year_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.newYear,
+    ),
+    MusicTrack(
+      id: 'mid_autumn',
+      assetPath: 'sounds/bgm_mid_autumn.mp3',
+      emoji: '🏮',
+      titleKey: 'bgm_mid_autumn_title',
+      moodKey: 'bgm_mid_autumn_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.midAutumn,
+    ),
+    MusicTrack(
+      id: 'valentine',
+      assetPath: 'sounds/bgm_valentine.mp3',
+      emoji: '💖',
+      titleKey: 'bgm_valentine_title',
+      moodKey: 'bgm_valentine_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.valentine,
+    ),
+    MusicTrack(
+      id: 'halloween',
+      assetPath: 'sounds/bgm_halloween.mp3',
+      emoji: '🎃',
+      titleKey: 'bgm_halloween_title',
+      moodKey: 'bgm_halloween_mood',
+      isAiComposed: true,
+      holiday: HolidayEffectMode.halloween,
+    ),
+    MusicTrack(
+      id: 'neon_arcade',
+      assetPath: 'sounds/bgm_neon_arcade.mp3',
+      emoji: '🌆',
+      titleKey: 'bgm_neon_arcade_title',
+      moodKey: 'bgm_neon_arcade_mood',
+      isAiComposed: true,
+    ),
+    MusicTrack(
+      id: 'lofi_cafe',
+      assetPath: 'sounds/bgm_lofi_cafe.mp3',
+      emoji: '☕',
+      titleKey: 'bgm_lofi_cafe_title',
+      moodKey: 'bgm_lofi_cafe_mood',
+      isAiComposed: true,
     ),
     MusicTrack(
       id: 'sunny',
@@ -57,20 +127,6 @@ class BackgroundMusicService extends ChangeNotifier {
       moodKey: 'bgm_candy_mood',
     ),
     MusicTrack(
-      id: 'neon_arcade',
-      assetPath: 'sounds/bgm_neon_arcade.mp3',
-      emoji: '🌆',
-      titleKey: 'bgm_neon_arcade_title',
-      moodKey: 'bgm_neon_arcade_mood',
-    ),
-    MusicTrack(
-      id: 'lofi_cafe',
-      assetPath: 'sounds/bgm_lofi_cafe.mp3',
-      emoji: '☕',
-      titleKey: 'bgm_lofi_cafe_title',
-      moodKey: 'bgm_lofi_cafe_mood',
-    ),
-    MusicTrack(
       id: 'chill',
       assetPath: 'sounds/bgm_chill.mp3',
       emoji: '🌙',
@@ -85,6 +141,32 @@ class BackgroundMusicService extends ChangeNotifier {
       moodKey: 'bgm_quest_mood',
     ),
   ];
+
+  /// Returns the matching holiday AI track ID for [mode] (resolving `auto` by date),
+  /// or `null` when [mode] resolves to `off`.
+  static String? recommendedTrackIdForHoliday(
+    HolidayEffectMode mode, {
+    DateTime? referenceDate,
+  }) {
+    final effective = mode.resolveEffective(referenceDate);
+    switch (effective) {
+      case HolidayEffectMode.christmas:
+        return 'christmas';
+      case HolidayEffectMode.lunarNewYear:
+        return 'tet_spring';
+      case HolidayEffectMode.newYear:
+        return 'new_year';
+      case HolidayEffectMode.valentine:
+        return 'valentine';
+      case HolidayEffectMode.midAutumn:
+        return 'mid_autumn';
+      case HolidayEffectMode.halloween:
+        return 'halloween';
+      case HolidayEffectMode.auto:
+      case HolidayEffectMode.off:
+        return null;
+    }
+  }
 
   AudioPlayer? _player;
   bool _configured = false;

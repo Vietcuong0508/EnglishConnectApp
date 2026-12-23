@@ -301,7 +301,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('MusicPickerSheet lists 8 tracks incl. Christmas & AI tracks and switches cleanly on 360px phone', (
+    testWidgets('MusicPickerSheet lists 13 tracks incl. Holiday AI tracks and switches cleanly on 360px phone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 740);
@@ -315,17 +315,19 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(BackgroundMusicService.tracks.length, 8);
-      // Christmas & Winter tracks appear at the top with zero overflow
+      expect(BackgroundMusicService.tracks.length, 13);
+      // Christmas, Winter & Lunar New Year AI tracks appear at the top with zero overflow
       expect(find.text('🎄'), findsOneWidget);
       expect(find.text('❄️'), findsOneWidget);
+      expect(find.text('🌸'), findsOneWidget);
+      expect(find.text('AI'), findsWidgets);
       expect(GameSettingsService.instance.selectedMusicId, 'sunny');
       expect(tester.takeException(), isNull);
 
-      // Tap Christmas track to switch BGM
-      await tester.tap(find.text('🎄'));
+      // Tap Tết AI track to switch BGM
+      await tester.tap(find.text('🌸'));
       await tester.pumpAndSettle();
-      expect(GameSettingsService.instance.selectedMusicId, 'christmas');
+      expect(GameSettingsService.instance.selectedMusicId, 'tet_spring');
 
       // Toggle BGM off via master switch
       await tester.tap(find.byType(Switch));
