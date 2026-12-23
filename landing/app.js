@@ -1,0 +1,1209 @@
+/* ==========================================================================
+   English Connect Landing Page — Interactive Controller
+   1. Bilingual VI/EN dictionary & live switcher
+   2. Playable Word Connect mini-game (tap + pointer-drag + SVG path + SFX + confetti)
+   3. Live Liquid Glass ON/OFF preview switch & subtle 3D phone tilt
+   4. Interactive 10-Mode Explorer
+   5. Live 8-Track Royalty-Free BGM Audio Player (real MP3 playback)
+   6. Scroll-reveal choreography & Copy Link toast
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const WEB_DEMO_URL = 'https://vietcuong0508.github.io/EnglishConnectApp/';
+  const AUDIO_BASE_REL = '../assets/assets/sounds/';
+  const AUDIO_BASE_ABS =
+    'https://vietcuong0508.github.io/EnglishConnectApp/assets/assets/sounds/';
+
+  /* ------------------------------------------------------------------------
+     1. Translations (VI & EN)
+     ------------------------------------------------------------------------ */
+  const I18N = {
+    vi: {
+      nav_modes: '10 Chế độ',
+      nav_features: 'Điểm nổi bật',
+      nav_music: 'Nhạc nền',
+      nav_download: 'Tải ứng dụng',
+      nav_play_demo: 'Chơi Demo',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.1.5',
+      hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
+      hero_subtitle:
+        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, Đọc theo hình “What is this?”, Đấu PK 1v1 đến Leo Tháp Boss — tất cả trong giao diện Liquid Glass 60fps mượt mà trên cả Web và Android.',
+      cta_web_demo: 'Chơi bản Web Demo ngay',
+      cta_download_apk: 'Tải App Android (APK v1.1.5)',
+      cta_download_apk_full: 'Tải APK v1.1.5 (33.5 MB)',
+      cta_copy_link: 'Sao chép link',
+      cta_github: 'Mã nguồn GitHub',
+      metric_modes: 'Chế độ chơi',
+      metric_words: 'Từ CEFR A1–C1',
+      metric_tracks: 'Nhạc nền miễn phí',
+      metric_ads: 'Quảng cáo làm phiền',
+      stage_try_label: 'Thử nối từ ngay tại đây',
+      mini_hint_tap: 'Chạm hoặc kéo qua các chữ cái theo thứ tự',
+      mini_status_ready: 'Chọn từng chữ để ghép từ',
+      mini_status_correct: 'Chính xác! +25 🪙',
+      mini_status_wrong: 'Chưa đúng, thử lại nhé!',
+      mini_reset: 'Xóa chọn',
+      modes_kicker: 'KHÁM PHÁ HỆ SINH THÁI TRÒ CHƠI',
+      modes_title: '10 chế độ chơi — không bao giờ nhàm chán',
+      modes_desc:
+        'Từ nối chữ thư giãn, tìm từ 8×8 chuẩn Top Store, luyện đọc phát âm bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
+      mode_try_cta: 'Mở Web Demo chơi chế độ này →',
+      pillars_kicker: 'CHĂM CHÚT TỪNG KHUNG HÌNH',
+      pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
+      pillars_desc:
+        'Mọi tương tác đều được tối ưu tốc độ, bố cục gọn gàng cho điện thoại nhỏ lẫn màn hình lớn và thân thiện tuyệt đối với người chơi mới.',
+      p1_title: 'Liquid Glass 60fps & Màn hình Loading 3 pha',
+      p1_desc:
+        'Hiệu ứng kính mờ trong suốt toàn ứng dụng (có thể bật/tắt tức thì trong Cài đặt), kết hợp thanh Bottom vuốt trượt và màn chắn Loading chờ tải xong hẳn mới hiện — mượt mà trên cả Web lẫn Android.',
+      p2_title: 'Hướng dẫn động Spotlight & Demo trực quan',
+      p2_desc:
+        'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật trên màn hình, kèm hoạt ảnh ngón tay nối chữ C → A → T và mô phỏng vuốt thanh điều hướng sinh động.',
+      p3_title: 'Từ vựng CEFR A1–C1, Phát âm & Xếp hạng',
+      p3_desc:
+        'Hơn 300 từ vựng chia cấp độ rõ ràng kèm hình ảnh liên tưởng, phát âm chuẩn bản xứ (tùy chỉnh tốc độ đọc), 4 bảng xếp hạng thành tích và kho chủ đề tự tạo miễn phí.',
+      music_kicker: 'ÂM THANH TRUYỀN CẢM HỨNG',
+      music_title: 'Nghe thử ngay 8 bản nhạc nền không bản quyền',
+      music_desc:
+        'Gồm 2 bản nhạc Giáng Sinh ấm áp, Synthwave AI hiện đại và Lo-Fi thư giãn — đổi bài 1 chạm ngay trên Trang chủ, tự tạm dừng khi bạn luyện phát âm.',
+      music_play: '▶ Nghe thử',
+      music_pause: '⏸ Tạm dừng',
+      music_ready: 'Nhấn để phát nhạc gốc từ ứng dụng',
+      music_playing: 'Đang phát bản nhạc gốc từ English Connect',
+      music_loading: 'Đang nạp bản nhạc...',
+      dl_kicker: 'TRẢI NGHIỆM NGAY HÔM NAY',
+      dl_title: 'Chơi ngay trên Web hoặc tải App Android',
+      dl_desc:
+        'Hoàn toàn miễn phí, không cần tạo tài khoản phức tạp, không quảng cáo chen ngang. Chọn cách trải nghiệm thuận tiện nhất cho thiết bị của bạn.',
+      dl_web_tag: 'CHƠI TỨC THÌ · MỌI THIẾT BỊ',
+      dl_web_title: 'Bản Web Demo trực tuyến',
+      dl_web_desc:
+        'Mở trực tiếp trên Safari (iPhone/iPad), Chrome (Android) hoặc máy tính mà không cần tải file cài đặt.',
+      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 8 bản nhạc & Spotlight hướng dẫn',
+      dl_web_s2: 'Tối ưu mở link từ Messenger, Zalo & trình duyệt di động',
+      dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
+      dl_apk_tag: 'ANDROID RELEASE · v1.1.5+7',
+      dl_apk_title: 'Ứng dụng Android (APK ARM64)',
+      dl_apk_desc:
+        'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics) và chơi offline mọi lúc.',
+      dl_apk_s1: 'Dung lượng gọn 33.5 MB · Kiến trúc ARM64 chuẩn phát hành',
+      dl_apk_s2: 'Hiệu ứng Liquid Glass full-blur & nền động Big Ben Rive',
+      dl_apk_s3: 'Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%',
+      dl_apk_note:
+        'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
+      rel_heading: 'Nhật ký cập nhật mới nhất',
+      rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_115:
+        'Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).',
+      rel_114:
+        'Tải trước nền động Big Ben ngay từ Splash Screen và thêm Loading mượt cho mọi Popup.',
+      rel_113:
+        'Cơ chế màn chắn Loading 3 pha chờ tải xong hẳn mới hiện & tối ưu GPU kính mờ trên Web.',
+      rel_111:
+        'Ra mắt Hướng dẫn động Spotlight soi từng nút thật cùng hoạt ảnh nối chữ & vuốt thanh Bottom.',
+      footer_demo: 'Web Demo',
+      footer_apk: 'Tải APK v1.1.5',
+      footer_copy:
+        '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
+      toast_copied: 'Đã sao chép link Web Demo — sẵn sàng chia sẻ!',
+    },
+    en: {
+      nav_modes: '10 Modes',
+      nav_features: 'Highlights',
+      nav_music: 'Soundtrack',
+      nav_download: 'Download',
+      nav_play_demo: 'Play Demo',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.1.5',
+      hero_title: 'Addictive word play. Faster English mastery.',
+      hero_subtitle:
+        'Ten handcrafted game modes — from Classic Word Connect, “What is this?” voice speaking, and 1v1 PK Arena to Boss Rush Tower — wrapped in a silky 60fps Liquid Glass UI for Web and Android.',
+      cta_web_demo: 'Launch Live Web Demo',
+      cta_download_apk: 'Download Android APK (v1.1.5)',
+      cta_download_apk_full: 'Download APK v1.1.5 (33.5 MB)',
+      cta_copy_link: 'Copy Demo Link',
+      cta_github: 'View on GitHub',
+      metric_modes: 'Game Modes',
+      metric_words: 'CEFR A1–C1 Words',
+      metric_tracks: 'Royalty-Free Tracks',
+      metric_ads: 'Intrusive Ads',
+      stage_try_label: 'Try connecting letters right here',
+      mini_hint_tap: 'Tap or drag across letters in order',
+      mini_status_ready: 'Select letters to spell the word',
+      mini_status_correct: 'Spot on! +25 🪙',
+      mini_status_wrong: 'Not quite — try again!',
+      mini_reset: 'Clear',
+      modes_kicker: 'EXPLORE THE GAME SUITE',
+      modes_title: '10 distinct modes — zero repetition',
+      modes_desc:
+        'Switch effortlessly between relaxing word wheels, top-store 8×8 Word Search, microphone pronunciation scoring, 10-stage Boss Rush, and 1v1 PK duels.',
+      mode_try_cta: 'Play this mode in Web Demo →',
+      pillars_kicker: 'ENGINEERED FOR DELIGHT',
+      pillars_title: 'Crafted like a flagship store title',
+      pillars_desc:
+        'Every transition, touch target, and audio cue is tuned for effortless 60fps smoothness across compact 360px phones and desktop browsers.',
+      p1_title: '60fps Liquid Glass & 3-Phase Loading Screens',
+      p1_desc:
+        'App-wide frosted Liquid Glass surfaces with an instant ON/OFF toggle in Settings, a gliding swipeable bottom dock, and post-load curtains that eliminate transition stutter.',
+      p2_title: 'Animated Spotlight Tour & Live Play Demos',
+      p2_desc:
+        'New players are greeted with an interactive spotlight pointing to each real control alongside animated finger demos showing how to connect letters and swipe the dock.',
+      p3_title: 'CEFR A1–C1 Vocabulary, Speech & Leaderboards',
+      p3_desc:
+        'Over 300 graded vocabulary words paired with visual cues, adjustable native TTS pronunciation, 4 competitive leaderboards, and custom offline topics.',
+      music_kicker: 'CURATED SOUNDTRACK',
+      music_title: 'Preview all 8 built-in royalty-free tracks',
+      music_desc:
+        'Includes 2 festive Christmas tracks, modern AI Neon Synthwave, and Rainy Café Lo-Fi — 1-tap switching from Home with smart pause during speaking practice.',
+      music_play: '▶ Preview Track',
+      music_pause: '⏸ Pause',
+      music_ready: 'Press play to hear the real in-app track',
+      music_playing: 'Streaming original English Connect soundtrack',
+      music_loading: 'Loading track...',
+      dl_kicker: 'START PLAYING TODAY',
+      dl_title: 'Play instantly on Web or install Android APK',
+      dl_desc:
+        'Completely free, zero sign-up walls, and zero ad clutter. Pick the experience that fits your device best.',
+      dl_web_tag: 'INSTANT PLAY · ANY DEVICE',
+      dl_web_title: 'Live Web Demo (PWA)',
+      dl_web_desc:
+        'Runs directly in Safari (iOS), Chrome (Android), and desktop browsers with zero installation required.',
+      dl_web_s1: 'All 10 game modes, 8 BGM tracks & Spotlight walkthroughs',
+      dl_web_s2: 'Tested cleanly inside Messenger, Zalo & mobile browsers',
+      dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
+      dl_apk_tag: 'ANDROID RELEASE · v1.1.5+7',
+      dl_apk_title: 'Android Native App (ARM64 APK)',
+      dl_apk_desc:
+        'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, and offline play anywhere.',
+      dl_apk_s1: 'Compact 33.5 MB · Production ARM64 architecture',
+      dl_apk_s2: 'Full-radius Liquid Glass blur & animated Big Ben Rive stage',
+      dl_apk_s3: 'Fast native TTS speech & 100% local privacy-first storage',
+      dl_apk_note:
+        'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
+      rel_heading: 'Latest Release Highlights',
+      rel_view_all: 'Read Full Changelog →',
+      rel_115:
+        'Fixed Messenger/Zalo in-app browser query routing (?fbclid, ?zarsrc) preventing Splash/Onboarding overlap.',
+      rel_114:
+        'Preloaded Home Big Ben Rive animation during Splash and added SmoothSheetShell curtains to all popups.',
+      rel_113:
+        '3-phase post-load route curtain & CanvasKit WebGL Liquid Glass blur optimization.',
+      rel_111:
+        'Launched Interactive Spotlight Coach-Marks with animated Word Connect & Swipe Dock demos.',
+      footer_demo: 'Web Demo',
+      footer_apk: 'Download APK v1.1.5',
+      footer_copy:
+        '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
+      toast_copied: 'Web Demo URL copied — ready to share!',
+    },
+  };
+
+  let currentLang = 'vi';
+
+  /* ------------------------------------------------------------------------
+     2. Interactive 10 Modes Data
+     ------------------------------------------------------------------------ */
+  const MODES = [
+    {
+      id: 'boss',
+      emoji: '🐉',
+      short: { vi: 'Tháp Boss', en: 'Boss Rush' },
+      tag: { vi: 'CHẾ ĐỘ ĐẶC BIỆT', en: 'SPECIAL MODE' },
+      cefr: 'A1 – C1',
+      title: { vi: 'Tháp Boss 10 Ải Hỗn Hợp', en: 'Special Mode: Boss Rush Tower' },
+      desc: {
+        vi: 'Thử thách kỹ năng toàn diện qua 10 tầng tháp kết hợp Nhìn hình, Nghe âm thanh, Điền câu và Phản xạ nhanh — gây sát thương chí mạng x2 và mở rương kho báu.',
+        en: 'Conquer 10 hybrid tower stages blending Visual, Audio, Context Sentence, and Speed skills — trigger Crit x2 strikes and unlock the Boss Treasure Chest.',
+      },
+      points: {
+        vi: [
+          'Thanh máu Boss 1000 HP & đòn chí mạng x2 khi giữ chuỗi',
+          'Khiên bảo vệ chuỗi (Streak Freeze) cứu nguy tự động',
+          'Mở rương thưởng lớn Xu & Huy hiệu Thợ săn Boss',
+        ],
+        en: [
+          'Live Boss HP bar & Crit x2 combo strikes',
+          'Streak Freeze Shield automatically saves fatal mistakes',
+          'Big coin chest & Ultimate Boss Slayer achievement',
+        ],
+      },
+      chips: [
+        { text: '🐉 HP 1000', cls: '' },
+        { text: '💥 CRIT x2', cls: 'accent' },
+        { text: '🎁 +120 🪙', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Mỗi tầng là một dạng câu hỏi khác nhau giữ nhịp chơi cực kỳ lôi cuốn.',
+        en: 'Every stage shifts skill type to keep adrenaline and recall razor-sharp.',
+      },
+    },
+    {
+      id: 'speak',
+      emoji: '🎙️',
+      short: { vi: 'What is this?', en: 'What is this?' },
+      tag: { vi: 'LUYỆN PHÁT ÂM', en: 'VOICE SPEAKING' },
+      cefr: 'A1 – B2',
+      title: { vi: 'Đọc theo hình · “What is this?”', en: 'Speak & Picture · “What is this?”' },
+      desc: {
+        vi: 'Nhìn hình ảnh liên tưởng sống động, nghe câu hỏi “What is this?” và đọc to đáp án bằng micro để hệ thống chấm điểm độ chính xác phát âm tức thì.',
+        en: 'Look at the visual cue, hear “What is this?”, and speak your answer aloud to get instant pronunciation accuracy feedback.',
+      },
+      points: {
+        vi: [
+          'Chấm điểm phát âm theo câu tự nhiên (“It is an apple” hoặc “Apple”)',
+          'Tự tạm dừng nhạc nền khi bật micro để nhận giọng trong trẻo',
+          'Hỗ trợ nghe đọc mẫu chậm 0.6x & chế độ luyện gõ khi không có mic',
+        ],
+        en: [
+          'Scores both full phrases (“It is an apple”) and single words',
+          'Automatically pauses BGM during microphone capture',
+          'Includes 0.6x slow sample audio & fallback quick-pick mode',
+        ],
+      },
+      chips: [
+        { text: '🍎 What is this?', cls: '' },
+        { text: '🎙️ "Apple"', cls: 'accent' },
+        { text: '✅ 100%', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Phản xạ nói tiếng Anh tự nhiên qua hình ảnh thay vì học vẹt.',
+        en: 'Build natural spoken reflexes directly from visual association.',
+      },
+    },
+    {
+      id: 'classic',
+      emoji: '🎯',
+      short: { vi: 'Nối chữ', en: 'Word Connect' },
+      tag: { vi: 'CỔ ĐIỂN', en: 'CLASSIC CORE' },
+      cefr: 'A1 – C1',
+      title: { vi: 'Nối chữ vòng tròn cổ điển', en: 'Classic Word Connect' },
+      desc: {
+        vi: 'Kéo trượt ngón tay hoặc chạm từng chữ cái trên vòng tròn để ghép thành từ tiếng Anh đúng nghĩa & hình ảnh liên tưởng, hỗ trợ hướng dẫn động Spotlight.',
+        en: 'Drag across circular letter tiles (or tap one by one) to spell the target English word with visual clues, native audio, and interactive Spotlight tips.',
+      },
+      points: {
+        vi: [
+          'Kéo đường sáng nối chữ mượt mà hoặc chạm chọn từng chữ linh hoạt',
+          'Đầy đủ trợ giúp: Gợi ý chữ 💡, Phát âm 🔊, Đảo chữ 🔀, Xóa nhanh ⌫',
+          'Chơi theo 10 chủ đề tích hợp hoặc bộ từ vựng do chính bạn tự tạo',
+        ],
+        en: [
+          'Supports both smooth drag-connect and effortless single-tap selection',
+          'Instant Hint 💡, Pronounce 🔊, Shuffle 🔀, and Clear ⌫ tools',
+          'Play 10 built-in topics or your own custom vocabulary decks',
+        ],
+      },
+      chips: [
+        { text: 'C → A → T', cls: 'accent' },
+        { text: '🐱 Con mèo', cls: '' },
+        { text: '🔊 /kæt/', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Chế độ kinh điển giúp ghi nhớ chính tả và mặt chữ siêu nhanh.',
+        en: 'Timeless letter-wheel gameplay that locks spelling into memory.',
+      },
+    },
+    {
+      id: 'pk',
+      emoji: '⚔️',
+      short: { vi: 'Đấu PK 1v1', en: 'PK Arena 1v1' },
+      tag: { vi: 'ĐỐI KHÁNG', en: 'COMPETITIVE' },
+      cefr: 'A2 – C1',
+      title: { vi: 'Đấu trường PK 1v1 theo hạng', en: '1v1 PK Arena Leagues' },
+      desc: {
+        vi: 'Chọn giải đấu Đồng, Bạc, Vàng hoặc Kim Cương để so tài tốc độ từ vựng 1v1, tích lũy Cúp PK và leo top Bảng xếp hạng.',
+        en: 'Pick Bronze, Silver, Gold, or Diamond tiers to duel rivals in rapid-fire vocabulary rounds, win PK Trophies, and climb the Leaderboard.',
+      },
+      points: {
+        vi: [
+          '4 hạng đấu tăng dần mức thưởng Xu và điểm Cúp',
+          'Đồng hồ đếm ngược mượt mà không giật khung hình',
+          'Kiến trúc sẵn sàng mở rộng đấu Online thời gian thực',
+        ],
+        en: [
+          '4 league tiers with escalating trophy & coin rewards',
+          'Silky 60fps scoped countdown HUD with zero frame drops',
+          'Clean repository architecture ready for live online matchmaking',
+        ],
+      },
+      chips: [
+        { text: '🦊 420', cls: 'teal' },
+        { text: 'VS', cls: 'accent' },
+        { text: '🦉 380', cls: '' },
+      ],
+      caption: {
+        vi: 'Cảm giác đối kháng nghẹt thở giúp bạn nhớ từ nhanh gấp đôi.',
+        en: 'Friendly competitive pressure accelerates active vocabulary recall.',
+      },
+    },
+    {
+      id: 'wordsearch',
+      emoji: '🔍',
+      short: { vi: 'Tìm từ 8×8', en: 'Word Search' },
+      tag: { vi: 'TOP STORE', en: 'TOP STORE' },
+      cefr: 'A1 – B2',
+      title: { vi: 'Truy tìm từ ẩn bảng 8×8', en: 'Word Search 8×8 Grid' },
+      desc: {
+        vi: 'Tìm 5 từ tiếng Anh ẩn theo hàng ngang, dọc, chéo trong ma trận 8×8 dựa trên nghĩa Việt và biểu tượng gợi ý — kéo thả mượt không bị cướp thao tác quay lại.',
+        en: 'Hunt 5 hidden English words horizontally, vertically, or diagonally inside an 8×8 grid using visual & meaning clues with smooth edge-safe dragging.',
+      },
+      points: {
+        vi: [
+          'Tối ưu 64 ô bằng RepaintBoundary giúp vuốt chọn siêu nhạy',
+          'Hỗ trợ cả kéo trượt lẫn chạm ô đầu – ô cuối trên màn nhỏ',
+          'Tô sáng đường từ tìm thấy kèm hiệu ứng pháo giấy ăn mừng',
+        ],
+        en: [
+          'Optimized 64-cell board with RepaintBoundary for zero-lag dragging',
+          'Supports both drag-across and tap-start-to-end selection',
+          'Highlights solved paths with celebratory confetti bursts',
+        ],
+      },
+      chips: [
+        { text: 'C A T', cls: 'accent' },
+        { text: '8×8 Grid', cls: '' },
+        { text: '5/5 Found', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Luyện khả năng quét mặt chữ tiếng Anh cực kỳ thư giãn.',
+        en: 'Trains fast visual pattern recognition for English spelling.',
+      },
+    },
+    {
+      id: 'sentence',
+      emoji: '✍️',
+      short: { vi: 'Điền câu', en: 'Sentences' },
+      tag: { vi: 'NGỮ CẢNH', en: 'CONTEXT' },
+      cefr: 'A2 – C1',
+      title: { vi: 'Điền từ vào câu thực tế', en: 'Sentence Context Builder' },
+      desc: {
+        vi: 'Học cách dùng từ trong câu giao tiếp chuẩn Duolingo: chọn đúng từ còn thiếu vào chỗ trống và nghe đọc trọn vẹn cả câu tiếng Anh.',
+        en: 'Master real-world usage by picking the right word to complete authentic English sentences with full-sentence audio playback.',
+      },
+      points: {
+        vi: [
+          'Hiểu rõ ngữ cảnh sử dụng thay vì chỉ nhớ nghĩa đơn lẻ',
+          'Nghe phát âm tự động nguyên câu ngay sau khi trả lời đúng',
+          'Điểm thưởng theo độ khó CEFR A1 đến C1',
+        ],
+        en: [
+          'Learn how vocabulary works inside natural everyday sentences',
+          'Automatic full-sentence TTS pronunciation on every answer',
+          'Difficulty-scaled XP & coin progression from A1 to C1',
+        ],
+      },
+      chips: [
+        { text: 'An [ apple ] a day...', cls: 'accent' },
+        { text: '🔊 Full Audio', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Ghi nhớ ngữ pháp và cách kết hợp từ tự nhiên mỗi ngày.',
+        en: 'Locks collocations and sentence rhythm into long-term memory.',
+      },
+    },
+    {
+      id: 'wordle',
+      emoji: '🧩',
+      short: { vi: 'Wordle', en: 'Daily Wordle' },
+      tag: { vi: 'XU HƯỚNG', en: 'DAILY HIT' },
+      cefr: 'A2 – C1',
+      title: { vi: 'Đoán từ Wordle hàng ngày', en: 'Daily Wordle Challenge' },
+      desc: {
+        vi: '6 lượt đoán từ bí mật với hệ thống gợi ý màu Xanh / Vàng / Xám chuẩn xác, có cả chế độ Thử thách mỗi ngày và Chơi không giới hạn.',
+        en: 'Six attempts to crack the hidden English word using Green/Amber/Slate feedback tiles, available in Daily Challenge and Unlimited modes.',
+      },
+      points: {
+        vi: [
+          'Từ bí mật mỗi ngày đồng bộ theo lịch ngày thực tế',
+          'Bàn phím ảo hiển thị màu trạng thái từng chữ cái rõ ràng',
+          'Kèm gợi ý nghĩa & phát âm khi bạn cần trợ giúp',
+        ],
+        en: [
+          'Deterministic daily puzzle plus unlimited practice mode',
+          'Color-coded on-screen keyboard tracks eliminated letters',
+          'Optional meaning clue & audio playback when stuck',
+        ],
+      },
+      chips: [
+        { text: 'A', cls: 'teal' },
+        { text: 'P', cls: 'accent' },
+        { text: 'P', cls: 'teal' },
+        { text: 'L', cls: '' },
+        { text: 'E', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Thử thách tư duy logic và vốn từ vựng mỗi sáng trong 2 phút.',
+        en: 'A crisp 2-minute daily brain workout for English thinkers.',
+      },
+    },
+    {
+      id: 'blitz',
+      emoji: '⚡',
+      short: { vi: '60s Tốc độ', en: '60s Blitz' },
+      tag: { vi: 'PHẢN XẠ', en: 'SPEED RUN' },
+      cefr: 'A1 – C1',
+      title: { vi: 'Chạy đua 60 giây tốc độ', en: '60s Speed Blitz' },
+      desc: {
+        vi: 'Trả lời nhanh nhất có thể trong 60 giây — giữ chuỗi đúng liên tiếp để nhân điểm combo x3 và cộng thêm +2 giây thưởng thời gian!',
+        en: 'Answer as many words as possible in 60 seconds — build streaks for x3 combo multipliers and +2s bonus time boosts!',
+      },
+      points: {
+        vi: [
+          'Combo x2 / x3 nhân điểm cực đã khi trả lời chuẩn liên tiếp',
+          'Bảng xếp hạng riêng hạng mục 60s Blitz để đua điểm cao',
+          'Cập nhật đồng hồ bằng ValueNotifier siêu mượt',
+        ],
+        en: [
+          'Streak multipliers (x2 / x3) & +2s time extensions',
+          'Dedicated 60s Blitz leaderboard category to chase high scores',
+          'Zero-jank ValueNotifier countdown timer',
+        ],
+      },
+      chips: [
+        { text: '⏱️ 60s', cls: '' },
+        { text: '🔥 Combo x3', cls: 'accent' },
+        { text: '+2s Bonus', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Rèn tốc độ phản xạ nhận diện từ vựng dưới áp lực thời gian.',
+        en: 'Sharpens instant word recognition under fast-paced momentum.',
+      },
+    },
+    {
+      id: 'listening',
+      emoji: '🎧',
+      short: { vi: 'Luyện nghe', en: 'Listening' },
+      tag: { vi: 'NGHE HIỂU', en: 'AUDIO QUIZ' },
+      cefr: 'A1 – C1',
+      title: { vi: 'Luyện nghe phản xạ 3 mạng', en: 'Listening Reflex Quiz' },
+      desc: {
+        vi: 'Nghe phát âm tiếng Anh chuẩn bản xứ và chọn nhanh nghĩa đúng trong 4 phương án — hỗ trợ nút nghe chậm 0.6x cho người mới.',
+        en: 'Hear native English pronunciation and choose the matching meaning across 4 options, complete with a 0.6x slow-playback button.',
+      },
+      points: {
+        vi: [
+          'Nút nghe chậm 0.6x giúp phân biệt rõ từng âm tiết',
+          'Tùy chỉnh tốc độ đọc toàn hệ thống ngay trong Cài đặt',
+          'Thử thách 3 trái tim giữ sự tập trung cao độ',
+        ],
+        en: [
+          'Dedicated 0.6x slow-motion playback for tricky syllables',
+          'Global customizable speech rate right in Settings',
+          '3-heart survival flow that rewards careful listening',
+        ],
+      },
+      chips: [
+        { text: '🔊 Native TTS', cls: '' },
+        { text: '🐢 0.6x Slow', cls: 'teal' },
+        { text: '❤️❤️❤️', cls: 'accent' },
+      ],
+      caption: {
+        vi: 'Cải thiện rõ rệt kỹ năng nghe hiểu từ vựng mỗi ngày.',
+        en: 'Builds confident ear recognition for spoken English.',
+      },
+    },
+    {
+      id: 'match',
+      emoji: '🃏',
+      short: { vi: 'Ghép cặp', en: 'Match Pairs' },
+      tag: { vi: 'TRÍ NHỚ', en: 'MEMORY' },
+      cefr: 'A1 – B2',
+      title: { vi: 'Ghép cặp Anh – Việt siêu tốc', en: 'Rapid Match Pairs' },
+      desc: {
+        vi: 'Nối nhanh từng thẻ tiếng Anh (kèm loa phát âm) với thẻ nghĩa tiếng Việt & biểu tượng tương ứng qua nhiều đợt thẻ liên hoàn.',
+        en: 'Pair English audio cards with their Vietnamese meanings & visual badges across rapid-fire waves.',
+      },
+      points: {
+        vi: [
+          'Chạm thẻ tiếng Anh phát âm luôn giúp nhớ âm lẫn nghĩa',
+          'Phản hồi màu xanh / rung nhẹ rõ ràng từng lượt ghép',
+          'Thưởng tốc độ hoàn thành toàn bộ đợt thẻ',
+        ],
+        en: [
+          'Tapping English cards speaks them aloud for dual-channel memory',
+          'Instant visual & haptic confirmation on every match',
+          'Speed bonus coins for clearing waves cleanly',
+        ],
+      },
+      chips: [
+        { text: '🔊 Apple', cls: '' },
+        { text: '⇄', cls: 'accent' },
+        { text: '🍎 Quả táo', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Nhẹ nhàng, trực quan — hoàn hảo để ôn tập nhanh 5 phút.',
+        en: 'Tactile and brisk — ideal for 5-minute vocabulary refreshers.',
+      },
+    },
+  ];
+
+  /* ------------------------------------------------------------------------
+     3. 8 Royalty-Free BGM Tracks Data
+     ------------------------------------------------------------------------ */
+  const TRACKS = [
+    {
+      id: 'christmas',
+      file: 'bgm_christmas.mp3',
+      emoji: '🎄',
+      title: { vi: 'Giáng Sinh Rộn Ràng', en: 'Jingle Bells Joy' },
+      mood: { vi: 'Tiếng chuông Noel vui nhộn', en: 'Festive holiday bells' },
+    },
+    {
+      id: 'winter_bell',
+      file: 'bgm_winter_bell.mp3',
+      emoji: '❄️',
+      title: { vi: 'Hộp Nhạc Đêm Noel', en: 'Snowy Music Box' },
+      mood: { vi: 'Êm dịu mùa đông giáng sinh', en: 'Cozy winter chime box' },
+    },
+    {
+      id: 'sunny',
+      file: 'bgm_sunny.mp3',
+      emoji: '☀️',
+      title: { vi: 'Nắng Sớm Vui Tươi', en: 'Sunny Morning' },
+      mood: { vi: 'Tươi sáng đầy năng lượng', en: 'Bright upbeat start' },
+    },
+    {
+      id: 'candy',
+      file: 'bgm_candy.mp3',
+      emoji: '🍬',
+      title: { vi: 'Kẹo Ngọt Nhịp Nhàng', en: 'Candy Pop' },
+      mood: { vi: 'Nhí nhảnh & bắt tai', en: 'Playful bouncy synth' },
+    },
+    {
+      id: 'neon_arcade',
+      file: 'bgm_neon_arcade.mp3',
+      emoji: '🌆',
+      title: { vi: 'Synthwave Tương Lai', en: 'Neon Synthwave' },
+      mood: { vi: 'Nhạc AI điện tử cực cuốn', en: 'AI retro-future groove' },
+    },
+    {
+      id: 'lofi_cafe',
+      file: 'bgm_lofi_cafe.mp3',
+      emoji: '☕',
+      title: { vi: 'Quán Cà Phê Lo-Fi', en: 'Rainy Café Lo-Fi' },
+      mood: { vi: 'Thư giãn tập trung học từ', en: 'Warm chill study beats' },
+    },
+    {
+      id: 'chill',
+      file: 'bgm_chill.mp3',
+      emoji: '🌙',
+      title: 'Starlight Chill',
+      titleMap: { vi: 'Đêm Sao Thư Giãn', en: 'Starlight Chill' },
+      mood: { vi: 'Nhẹ nhàng học buổi tối', en: 'Calm evening focus' },
+    },
+    {
+      id: 'quest',
+      file: 'bgm_quest.mp3',
+      emoji: '⚔️',
+      titleMap: { vi: 'Phiêu Lưu Anh Hùng', en: 'Hero Quest' },
+      mood: { vi: 'Hào hứng leo Tháp Boss & PK', en: 'Epic Boss Rush & PK vibe' },
+    },
+  ];
+
+  /* ------------------------------------------------------------------------
+     4. Playable Mini-Game in Hero Phone Showcase
+     ------------------------------------------------------------------------ */
+  const MINI_WORDS = [
+    { word: 'CAT', emoji: '🐱', cefr: 'A1', vi: 'Con mèo', en: 'A cute feline pet' },
+    { word: 'SUN', emoji: '☀️', cefr: 'A1', vi: 'Mặt trời', en: 'Shines in the daytime sky' },
+    { word: 'STAR', emoji: '⭐', cefr: 'A1', vi: 'Ngôi sao', en: 'Twinkles at night' },
+    { word: 'BOOK', emoji: '📚', cefr: 'A1', vi: 'Quyển sách', en: 'Pages full of stories' },
+  ];
+
+  let miniIndex = 0;
+  let miniCoins = 120;
+  let miniLetters = [];
+  let selectedIndices = [];
+  let isDragging = false;
+  let pointerPos = null;
+  let isSolvedLock = false;
+  let audioCtx = null;
+
+  function playChime(freq, duration = 0.14, type = 'sine') {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function playVictoryChord() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      setTimeout(() => playChime(f, 0.24, 'triangle'), idx * 65);
+    });
+  }
+
+  function spawnConfetti() {
+    const layer = document.getElementById('mini-confetti');
+    if (!layer) return;
+    layer.innerHTML = '';
+    const colors = ['#f6c453', '#0e9f8e', '#ffffff', '#ff7b72', '#7cc4fa'];
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      const angle = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.3;
+      const dist = 65 + Math.random() * 85;
+      el.style.left = '50%';
+      el.style.top = '48%';
+      el.style.backgroundColor = colors[i % colors.length];
+      el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+      el.style.setProperty('--ty', `${Math.sin(angle) * dist - 20}px`);
+      el.style.setProperty('--rot', `${(Math.random() - 0.5) * 420}deg`);
+      layer.appendChild(el);
+    }
+    setTimeout(() => {
+      if (layer) layer.innerHTML = '';
+    }, 950);
+  }
+
+  function shuffleLetters(word) {
+    const chars = word.split('');
+    // Deterministic gentle scramble so it isn't trivially sequential clockwise
+    if (chars.length === 3) return [chars[1], chars[2], chars[0]];
+    if (chars.length === 4) return [chars[2], chars[0], chars[3], chars[1]];
+    return chars;
+  }
+
+  function tileCoords(index, total) {
+    const cx = 107;
+    const cy = 107;
+    const radius = 68;
+    const angle = -Math.PI / 2 + (2 * Math.PI * index) / total;
+    return {
+      x: cx + radius * Math.cos(angle),
+      y: cy + radius * Math.sin(angle),
+    };
+  }
+
+  function renderMiniSlots(isCorrect = false) {
+    const slotsEl = document.getElementById('mini-slots');
+    if (!slotsEl) return;
+    const target = MINI_WORDS[miniIndex].word;
+    slotsEl.innerHTML = '';
+    for (let i = 0; i < target.length; i++) {
+      const slot = document.createElement('div');
+      const letterIdx = selectedIndices[i];
+      slot.className = 'mini-slot';
+      if (letterIdx !== undefined) {
+        slot.textContent = miniLetters[letterIdx];
+        slot.classList.add(isCorrect ? 'is-correct' : 'is-filled');
+      }
+      slotsEl.appendChild(slot);
+    }
+  }
+
+  function renderWheelPath() {
+    const svg = document.getElementById('mini-wheel-svg');
+    if (!svg) return;
+    if (selectedIndices.length === 0) {
+      svg.innerHTML = '';
+      return;
+    }
+    const pts = selectedIndices.map((idx) => {
+      const p = tileCoords(idx, miniLetters.length);
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+    });
+    if (isDragging && pointerPos) {
+      pts.push(`${pointerPos.x.toFixed(1)},${pointerPos.y.toFixed(1)}`);
+    }
+    svg.innerHTML = `
+      <polyline
+        points="${pts.join(' ')}"
+        fill="none"
+        stroke="rgba(246, 196, 83, 0.92)"
+        stroke-width="7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    `;
+  }
+
+  function updateTileHighlights() {
+    const wheel = document.getElementById('mini-wheel');
+    if (!wheel) return;
+    wheel.querySelectorAll('.mini-tile').forEach((btn) => {
+      const idx = Number(btn.dataset.index);
+      btn.classList.toggle('is-selected', selectedIndices.includes(idx));
+    });
+  }
+
+  function evaluateMiniWord() {
+    const target = MINI_WORDS[miniIndex].word;
+    const guess = selectedIndices.map((i) => miniLetters[i]).join('');
+    const statusEl = document.getElementById('mini-status');
+    if (guess === target) {
+      isSolvedLock = true;
+      miniCoins += 25;
+      const badge = document.getElementById('mini-score-badge');
+      if (badge) badge.textContent = `🪙 ${miniCoins}`;
+      if (statusEl) statusEl.textContent = I18N[currentLang].mini_status_correct;
+      renderMiniSlots(true);
+      playVictoryChord();
+      spawnConfetti();
+      setTimeout(() => {
+        miniIndex = (miniIndex + 1) % MINI_WORDS.length;
+        isSolvedLock = false;
+        loadMiniLevel();
+      }, 1150);
+    } else if (guess.length >= target.length) {
+      if (statusEl) statusEl.textContent = I18N[currentLang].mini_status_wrong;
+      playChime(210, 0.2, 'sawtooth');
+      setTimeout(() => {
+        selectedIndices = [];
+        pointerPos = null;
+        renderMiniSlots(false);
+        renderWheelPath();
+        updateTileHighlights();
+        if (statusEl) statusEl.textContent = I18N[currentLang].mini_status_ready;
+      }, 420);
+    }
+  }
+
+  function selectTile(idx) {
+    if (isSolvedLock || selectedIndices.includes(idx)) return;
+    const pentatonic = [440, 493.88, 587.33, 659.25];
+    playChime(pentatonic[selectedIndices.length % pentatonic.length], 0.12);
+    selectedIndices.push(idx);
+    renderMiniSlots(false);
+    renderWheelPath();
+    updateTileHighlights();
+    if (!isDragging && selectedIndices.length === MINI_WORDS[miniIndex].word.length) {
+      evaluateMiniWord();
+    }
+  }
+
+  function loadMiniLevel() {
+    const item = MINI_WORDS[miniIndex];
+    miniLetters = shuffleLetters(item.word);
+    selectedIndices = [];
+    pointerPos = null;
+
+    const levelEl = document.getElementById('mini-level-label');
+    const emojiEl = document.getElementById('mini-emoji');
+    const cefrEl = document.getElementById('mini-cefr');
+    const meaningEl = document.getElementById('mini-meaning');
+    const statusEl = document.getElementById('mini-status');
+    const wheel = document.getElementById('mini-wheel');
+
+    if (levelEl) levelEl.textContent = `Level ${miniIndex + 1}/${MINI_WORDS.length}`;
+    if (emojiEl) emojiEl.textContent = item.emoji;
+    if (cefrEl) cefrEl.textContent = item.cefr;
+    if (meaningEl) meaningEl.textContent = currentLang === 'vi' ? item.vi : item.en;
+    if (statusEl) statusEl.textContent = I18N[currentLang].mini_status_ready;
+
+    if (wheel) {
+      wheel.querySelectorAll('.mini-tile').forEach((n) => n.remove());
+      miniLetters.forEach((ch, idx) => {
+        const pos = tileCoords(idx, miniLetters.length);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-tile';
+        btn.dataset.index = String(idx);
+        btn.textContent = ch;
+        btn.style.left = `${pos.x}px`;
+        btn.style.top = `${pos.y}px`;
+        btn.setAttribute('aria-label', `Letter ${ch}`);
+        wheel.appendChild(btn);
+      });
+    }
+    renderMiniSlots(false);
+    renderWheelPath();
+  }
+
+  function setupMiniWheelGestures() {
+    const wheel = document.getElementById('mini-wheel');
+    const resetBtn = document.getElementById('mini-reset-btn');
+    if (!wheel) return;
+
+    function hitTile(clientX, clientY) {
+      const rect = wheel.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      for (let i = 0; i < miniLetters.length; i++) {
+        const pos = tileCoords(i, miniLetters.length);
+        if (Math.hypot(x - pos.x, y - pos.y) <= 32) {
+          return { index: i, x, y };
+        }
+      }
+      return { index: -1, x, y };
+    }
+
+    let downTile = -1;
+    let dragged = false;
+    let downX = 0;
+    let downY = 0;
+
+    wheel.addEventListener('pointerdown', (e) => {
+      if (isSolvedLock) return;
+      const hit = hitTile(e.clientX, e.clientY);
+      if (hit.index < 0) return;
+      downTile = hit.index;
+      downX = e.clientX;
+      downY = e.clientY;
+      dragged = false;
+      isDragging = false;
+      wheel.setPointerCapture?.(e.pointerId);
+    });
+
+    wheel.addEventListener('pointermove', (e) => {
+      if (downTile < 0 || isSolvedLock) return;
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      const hit = hitTile(e.clientX, e.clientY);
+      if (!dragged && dist > 10) {
+        dragged = true;
+        isDragging = true;
+        selectedIndices = [];
+        selectTile(downTile);
+      }
+      if (!dragged) return;
+      pointerPos = { x: hit.x, y: hit.y };
+      if (hit.index >= 0) {
+        selectTile(hit.index);
+      } else {
+        renderWheelPath();
+      }
+    });
+
+    function finishPointer() {
+      if (downTile < 0) return;
+      const tapped = downTile;
+      downTile = -1;
+      if (dragged) {
+        isDragging = false;
+        pointerPos = null;
+        renderWheelPath();
+        if (selectedIndices.length > 0) {
+          evaluateMiniWord();
+        }
+      } else {
+        isDragging = false;
+        selectTile(tapped);
+      }
+      dragged = false;
+    }
+
+    wheel.addEventListener('pointerup', finishPointer);
+    wheel.addEventListener('pointercancel', () => {
+      downTile = -1;
+      dragged = false;
+      isDragging = false;
+      pointerPos = null;
+      renderWheelPath();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (isSolvedLock) return;
+      selectedIndices = [];
+      pointerPos = null;
+      renderMiniSlots(false);
+      renderWheelPath();
+      updateTileHighlights();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     5. 10-Mode Interactive Explorer
+     ------------------------------------------------------------------------ */
+  let activeModeId = MODES[0].id;
+
+  function renderModeTabs() {
+    const tabsEl = document.getElementById('modes-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = '';
+    MODES.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mode-tab${m.id === activeModeId ? ' active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(m.id === activeModeId));
+      btn.innerHTML = `<span aria-hidden="true">${m.emoji}</span><span>${m.short[currentLang]}</span>`;
+      btn.addEventListener('click', () => {
+        activeModeId = m.id;
+        renderModeTabs();
+        renderModeStage();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderModeStage() {
+    const mode = MODES.find((m) => m.id === activeModeId) || MODES[0];
+    const tagEl = document.getElementById('mode-tag');
+    const cefrEl = document.getElementById('mode-cefr');
+    const titleEl = document.getElementById('mode-title');
+    const descEl = document.getElementById('mode-desc');
+    const pointsEl = document.getElementById('mode-points');
+    const emojiEl = document.getElementById('mode-preview-emoji');
+    const visualEl = document.getElementById('mode-preview-visual');
+    const captionEl = document.getElementById('mode-preview-caption');
+
+    if (tagEl) tagEl.textContent = mode.tag[currentLang];
+    if (cefrEl) cefrEl.textContent = `CEFR ${mode.cefr}`;
+    if (titleEl) titleEl.textContent = mode.title[currentLang];
+    if (descEl) descEl.textContent = mode.desc[currentLang];
+    if (emojiEl) emojiEl.textContent = mode.emoji;
+    if (captionEl) captionEl.textContent = mode.caption[currentLang];
+
+    if (pointsEl) {
+      pointsEl.innerHTML = mode.points[currentLang]
+        .map(
+          (pt) =>
+            `<li><span class="mode-check" aria-hidden="true">✓</span><span>${pt}</span></li>`
+        )
+        .join('');
+    }
+    if (visualEl) {
+      visualEl.innerHTML = mode.chips
+        .map((c) => `<span class="preview-chip ${c.cls}">${c.text}</span>`)
+        .join('');
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Live 8-Track Soundtrack Audio Player
+     ------------------------------------------------------------------------ */
+  let activeTrackIndex = 0;
+  let audioEl = null;
+  let isPlayingAudio = false;
+
+  function getTrackTitle(track) {
+    return track.titleMap ? track.titleMap[currentLang] : track.title[currentLang];
+  }
+
+  function updateAudioUi() {
+    const track = TRACKS[activeTrackIndex];
+    const disc = document.getElementById('track-disc');
+    const title = document.getElementById('np-title');
+    const mood = document.getElementById('np-mood');
+    const wave = document.getElementById('waveform');
+    const btnLabel = document.getElementById('audio-play-label');
+    const status = document.getElementById('audio-status');
+
+    if (disc) {
+      disc.textContent = track.emoji;
+      disc.classList.toggle('is-playing', isPlayingAudio);
+    }
+    if (title) title.textContent = getTrackTitle(track);
+    if (mood) mood.textContent = track.mood[currentLang];
+    if (wave) wave.classList.toggle('is-playing', isPlayingAudio);
+    if (btnLabel) {
+      btnLabel.textContent = isPlayingAudio
+        ? I18N[currentLang].music_pause
+        : I18N[currentLang].music_play;
+    }
+    if (status) {
+      status.textContent = isPlayingAudio
+        ? I18N[currentLang].music_playing
+        : I18N[currentLang].music_ready;
+    }
+  }
+
+  function playTrackAt(index, autoPlay = true) {
+    activeTrackIndex = index;
+    const track = TRACKS[activeTrackIndex];
+    if (!audioEl) {
+      audioEl = new Audio();
+      audioEl.loop = true;
+      audioEl.volume = 0.55;
+      audioEl.addEventListener('error', () => {
+        if (audioEl.src.indexOf('github.io') === -1) {
+          audioEl.src = AUDIO_BASE_ABS + track.file;
+          if (isPlayingAudio) audioEl.play().catch(() => {});
+        }
+      });
+    }
+
+    const desiredSrc = AUDIO_BASE_REL + track.file;
+    if (!audioEl.src.endsWith(track.file)) {
+      audioEl.src = desiredSrc;
+    }
+
+    if (autoPlay) {
+      const status = document.getElementById('audio-status');
+      if (status) status.textContent = I18N[currentLang].music_loading;
+      audioEl
+        .play()
+        .then(() => {
+          isPlayingAudio = true;
+          updateAudioUi();
+          renderTrackGrid();
+        })
+        .catch(() => {
+          isPlayingAudio = false;
+          updateAudioUi();
+        });
+    } else {
+      updateAudioUi();
+      renderTrackGrid();
+    }
+  }
+
+  function renderTrackGrid() {
+    const grid = document.getElementById('tracks-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    TRACKS.forEach((track, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `track-btn${idx === activeTrackIndex ? ' active' : ''}`;
+      btn.innerHTML = `
+        <span class="track-btn-emoji" aria-hidden="true">${track.emoji}</span>
+        <span class="track-btn-info">
+          <span class="track-btn-name">${getTrackTitle(track)}</span>
+          <span class="track-btn-sub">${track.mood[currentLang]}</span>
+        </span>
+      `;
+      btn.addEventListener('click', () => {
+        if (idx === activeTrackIndex && isPlayingAudio) {
+          audioEl?.pause();
+          isPlayingAudio = false;
+          updateAudioUi();
+          renderTrackGrid();
+        } else {
+          playTrackAt(idx, true);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Language Switch, Liquid Glass Toggle, Tilt, Scroll & Toast
+     ------------------------------------------------------------------------ */
+  function applyLanguage(lang) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (I18N[lang] && I18N[lang][key]) {
+        el.textContent = I18N[lang][key];
+      }
+    });
+
+    document.getElementById('lang-vi')?.classList.toggle('active', lang === 'vi');
+    document.getElementById('lang-en')?.classList.toggle('active', lang === 'en');
+
+    // Refresh dynamic widgets
+    const item = MINI_WORDS[miniIndex];
+    const meaningEl = document.getElementById('mini-meaning');
+    if (meaningEl) meaningEl.textContent = lang === 'vi' ? item.vi : item.en;
+
+    renderModeTabs();
+    renderModeStage();
+    updateAudioUi();
+    renderTrackGrid();
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+  }
+
+  function setupInteractions() {
+    // Sticky header glass transition on scroll
+    const header = document.getElementById('site-header');
+    function onScroll() {
+      header?.classList.toggle('is-scrolled', window.scrollY > 24);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Language switcher
+    document.getElementById('lang-vi')?.addEventListener('click', () => applyLanguage('vi'));
+    document.getElementById('lang-en')?.addEventListener('click', () => applyLanguage('en'));
+
+    // Live Liquid Glass ON/OFF toggle on hero phone showcase
+    const glassBtn = document.getElementById('liquid-glass-toggle');
+    const glassPill = document.getElementById('liquid-glass-pill');
+    const phone = document.getElementById('phone-showcase');
+    let glassEnabled = true;
+
+    glassBtn?.addEventListener('click', () => {
+      glassEnabled = !glassEnabled;
+      glassBtn.setAttribute('aria-pressed', String(glassEnabled));
+      glassPill?.classList.toggle('is-on', glassEnabled);
+      phone?.classList.toggle('classic-mode', !glassEnabled);
+    });
+
+    // Subtle 3D mouse tilt on desktop hero phone showcase
+    if (phone && window.matchMedia('(pointer: fine)').matches) {
+      phone.addEventListener('mousemove', (e) => {
+        const rect = phone.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        phone.style.transform = `rotateY(${nx * 8}deg) rotateX(${-ny * 8}deg)`;
+      });
+      phone.addEventListener('mouseleave', () => {
+        phone.style.transform = 'rotateY(0deg) rotateX(0deg)';
+      });
+    }
+
+    // Audio play/pause button
+    document.getElementById('audio-play-btn')?.addEventListener('click', () => {
+      if (isPlayingAudio) {
+        audioEl?.pause();
+        isPlayingAudio = false;
+        updateAudioUi();
+      } else {
+        playTrackAt(activeTrackIndex, true);
+      }
+    });
+
+    // Copy Web Demo link button
+    document.getElementById('copy-demo-link-btn')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(WEB_DEMO_URL);
+        showToast(I18N[currentLang].toast_copied);
+      } catch (_) {
+        showToast(WEB_DEMO_URL);
+      }
+    });
+
+    // Scroll reveal choreography
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 }
+      );
+      revealEls.forEach((el) => observer.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+  }
+
+  // Boot everything cleanly on DOM ready
+  document.addEventListener('DOMContentLoaded', () => {
+    setupInteractions();
+    setupMiniWheelGestures();
+    loadMiniLevel();
+    renderModeTabs();
+    renderModeStage();
+    updateAudioUi();
+    renderTrackGrid();
+  });
+})();

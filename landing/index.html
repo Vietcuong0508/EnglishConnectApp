@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>English Connect — Game Học Tiếng Anh 10 Chế Độ · Web Demo &amp; Android APK</title>
+  <meta name="description" content="English Connect — Trò chơi học từ vựng, nghe phản xạ, luyện phát âm What is this?, đấu PK 1v1 và Leo Tháp Boss với giao diện Liquid Glass 60fps. Chơi ngay trên Web hoặc tải Android APK miễn phí!">
+
+  <!-- Open Graph & Social Share -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="English Connect">
+  <meta property="og:title" content="English Connect — Chơi chữ cực cuốn, bứt phá tiếng Anh mỗi ngày">
+  <meta property="og:description" content="10 chế độ chơi chuẩn CEFR A1–C1, 8 bản nhạc nền không bản quyền, giao diện Liquid Glass &amp; hướng dẫn động Spotlight. Chơi Web Demo hoặc tải Android APK v1.1.5 ngay!">
+  <meta property="og:url" content="https://vietcuong0508.github.io/EnglishConnectApp/landing/">
+  <meta property="og:image" content="https://vietcuong0508.github.io/EnglishConnectApp/landing/assets/hero-big-ben.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#061634">
+
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="apple-touch-icon" href="assets/app-icon.png">
+
+  <!-- Vietnamese-ready Google Fonts: Playfair Display + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand-link" aria-label="English Connect Home">
+        <img src="assets/app-icon.png" alt="English Connect Logo" class="brand-icon" width="38" height="38">
+        <span>English Connect</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#modes" data-i18n="nav_modes">10 Chế độ</a></li>
+          <li><a href="#features" data-i18n="nav_features">Điểm nổi bật</a></li>
+          <li><a href="#soundtrack" data-i18n="nav_music">Nhạc nền</a></li>
+          <li><a href="#download" data-i18n="nav_download">Tải ứng dụng</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language Switcher">
+          <button type="button" class="lang-btn active" id="lang-vi" data-lang="vi">VI</button>
+          <button type="button" class="lang-btn" id="lang-en" data-lang="en">EN</button>
+        </div>
+        <a
+          href="https://vietcuong0508.github.io/EnglishConnectApp/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-gold btn-sm nav-demo-cta"
+          id="nav-demo-btn"
+          data-i18n="nav_play_demo"
+        >Chơi Demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="hero-backdrop" aria-hidden="true">
+        <img src="assets/hero-big-ben.jpg" alt="" width="1600" height="900">
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow" data-i18n="hero_eyebrow">ENGLISH CONNECT · PHIÊN BẢN v1.1.5</p>
+          <h1 class="hero-title" id="hero-heading" data-i18n="hero_title">Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, Đọc theo hình “What is this?”, Đấu PK 1v1 đến Leo Tháp Boss — tất cả trong giao diện Liquid Glass 60fps mượt mà trên cả Web và Android.
+          </p>
+
+          <div class="hero-cta-row">
+            <a
+              href="https://vietcuong0508.github.io/EnglishConnectApp/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-gold"
+              id="hero-demo-btn"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              <span data-i18n="cta_web_demo">Chơi bản Web Demo ngay</span>
+            </a>
+
+            <a
+              href="https://vietcuong0508.github.io/EnglishConnectApp/downloads/EnglishConnect-v1.1.5-arm64.apk"
+              download="EnglishConnect-v1.1.5-arm64.apk"
+              class="btn btn-glass"
+              id="hero-apk-btn"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="cta_download_apk">Tải App Android (APK v1.1.5)</span>
+            </a>
+          </div>
+
+          <div class="hero-metrics" aria-label="Product Highlights">
+            <div>
+              <span class="metric-value">10</span>
+              <span class="metric-label" data-i18n="metric_modes">Chế độ chơi</span>
+            </div>
+            <div>
+              <span class="metric-value">300+</span>
+              <span class="metric-label" data-i18n="metric_words">Từ CEFR A1–C1</span>
+            </div>
+            <div>
+              <span class="metric-value">8</span>
+              <span class="metric-label" data-i18n="metric_tracks">Nhạc nền miễn phí</span>
+            </div>
+            <div>
+              <span class="metric-value">0</span>
+              <span class="metric-label" data-i18n="metric_ads">Quảng cáo làm phiền</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Playable Mini-Game Showcase -->
+        <div class="hero-stage">
+          <div class="stage-toolbar">
+            <span data-i18n="stage_try_label">Thử nối từ ngay tại đây</span>
+            <button type="button" class="glass-switch-wrap" id="liquid-glass-toggle" aria-pressed="true">
+              <span>Liquid Glass</span>
+              <span class="switch-pill is-on" id="liquid-glass-pill">
+                <span class="switch-knob"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="phone-showcase" id="phone-showcase" aria-label="Interactive Word Connect Mini Demo">
+            <div class="mini-confetti-layer" id="mini-confetti" aria-hidden="true"></div>
+
+            <div class="phone-hud">
+              <div class="phone-hud-left">
+                <span>🎯</span>
+                <span id="mini-level-label">Level 1/4</span>
+              </div>
+              <span class="phone-hud-badge" id="mini-score-badge">🪙 120</span>
+            </div>
+
+            <div class="mini-prompt-card">
+              <div class="mini-prompt-emoji" id="mini-emoji" aria-hidden="true">🐱</div>
+              <div class="mini-prompt-meta">
+                <span class="mini-prompt-cefr" id="mini-cefr">A1</span>
+                <p class="mini-prompt-meaning" id="mini-meaning">Con mèo</p>
+                <p class="mini-prompt-hint" id="mini-hint" data-i18n="mini_hint_tap">Chạm hoặc kéo qua các chữ cái theo thứ tự</p>
+              </div>
+            </div>
+
+            <div class="mini-slots" id="mini-slots" aria-live="polite"></div>
+
+            <div class="mini-wheel" id="mini-wheel">
+              <svg class="mini-wheel-svg" id="mini-wheel-svg" viewBox="0 0 214 214" aria-hidden="true"></svg>
+            </div>
+
+            <div class="mini-wheel-footer">
+              <span id="mini-status" data-i18n="mini_status_ready">Chọn từng chữ để ghép từ</span>
+              <button type="button" class="mini-reset-btn" id="mini-reset-btn" data-i18n="mini_reset">Xóa chọn</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Game Modes Interactive Explorer -->
+    <section class="section-ivory section-pad" id="modes" aria-labelledby="modes-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker" data-i18n="modes_kicker">KHÁM PHÁ HỆ SINH THÁI TRÒ CHƠI</p>
+          <h2 class="section-title" id="modes-heading" data-i18n="modes_title">10 chế độ chơi — không bao giờ nhàm chán</h2>
+          <p class="section-desc" data-i18n="modes_desc">
+            Từ nối chữ thư giãn, tìm từ 8×8 chuẩn Top Store, luyện đọc phát âm bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.
+          </p>
+        </div>
+
+        <div class="modes-tabs reveal" id="modes-tabs" role="tablist" aria-label="Game Modes"></div>
+
+        <div class="mode-stage reveal" id="mode-stage" role="tabpanel">
+          <div>
+            <div class="mode-meta-row">
+              <span class="mode-tag" id="mode-tag">CHẾ ĐỘ ĐẶC BIỆT</span>
+              <span class="mode-cefr" id="mode-cefr">CEFR A1 – C1</span>
+            </div>
+            <h3 class="mode-stage-title" id="mode-title">Tháp Boss 10 Ải</h3>
+            <p class="mode-stage-desc" id="mode-desc"></p>
+            <ul class="mode-points" id="mode-points"></ul>
+            <a
+              href="https://vietcuong0508.github.io/EnglishConnectApp/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-navy"
+              id="mode-try-btn"
+              data-i18n="mode_try_cta"
+            >Mở Web Demo chơi chế độ này →</a>
+          </div>
+
+          <div class="mode-preview-box" id="mode-preview-box">
+            <div class="mode-preview-emoji" id="mode-preview-emoji" aria-hidden="true">🐉</div>
+            <div class="mode-preview-visual" id="mode-preview-visual"></div>
+            <p class="mode-preview-caption" id="mode-preview-caption"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Signature Experience Pillars -->
+    <section class="section-parchment section-pad" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <div class="section-header is-centered reveal">
+          <p class="section-kicker" data-i18n="pillars_kicker">CHĂM CHÚT TỪNG KHUNG HÌNH</p>
+          <h2 class="section-title" id="features-heading" data-i18n="pillars_title">Thiết kế chuẩn sản phẩm thương mại</h2>
+          <p class="section-desc" data-i18n="pillars_desc">
+            Mọi tương tác đều được tối ưu tốc độ, bố cục gọn gàng cho điện thoại nhỏ lẫn màn hình lớn và thân thiện tuyệt đối với người chơi mới.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card reveal">
+            <div class="pillar-index">01</div>
+            <h3 class="pillar-title" data-i18n="p1_title">Liquid Glass 60fps &amp; Màn hình Loading 3 pha</h3>
+            <p class="pillar-text" data-i18n="p1_desc">
+              Hiệu ứng kính mờ trong suốt toàn ứng dụng (có thể bật/tắt tức thì trong Cài đặt), kết hợp thanh Bottom vuốt trượt và màn chắn Loading chờ tải xong hẳn mới hiện — mượt mà trên cả Web lẫn Android.
+            </p>
+          </article>
+
+          <article class="pillar-card reveal">
+            <div class="pillar-index">02</div>
+            <h3 class="pillar-title" data-i18n="p2_title">Hướng dẫn động Spotlight &amp; Demo trực quan</h3>
+            <p class="pillar-text" data-i18n="p2_desc">
+              Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật trên màn hình, kèm hoạt ảnh ngón tay nối chữ C → A → T và mô phỏng vuốt thanh điều hướng sinh động.
+            </p>
+          </article>
+
+          <article class="pillar-card reveal">
+            <div class="pillar-index">03</div>
+            <h3 class="pillar-title" data-i18n="p3_title">Từ vựng CEFR A1–C1, Phát âm &amp; Xếp hạng</h3>
+            <p class="pillar-text" data-i18n="p3_desc">
+              Hơn 300 từ vựng chia cấp độ rõ ràng kèm hình ảnh liên tưởng, phát âm chuẩn bản xứ (tùy chỉnh tốc độ đọc), 4 bảng xếp hạng thành tích và kho chủ đề tự tạo miễn phí.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Soundtrack Studio -->
+    <section class="section-navy section-pad" id="soundtrack" aria-labelledby="soundtrack-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker" data-i18n="music_kicker">ÂM THANH TRUYỀN CẢM HỨNG</p>
+          <h2 class="section-title" id="soundtrack-heading" data-i18n="music_title">Nghe thử ngay 8 bản nhạc nền không bản quyền</h2>
+          <p class="section-desc" data-i18n="music_desc">
+            Gồm 2 bản nhạc Giáng Sinh ấm áp, Synthwave AI hiện đại và Lo-Fi thư giãn — đổi bài 1 chạm ngay trên Trang chủ, tự tạm dừng khi bạn luyện phát âm.
+          </p>
+        </div>
+
+        <div class="soundtrack-layout reveal">
+          <div class="now-playing-card">
+            <div class="now-playing-top">
+              <div class="track-disc" id="track-disc" aria-hidden="true">🎄</div>
+              <div>
+                <h3 class="now-playing-title" id="np-title">Giáng Sinh Rộn Ràng</h3>
+                <p class="now-playing-mood" id="np-mood">Tiếng chuông Noel vui nhộn</p>
+              </div>
+            </div>
+
+            <div class="waveform" id="waveform" aria-hidden="true">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+
+            <div class="player-controls">
+              <button type="button" class="btn btn-gold btn-sm" id="audio-play-btn">
+                <span id="audio-play-label" data-i18n="music_play">▶ Nghe thử</span>
+              </button>
+              <span class="audio-status" id="audio-status" data-i18n="music_ready">Nhấn để phát nhạc gốc từ ứng dụng</span>
+            </div>
+          </div>
+
+          <div class="tracks-grid" id="tracks-grid" role="list" aria-label="Background Music Tracks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Web Demo & Android APK Download Hub -->
+    <section class="section-ivory section-pad" id="download" aria-labelledby="download-heading">
+      <div class="container">
+        <div class="section-header is-centered reveal">
+          <p class="section-kicker" data-i18n="dl_kicker">TRẢI NGHIỆM NGAY HÔM NAY</p>
+          <h2 class="section-title" id="download-heading" data-i18n="dl_title">Chơi ngay trên Web hoặc tải App Android</h2>
+          <p class="section-desc" data-i18n="dl_desc">
+            Hoàn toàn miễn phí, không cần tạo tài khoản phức tạp, không quảng cáo chen ngang. Chọn cách trải nghiệm thuận tiện nhất cho thiết bị của bạn.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          <!-- Web Demo Card -->
+          <div class="download-card reveal">
+            <div>
+              <span class="download-tag" data-i18n="dl_web_tag">CHƠI TỨC THÌ · MỌI THIẾT BỊ</span>
+              <h3 data-i18n="dl_web_title">Bản Web Demo trực tuyến</h3>
+              <p data-i18n="dl_web_desc">
+                Mở trực tiếp trên Safari (iPhone/iPad), Chrome (Android) hoặc máy tính mà không cần tải file cài đặt.
+              </p>
+              <ul class="download-specs">
+                <li><span class="mode-check">✓</span><span data-i18n="dl_web_s1">Đầy đủ 10 chế độ chơi, 8 bản nhạc &amp; Spotlight hướng dẫn</span></li>
+                <li><span class="mode-check">✓</span><span data-i18n="dl_web_s2">Tối ưu mở link từ Messenger, Zalo &amp; trình duyệt di động</span></li>
+                <li><span class="mode-check">✓</span><span data-i18n="dl_web_s3">Lưu tiến độ học tự động ngay trên trình duyệt của bạn</span></li>
+              </ul>
+            </div>
+
+            <div class="download-actions">
+              <a
+                href="https://vietcuong0508.github.io/EnglishConnectApp/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-teal"
+                id="dl-web-btn"
+                data-i18n="cta_web_demo"
+              >Chơi bản Web Demo ngay</a>
+              <button type="button" class="btn btn-outline-dark" id="copy-demo-link-btn" data-i18n="cta_copy_link">
+                Sao chép link
+              </button>
+            </div>
+          </div>
+
+          <!-- Android APK Card -->
+          <div class="download-card is-featured reveal">
+            <div>
+              <span class="download-tag" data-i18n="dl_apk_tag">ANDROID RELEASE · v1.1.5+7</span>
+              <h3 data-i18n="dl_apk_title">Ứng dụng Android (APK ARM64)</h3>
+              <p data-i18n="dl_apk_desc">
+                Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics) và chơi offline mọi lúc.
+              </p>
+              <ul class="download-specs">
+                <li><span class="mode-check">✓</span><span data-i18n="dl_apk_s1">Dung lượng gọn 33.5 MB · Kiến trúc ARM64 chuẩn phát hành</span></li>
+                <li><span class="mode-check">✓</span><span data-i18n="dl_apk_s2">Hiệu ứng Liquid Glass full-blur &amp; nền động Big Ben Rive</span></li>
+                <li><span class="mode-check">✓</span><span data-i18n="dl_apk_s3">Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="download-actions">
+                <a
+                  href="https://vietcuong0508.github.io/EnglishConnectApp/downloads/EnglishConnect-v1.1.5-arm64.apk"
+                  download="EnglishConnect-v1.1.5-arm64.apk"
+                  class="btn btn-gold"
+                  id="dl-apk-btn"
+                  data-i18n="cta_download_apk_full"
+                >Tải APK v1.1.5 (33.5 MB)</a>
+                <a
+                  href="https://github.com/Vietcuong0508/EnglishConnectApp"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-glass"
+                  id="dl-github-btn"
+                  data-i18n="cta_github"
+                >Mã nguồn GitHub</a>
+              </div>
+              <p class="install-note" data-i18n="dl_apk_note">
+                Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt &amp; trải nghiệm.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Release Notes Timeline -->
+        <div class="release-strip reveal">
+          <div class="release-strip-head">
+            <h3 data-i18n="rel_heading">Nhật ký cập nhật mới nhất</h3>
+            <a
+              href="https://github.com/Vietcuong0508/EnglishConnectApp/blob/chore/security-optimization-web-preview/CHANGELOG.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline-dark btn-sm"
+              data-i18n="rel_view_all"
+            >Xem đầy đủ Changelog →</a>
+          </div>
+          <div class="release-grid">
+            <div class="release-item">
+              <span class="release-ver">v1.1.5</span>
+              <p data-i18n="rel_115">Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).</p>
+            </div>
+            <div class="release-item">
+              <span class="release-ver">v1.1.4</span>
+              <p data-i18n="rel_114">Tải trước nền động Big Ben ngay từ Splash Screen và thêm Loading mượt cho mọi Popup.</p>
+            </div>
+            <div class="release-item">
+              <span class="release-ver">v1.1.3</span>
+              <p data-i18n="rel_113">Cơ chế màn chắn Loading 3 pha chờ tải xong hẳn mới hiện &amp; tối ưu GPU kính mờ trên Web.</p>
+            </div>
+            <div class="release-item">
+              <span class="release-ver">v1.1.1</span>
+              <p data-i18n="rel_111">Ra mắt Hướng dẫn động Spotlight soi từng nút thật cùng hoạt ảnh nối chữ &amp; vuốt thanh Bottom.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="#top" class="brand-link">
+          <img src="assets/app-icon.png" alt="English Connect" class="brand-icon" width="34" height="34">
+          <span>English Connect</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://vietcuong0508.github.io/EnglishConnectApp/" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">Web Demo</a>
+          <a href="https://vietcuong0508.github.io/EnglishConnectApp/downloads/EnglishConnect-v1.1.5-arm64.apk" download data-i18n="footer_apk">Tải APK v1.1.5</a>
+          <a href="https://github.com/Vietcuong0508/EnglishConnectApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="#modes" data-i18n="nav_modes">10 Chế độ</a>
+        </div>
+      </div>
+      <p class="footer-copy" data-i18n="footer_copy">© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web &amp; Android.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
