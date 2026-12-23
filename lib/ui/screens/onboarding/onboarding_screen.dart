@@ -395,7 +395,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     const modeTags = [
       ('🔤', 'Word Connect'),
       ('🔎', 'Word Search 8×8'),
-      ('🎤', 'What is this?'),
+      ('🎤', 'What is this called?'),
       ('⚔️', 'PK Arena 1v1'),
       ('🐉', 'Boss Rush'),
       ('⚡', 'Speed Blitz'),
@@ -553,12 +553,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         color: Color(0xFF0A2458),
                       ),
                       SizedBox(width: 6),
-                      Text(
-                        'What is this?',
-                        style: TextStyle(
-                          color: Color(0xFF0A2458),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 13,
+                      Flexible(
+                        child: Text(
+                          'What is this called?',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Color(0xFF0A2458),
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],

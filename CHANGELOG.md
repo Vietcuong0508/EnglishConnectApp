@@ -2,6 +2,25 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.0] — 2026-12-23 (480 CEFR Words, Studio AI Flashcards, Viral "What is this called?" & Landing Scroll Fix)
+
+### 🔥 Viral TikTok Mode — "What is this called?"
+- Rebranded the voice pronunciation mode across `SpeakPictureScreen`, `GameModesScreen`, `ModeGuideSheet`, `OnboardingScreen`, and both VI/EN locales into the viral TikTok **"What is this called?"** speaking trend (`🔥 TREND TIKTOK` badge, spoken `"What is this called?"` / `"It is called ...!"` TTS prompts, and natural phrase scoring like `"It's called an apple"`).
+- Prioritized words with studio AI flashcard illustrations at the start of every `SpeakPictureScreen` session so learners immediately see vivid, meaning-accurate imagery.
+
+### 🎨 Meaning-Accurate AI Flashcard Illustrations (`assets/images/words/`)
+- Generated and optimized 11 compact (`384×384`, ~186 KB total) studio 3D AI flashcard illustrations closely matching exact word meanings (`apple`, `avocado`, `pineapple`, `durian`, `submarine`, `helicopter`, `compass`, `volcano`, `dolphin`, `flamingo`, `chameleon`).
+- Upgraded `WordVisual` / `WordVisualHelper` (`assetPath`, `hasExactVisual`, `hasAiIllustration`) and `WordVisualCard` to render crisp rounded AI artwork with graceful emoji fallback, and sharpened ambiguous emoji cues across all topics.
+
+### 📚 Expanded Curated CEFR Vocabulary (300 → 480 Unique Words across 16 Topics)
+- Expanded `BuiltInVocabulary` with 6 new everyday & CEFR A1–C1 topics (**Nature**, **Home**, **School**, **Health**, **Sports**, **Clothes**), each containing 10 Easy (A1–A2), 10 Medium (B1–B2), and 10 Hard (C1) entries with natural Vietnamese meanings, IPA, and authentic English example sentences — **480 unique words** with **480/480 explicit visual mappings** (0 fallbacks, 0 duplicates).
+
+### 🌐 Product Landing Page UX & Copy Polish (`landing/`)
+- **Fixed Mobile Scroll Lock**: Changed `.phone-showcase` and `.mini-wheel` from `touch-action: none` to `touch-action: pan-y` and skipped pointer capture on touch inputs so vertical page scrolling over the interactive mini-game preview works effortlessly while preserving tap-to-connect on mobile and click-drag on desktop.
+- **Honest Web Copy**: Removed `"Demo"` labels from all Web CTAs/navigation/footer links (VI + EN) and added clear, transparent notes comparing the Web version against the native Android App (blur intensity, haptics, mic/TTS browser dependency, offline play).
+
+---
+
 ## [v1.1.5] — 2026-12-23 (Third-Party In-App Browser URL & Route Overlap Fix)
 
 ### 🛡️ Fixed Messenger / Zalo In-App Browser Launch Overlap

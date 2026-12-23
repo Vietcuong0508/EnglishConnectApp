@@ -1,23 +1,39 @@
 import 'package:flutter/material.dart';
 
-/// Represents a visual memory cue (expressive symbol + color palette) for a vocabulary word.
+/// Represents a visual memory cue (bespoke AI illustration or expressive symbol + color palette) for a vocabulary word.
 class WordVisual {
   final String symbol;
   final Color primaryColor;
   final Color secondaryColor;
   final bool isColorSwatch;
+  final String? assetPath;
 
   const WordVisual({
     required this.symbol,
     required this.primaryColor,
     required this.secondaryColor,
     this.isColorSwatch = false,
+    this.assetPath,
   });
 }
 
-/// Maps all 300 built-in vocabulary words (plus smart fallbacks for custom words)
-/// to vivid associative imagery and color palettes to boost visual memory.
+/// Maps all 480 built-in vocabulary words (plus smart fallbacks for custom words)
+/// to vivid associative imagery, bespoke AI flashcards, and color palettes to boost visual memory.
 class WordVisualHelper {
+  /// Returns true when [word] has an explicit curated visual entry (not a generic fallback).
+  static bool hasExactVisual(String word) =>
+      _exactVisuals.containsKey(word.trim().toLowerCase());
+
+  /// Returns true when [word] has a bespoke studio AI flashcard illustration bundled in assets.
+  static bool hasAiIllustration(String word) =>
+      _exactVisuals[word.trim().toLowerCase()]?.assetPath != null;
+
+  /// All built-in word keys that ship with a dedicated studio AI flashcard illustration.
+  static Set<String> get aiIllustratedWords => {
+    for (final entry in _exactVisuals.entries)
+      if (entry.value.assetPath != null) entry.key,
+  };
+
   static WordVisual forWord(String word, {String? meaning}) {
     final key = word.trim().toLowerCase();
     final exact = _exactVisuals[key];
@@ -92,10 +108,11 @@ class WordVisualHelper {
     return fallbacks[hash.abs() % fallbacks.length];
   }
 
-  static WordVisual _animal(String emoji) => WordVisual(
+  static WordVisual _animal(String emoji, {String? asset}) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFFF59E0B),
     secondaryColor: const Color(0xFFEA580C),
+    assetPath: asset,
   );
 
   static WordVisual _swatch(Color hex, [String emoji = '🎨']) => WordVisual(
@@ -115,16 +132,18 @@ class WordVisualHelper {
     )!,
   );
 
-  static WordVisual _food(String emoji) => WordVisual(
+  static WordVisual _food(String emoji, {String? asset}) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFFF97316),
     secondaryColor: const Color(0xFFDC2626),
+    assetPath: asset,
   );
 
-  static WordVisual _fruit(String emoji) => WordVisual(
+  static WordVisual _fruit(String emoji, {String? asset}) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFF22C55E),
     secondaryColor: const Color(0xFF16A34A),
+    assetPath: asset,
   );
 
   static WordVisual _job(String emoji) => WordVisual(
@@ -139,22 +158,61 @@ class WordVisualHelper {
     secondaryColor: const Color(0xFF4338CA),
   );
 
-  static WordVisual _travel(String emoji) => WordVisual(
+  static WordVisual _travel(String emoji, {String? asset}) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFF06B6D4),
     secondaryColor: const Color(0xFF0284C7),
+    assetPath: asset,
   );
 
-  static WordVisual _vehicle(String emoji) => WordVisual(
+  static WordVisual _vehicle(String emoji, {String? asset}) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFF0EA5E9),
     secondaryColor: const Color(0xFF2563EB),
+    assetPath: asset,
   );
 
   static WordVisual _verb(String emoji) => WordVisual(
     symbol: emoji,
     primaryColor: const Color(0xFF8B5CF6),
     secondaryColor: const Color(0xFF6D28D9),
+  );
+
+  static WordVisual _nature(String emoji, {String? asset}) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFF10B981),
+    secondaryColor: const Color(0xFF047857),
+    assetPath: asset,
+  );
+
+  static WordVisual _home(String emoji) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFFD97706),
+    secondaryColor: const Color(0xFFB45309),
+  );
+
+  static WordVisual _school(String emoji) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFF2563EB),
+    secondaryColor: const Color(0xFF1E40AF),
+  );
+
+  static WordVisual _health(String emoji) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFFEF4444),
+    secondaryColor: const Color(0xFFDC2626),
+  );
+
+  static WordVisual _sport(String emoji) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFF0EA5E9),
+    secondaryColor: const Color(0xFF0369A1),
+  );
+
+  static WordVisual _clothes(String emoji) => WordVisual(
+    symbol: emoji,
+    primaryColor: const Color(0xFFEC4899),
+    secondaryColor: const Color(0xFFBE185D),
   );
 
   static final Map<String, WordVisual> _exactVisuals = {
@@ -175,7 +233,7 @@ class WordVisualHelper {
     'turtle': _animal('🐢'),
     'parrot': _animal('🦜'),
     'spider': _animal('🕷️'),
-    'dolphin': _animal('🐬'),
+    'dolphin': _animal('🐬', asset: 'assets/images/words/dolphin.jpg'),
     'giraffe': _animal('🦒'),
     'penguin': _animal('🐧'),
     'cheetah': _animal('🐆'),
@@ -183,8 +241,8 @@ class WordVisualHelper {
     'squirrel': _animal('🐿️'),
     'kangaroo': _animal('🦘'),
     'crocodile': _animal('🐊'),
-    'flamingo': _animal('🦩'),
-    'chameleon': _animal('🦎'),
+    'flamingo': _animal('🦩', asset: 'assets/images/words/flamingo.jpg'),
+    'chameleon': _animal('🦎', asset: 'assets/images/words/chameleon.jpg'),
     'hedgehog': _animal('🦔'),
     'octopus': _animal('🐙'),
     'peacock': _animal('🦚'),
@@ -289,11 +347,11 @@ class WordVisualHelper {
     // 5. FRUITS (30)
     'pear': _fruit('🍐'),
     'plum': _fruit('🫐'),
-    'lime': _fruit('🍋'),
+    'lime': _fruit('🍋‍🟩'),
     'kiwi': _fruit('🥝'),
     'date': _fruit('🌴'),
-    'fig': _fruit('🍈'),
-    'apple': _fruit('🍎'),
+    'fig': _fruit('🍐'),
+    'apple': _fruit('🍎', asset: 'assets/images/words/apple.jpg'),
     'mango': _fruit('🥭'),
     'peach': _fruit('🍑'),
     'grape': _fruit('🍇'),
@@ -307,16 +365,16 @@ class WordVisualHelper {
     'papaya': _fruit('🥭'),
     'lychee': _fruit('🍒'),
     'pomelo': _fruit('🍊'),
-    'avocado': _fruit('🥑'),
+    'avocado': _fruit('🥑', asset: 'assets/images/words/avocado.jpg'),
     'apricot': _fruit('🍑'),
     'coconut': _fruit('🥥'),
-    'durian': _fruit('🍈'),
+    'durian': _fruit('🍈', asset: 'assets/images/words/durian.jpg'),
     'kumquat': _fruit('🍊'),
-    'pineapple': _fruit('🍍'),
+    'pineapple': _fruit('🍍', asset: 'assets/images/words/pineapple.jpg'),
     'blueberry': _fruit('🫐'),
     'raspberry': _fruit('🍓'),
     'tangerine': _fruit('🍊'),
-    'pomegranate': _fruit('🍎'),
+    'pomegranate': _fruit('🌺'),
 
     // 6. JOBS (30)
     'chef': _job('👨‍🍳'),
@@ -360,7 +418,7 @@ class WordVisualHelper {
     'file': _tech('📁'),
     'link': _tech('🔗'),
     'wifi': _tech('📶'),
-    'chip': _tech('🖥️'),
+    'chip': _tech('🎛️'),
     'cloud': _tech('☁️'),
     'email': _tech('📧'),
     'input': _tech('⌨️'),
@@ -409,7 +467,7 @@ class WordVisualHelper {
     'stadium': _travel('🏟️'),
     'museum': _travel('🏛️'),
     'embassy': _travel('🏢'),
-    'compass': _travel('🧭'),
+    'compass': _travel('🧭', asset: 'assets/images/words/compass.jpg'),
     'passport': _travel('🛂'),
     'luggage': _travel('🧳'),
     'horizon': _travel('🌅'),
@@ -443,8 +501,8 @@ class WordVisualHelper {
     'cruiser': _vehicle('🛳️'),
     'airship': _vehicle('🎈'),
     'ambulance': _vehicle('🚑'),
-    'submarine': _vehicle('🚤'),
-    'helicopter': _vehicle('🚁'),
+    'submarine': _vehicle('🚢', asset: 'assets/images/words/submarine.jpg'),
+    'helicopter': _vehicle('🚁', asset: 'assets/images/words/helicopter.jpg'),
 
     // 10. VERBS (30)
     'run': _verb('🏃'),
@@ -477,5 +535,197 @@ class WordVisualHelper {
     'explore': _verb('🧭'),
     'improve': _verb('📈'),
     'inspire': _verb('💡'),
+
+    // 11. NATURE (30)
+    'sun': _nature('☀️'),
+    'moon': _nature('🌕'),
+    'star': _nature('⭐'),
+    'rain': _nature('🌧️'),
+    'snow': _nature('❄️'),
+    'wind': _nature('💨'),
+    'tree': _nature('🌳'),
+    'leaf': _nature('🍃'),
+    'rock': _nature('🪨'),
+    'sand': _nature('🏖️'),
+    'river': _nature('🏞️'),
+    'ocean': _nature('🌊'),
+    'storm': _nature('⛈️'),
+    'earth': _nature('🌍'),
+    'plant': _nature('🪴'),
+    'grass': _nature('🌿'),
+    'flower': _nature('🌸'),
+    'forest': _nature('🌲'),
+    'desert': _nature('🏜️'),
+    'valley': _nature('⛰️'),
+    'volcano': _nature('🌋', asset: 'assets/images/words/volcano.jpg'),
+    'glacier': _nature('🧊'),
+    'canyon': _nature('🏔️'),
+    'meadow': _nature('🌼'),
+    'thunder': _nature('⚡'),
+    'rainbow': _nature('🌈'),
+    'eclipse': _nature('🌑'),
+    'monsoon': _nature('☔'),
+    'waterfall': _nature('💦'),
+    'atmosphere': _nature('🌌'),
+
+    // 12. HOME (30)
+    'bed': _home('🛏️'),
+    'cup': _home('☕'),
+    'key': _home('🔑'),
+    'rug': _home('🧶'),
+    'lamp': _home('💡'),
+    'door': _home('🚪'),
+    'desk': _home('🖥️'),
+    'sofa': _home('🛋️'),
+    'sink': _home('🚰'),
+    'wall': _home('🧱'),
+    'chair': _home('🪑'),
+    'table': _home('🪵'),
+    'clock': _home('🕰️'),
+    'shelf': _home('📚'),
+    'towel': _home('🧻'),
+    'spoon': _home('🥄'),
+    'plate': _home('🍽️'),
+    'knife': _home('🔪'),
+    'pillow': _home('🛌'),
+    'mirror': _home('🪞'),
+    'blanket': _home('🛏️'),
+    'curtain': _home('🪟'),
+    'kitchen': _home('🍳'),
+    'balcony': _home('🏡'),
+    'cabinet': _home('🗄️'),
+    'chimney': _home('🏠'),
+    'cushion': _home('🛋️'),
+    'lantern': _home('🏮'),
+    'wardrobe': _home('🚪'),
+    'furniture': _home('🪑'),
+
+    // 13. SCHOOL (30)
+    'pen': _school('🖊️'),
+    'book': _school('📘'),
+    'exam': _school('📝'),
+    'quiz': _school('❓'),
+    'note': _school('🗒️'),
+    'page': _school('📄'),
+    'math': _school('🧮'),
+    'rule': _school('📜'),
+    'glue': _school('🧴'),
+    'bell': _school('🔔'),
+    'class': _school('🏫'),
+    'board': _school('🧑‍🏫'),
+    'ruler': _school('📏'),
+    'grade': _school('💯'),
+    'study': _school('📖'),
+    'paper': _school('📃'),
+    'essay': _school('✍️'),
+    'pencil': _school('✏️'),
+    'lesson': _school('🎓'),
+    'campus': _school('🏛️'),
+    'library': _school('📚'),
+    'science': _school('🔬'),
+    'history': _school('🏺'),
+    'diploma': _school('🎓'),
+    'lecture': _school('🎙️'),
+    'grammar': _school('🔤'),
+    'notebook': _school('📓'),
+    'backpack': _school('🎒'),
+    'textbook': _school('📗'),
+    'scholarship': _school('🏅'),
+
+    // 14. HEALTH (30)
+    'eye': _health('👁️'),
+    'ear': _health('👂'),
+    'arm': _health('💪'),
+    'leg': _health('🦵'),
+    'hand': _health('✋'),
+    'foot': _health('🦶'),
+    'head': _health('🗣️'),
+    'skin': _health('🧴'),
+    'bone': _health('🦴'),
+    'rest': _health('😌'),
+    'heart': _health('❤️'),
+    'brain': _health('🧠'),
+    'tooth': _health('🦷'),
+    'blood': _health('🩸'),
+    'sleep': _health('😴'),
+    'fever': _health('🤒'),
+    'cough': _health('😷'),
+    'pulse': _health('💓'),
+    'muscle': _health('💪'),
+    'clinic': _health('🏥'),
+    'vitamin': _health('🍊'),
+    'therapy': _health('🧘'),
+    'allergy': _health('🤧'),
+    'symptom': _health('🩺'),
+    'hygiene': _health('🧼'),
+    'vaccine': _health('💉'),
+    'capsule': _health('💊'),
+    'medicine': _health('🩹'),
+    'exercise': _health('🏃'),
+    'nutrition': _health('🥗'),
+
+    // 15. SPORTS (30)
+    'ball': _sport('⚽'),
+    'goal': _sport('🥅'),
+    'race': _sport('🏁'),
+    'team': _sport('🤝'),
+    'kick': _sport('👟'),
+    'pass': _sport('🏀'),
+    'win': _sport('🥇'),
+    'golf': _sport('⛳'),
+    'yoga': _sport('🧘'),
+    'dive': _sport('🤿'),
+    'match': _sport('🏟️'),
+    'score': _sport('🔢'),
+    'track': _sport('🏃'),
+    'court': _sport('🎾'),
+    'medal': _sport('🏅'),
+    'chess': _sport('♟️'),
+    'skate': _sport('⛸️'),
+    'boxer': _sport('🥊'),
+    'tennis': _sport('🎾'),
+    'soccer': _sport('⚽'),
+    'archery': _sport('🏹'),
+    'cycling': _sport('🚴'),
+    'surfing': _sport('🏄'),
+    'rowing': _sport('🚣'),
+    'referee': _sport('📯'),
+    'trophy': _sport('🏆'),
+    'marathon': _sport('🎽'),
+    'champion': _sport('👑'),
+    'badminton': _sport('🏸'),
+    'volleyball': _sport('🏐'),
+
+    // 16. CLOTHES (30)
+    'hat': _clothes('👒'),
+    'cap': _clothes('🧢'),
+    'tie': _clothes('👔'),
+    'belt': _clothes('👖'),
+    'coat': _clothes('🧥'),
+    'shoe': _clothes('👞'),
+    'sock': _clothes('🧦'),
+    'suit': _clothes('🤵'),
+    'ring': _clothes('💍'),
+    'vest': _clothes('🦺'),
+    'shirt': _clothes('👕'),
+    'pants': _clothes('👖'),
+    'dress': _clothes('👗'),
+    'skirt': _clothes('👚'),
+    'scarf': _clothes('🧣'),
+    'glove': _clothes('🧤'),
+    'boots': _clothes('🥾'),
+    'jeans': _clothes('👖'),
+    'watch': _clothes('⌚'),
+    'jacket': _clothes('🧥'),
+    'sweater': _clothes('🧶'),
+    'uniform': _clothes('🥋'),
+    'pajamas': _clothes('🛌'),
+    'sandals': _clothes('🩴'),
+    'earring': _clothes('💎'),
+    'sneaker': _clothes('👟'),
+    'slipper': _clothes('🥿'),
+    'necklace': _clothes('📿'),
+    'umbrella': _clothes('☂️'),
+    'cardigan': _clothes('🧥'),
   };
 }

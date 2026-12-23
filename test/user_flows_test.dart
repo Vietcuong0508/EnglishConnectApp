@@ -143,7 +143,7 @@ void main() {
       // Step 1 -> Step 2
       await tester.tap(find.byType(ElevatedButton));
       await tester.pumpAndSettle();
-      expect(find.text('What is this?'), findsOneWidget);
+      expect(find.text('What is this called?'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Step 2 -> Step 3 (Avatar & Nickname setup)

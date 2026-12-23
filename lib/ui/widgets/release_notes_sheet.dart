@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.1.5 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.0 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.1.5';
+  static const String currentVersion = 'v1.2.0';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,16 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🛡️ Sửa lỗi mở link từ Messenger / Zalo bị đè hướng dẫn (Mới v1.1.5)',
+                '🔥 Trend TikTok "What is this called?", Ảnh AI & 480 Từ CEFR (Mới v1.2.0)',
+                [
+                  'Đổi tên & làm mới chế độ phát âm theo trend hot TikTok "What is this called?" kèm huy hiệu 🔥 TREND TIKTOK, giọng hỏi/đáp chuẩn ("What is this called?" → "It is called...") và chấm điểm câu trả lời tự nhiên.',
+                  'Bổ sung bộ 11 ảnh minh họa AI 3D sắc nét sát từng nghĩa từ (apple, avocado, pineapple, durian, submarine, helicopter, compass, volcano, dolphin, flamingo, chameleon) và ưu tiên hiển thị ngay đầu màn chơi.',
+                  'Mở rộng kho từ vựng chuẩn CEFR A1–C1 từ 300 lên 480 từ duy nhất qua 16 chủ đề (thêm Nature, Home, School, Health, Sports, Clothes) với 100% hình ảnh liên tưởng sát nghĩa, IPA & câu ví dụ.',
+                  'Tối ưu trang giới thiệu sản phẩm: sửa lỗi chặn cuộn trang ở khung chơi thử trên điện thoại, bỏ chữ Demo ở nút bản Web và thêm ghi chú minh bạch trải nghiệm Web so với App Android.',
+                ],
+              ),
+              (
+                '🛡️ Sửa lỗi mở link từ Messenger / Zalo bị đè hướng dẫn (v1.1.5)',
                 [
                   'Chuẩn hóa đường dẫn URL chứa tham số theo dõi từ app thứ 3 (?fbclid=..., ?zarsrc=..., ?utm_...) trong AppRouter và bổ sung onGenerateInitialRoutes luôn tạo duy nhất 1 màn khởi đầu — chấm dứt lỗi HomeScreen & hướng dẫn Spotlight bật trước SplashScreen rồi đè lên màn Chào người mới.',
                   'Khóa an toàn ModalRoute.isCurrent trên SplashScreen, HomeScreen, GameScreen và dùng pushNamedAndRemoveUntil để ngăn tuyệt đối việc chồng đè màn hình.',
@@ -99,7 +108,16 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🛡️ Fixed Messenger / Zalo In-App Browser Overlay Bug (New v1.1.5)',
+                '🔥 Viral "What is this called?" Mode, AI Art & 480 CEFR Words (New v1.2.0)',
+                [
+                  'Rebranded the voice speaking mode to the viral TikTok "What is this called?" trend with a 🔥 TREND TIKTOK badge, spoken "What is this called?" / "It is called..." prompts, and natural phrase scoring.',
+                  'Added 11 studio-grade meaning-accurate 3D AI flashcard illustrations (apple, avocado, pineapple, durian, submarine, helicopter, compass, volcano, dolphin, flamingo, chameleon) prioritized first in speaking sessions.',
+                  'Expanded BuiltInVocabulary from 300 to 480 unique CEFR A1–C1 words across 16 topics (+Nature, Home, School, Health, Sports, Clothes) with 100% explicit visual mapping, IPA, and natural example sentences.',
+                  'Polished the Product Landing Page: fixed blocked vertical scrolling on the mobile mini-game preview, removed "Demo" from Web CTAs, and added a transparent Web vs Android App experience note.',
+                ],
+              ),
+              (
+                '🛡️ Fixed Messenger / Zalo In-App Browser Overlay Bug (v1.1.5)',
                 [
                   'Normalized third-party tracking URLs (?fbclid=..., ?zarsrc=..., ?utm_...) in AppRouter and added onGenerateInitialRoutes returning a single root route — preventing HomeScreen & CoachMarkOverlay from appearing ahead of SplashScreen or overlapping OnboardingScreen.',
                   'Added strict ModalRoute.isCurrent guards on SplashScreen, HomeScreen, and GameScreen plus pushNamedAndRemoveUntil clean stack transitions.',

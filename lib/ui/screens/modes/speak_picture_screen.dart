@@ -128,11 +128,26 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
     if (!mounted) return;
     _pool = pool;
-    final shuffled = List<WordModel>.from(pool)..shuffle(_random);
-    _questions = shuffled.take(_totalQuestions).toList();
+    final aiWords =
+        pool
+            .where((w) => WordVisualHelper.hasAiIllustration(w.word))
+            .toList()
+          ..shuffle(_random);
+    final otherWords =
+        pool
+            .where((w) => !WordVisualHelper.hasAiIllustration(w.word))
+            .toList()
+          ..shuffle(_random);
+    // Surface up to 4 studio AI flashcards first so learners experience crisp meaning-accurate art immediately
+    final prioritized = [
+      ...aiWords.take(4),
+      ...otherWords,
+      ...aiWords.skip(4),
+    ];
+    _questions = prioritized.take(_totalQuestions).toList();
     _prepareQuickChoices();
     setState(() => _isLoading = false);
-    _speakText('What is this?');
+    _speakText('What is this called?');
   }
 
   void _prepareQuickChoices() {
@@ -255,7 +270,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
         _earnedXp += xp;
       });
       if (GameSettingsService.instance.autoPronounce) {
-        _speakText('It is ${target.word}!');
+        _speakText('It is called ${target.word}!');
       }
     } else {
       _playFeedback(false);
@@ -277,7 +292,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
       _lastAccuracy = null;
       _prepareQuickChoices();
     });
-    _speakText('What is this?');
+    _speakText('What is this called?');
   }
 
   Future<void> _finishSession() async {
@@ -438,10 +453,35 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                     ),
                     child: Column(
                       children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.pink.shade600,
+                                Colors.deepOrange.shade500,
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            '🔥 TREND TIKTOK',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.7,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         // Question pill with speaker
                         InkWell(
                           borderRadius: BorderRadius.circular(20),
-                          onTap: () => _speakText('What is this?'),
+                          onTap: () => _speakText('What is this called?'),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,

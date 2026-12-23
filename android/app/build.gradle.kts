@@ -39,8 +39,8 @@ android {
         applicationId = dotenv.getProperty("APP_ID") ?: "com.tvc.english_connect"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
-        versionCode = dotenv.getProperty("VER_CODE")?.toIntOrNull() ?: 7
-        versionName = dotenv.getProperty("VER_NAME") ?: "1.1.5"
+        versionCode = dotenv.getProperty("VER_CODE")?.toIntOrNull() ?: 8
+        versionName = dotenv.getProperty("VER_NAME") ?: "1.2.0"
     }
 
     signingConfigs {

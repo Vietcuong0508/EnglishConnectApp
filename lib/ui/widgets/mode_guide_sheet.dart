@@ -484,7 +484,7 @@ class _ModeGuideContent extends StatelessWidget {
           spacing: 8,
           runSpacing: 6,
           children: [
-            _miniPill('🍎 What is this?', Colors.pink.shade600),
+            _miniPill('🔥 What is this called?', Colors.pink.shade600),
             _miniPill('🎙️ "Apple"', Colors.purple.shade700),
             _miniPill('✅ 100%', Colors.green.shade700),
           ],

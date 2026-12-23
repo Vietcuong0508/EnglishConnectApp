@@ -116,6 +116,54 @@ class WordVisualCard extends StatelessWidget {
       );
     }
 
+    if (visual.assetPath != null) {
+      return Container(
+        width: dim,
+        height: dim,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(_radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              visual.primaryColor.withValues(alpha: 0.16),
+              visual.secondaryColor.withValues(alpha: 0.24),
+            ],
+          ),
+          border: Border.all(
+            color: visual.primaryColor.withValues(alpha: 0.45),
+            width: size == WordVisualSize.compact ? 1.4 : 2.0,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: visual.primaryColor.withValues(alpha: 0.22),
+              blurRadius: size == WordVisualSize.compact ? 4 : 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            (_radius - (size == WordVisualSize.compact ? 1.4 : 2.0)).clamp(4, 30),
+          ),
+          child: Image.asset(
+            visual.assetPath!,
+            width: dim,
+            height: dim,
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+            semanticLabel: word,
+            errorBuilder: (_, __, ___) => Center(
+              child: Text(
+                visual.symbol,
+                style: TextStyle(fontSize: _fontSize, height: 1.05),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: dim,
       height: dim,

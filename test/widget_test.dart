@@ -336,28 +336,48 @@ void main() {
   });
 
   group('CEFR Vocabulary dataset & difficulty scaling', () {
-    test('bundles 10 topics with 300 unique words split evenly across Easy/Medium/Hard', () async {
+    test('bundles 16 topics with 480 unique words split evenly across Easy/Medium/Hard & 100% explicit visuals', () async {
       final service = RandomWordService();
-      expect(RandomWordService.defaultTopicNames.length, 10);
+      expect(RandomWordService.defaultTopicNames.length, 16);
 
       final allWords = await service.getWordPool();
-      expect(allWords.length, 300);
+      expect(allWords.length, 480);
+
+      final uniqueKeys = allWords.map((w) => w.word.trim().toLowerCase()).toSet();
+      expect(uniqueKeys.length, 480);
 
       final easy = await service.getWordPool(difficulty: WordDifficulty.easy);
       final medium = await service.getWordPool(difficulty: WordDifficulty.medium);
       final hard = await service.getWordPool(difficulty: WordDifficulty.hard);
 
-      expect(easy.length, 100);
-      expect(medium.length, 100);
-      expect(hard.length, 100);
+      expect(easy.length, 160);
+      expect(medium.length, 160);
+      expect(hard.length, 160);
 
-      // Every word must have IPA, Vietnamese meaning, and an English example sentence.
+      // Every word must have IPA, Vietnamese meaning, an English example sentence, and an explicit visual mapping.
       for (final w in allWords) {
         expect(w.word.trim().isNotEmpty, isTrue);
         expect(w.pronunciation.trim().isNotEmpty, isTrue);
         expect(w.meaning.trim().isNotEmpty, isTrue);
         expect((w.example ?? '').trim().isNotEmpty, isTrue);
+        expect(
+          WordVisualHelper.hasExactVisual(w.word),
+          isTrue,
+          reason: 'Missing explicit visual cue for ${w.word}',
+        );
       }
+
+      // Verify bespoke meaning-accurate AI flashcard illustrations are wired cleanly
+      expect(WordVisualHelper.aiIllustratedWords.length, 11);
+      expect(WordVisualHelper.hasAiIllustration('Durian'), isTrue);
+      expect(WordVisualHelper.forWord('Durian').assetPath, 'assets/images/words/durian.jpg');
+      expect(WordVisualHelper.hasAiIllustration('Volcano'), isTrue);
+      expect(WordVisualHelper.forWord('Submarine').assetPath, 'assets/images/words/submarine.jpg');
+
+      // Verify TikTok "What is this called?" natural spoken phrases score 100%
+      final spoken = evaluateSpokenAnswer("It's called a durian", 'Durian');
+      expect(spoken.passed, isTrue);
+      expect(spoken.scorePercent, 100);
     });
 
     test('awards higher XP for harder words', () async {

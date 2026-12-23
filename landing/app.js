@@ -25,22 +25,24 @@
       nav_features: 'Điểm nổi bật',
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
-      nav_play_demo: 'Chơi Demo',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.1.5',
+      nav_play_web: 'Chơi trên Web',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.0',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
-        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, Đọc theo hình “What is this?”, Đấu PK 1v1 đến Leo Tháp Boss — tất cả trong giao diện Liquid Glass 60fps mượt mà trên cả Web và Android.',
-      cta_web_demo: 'Chơi bản Web Demo ngay',
-      cta_download_apk: 'Tải App Android (APK v1.1.5)',
-      cta_download_apk_full: 'Tải APK v1.1.5 (33.5 MB)',
+        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1 mượt mà trên Web và Android.',
+      cta_web_play: 'Chơi bản Web ngay',
+      cta_download_apk: 'Tải App Android (APK v1.2.0)',
+      cta_download_apk_full: 'Tải APK v1.2.0 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
+      hero_web_note:
+        'ℹ️ Lưu ý: Một số trải nghiệm trên bản Web (độ mượt 60fps, kính mờ toàn phần, phản hồi micro/rung và chơi offline) có thể chưa tốt bằng bản App Android.',
       metric_modes: 'Chế độ chơi',
       metric_words: 'Từ CEFR A1–C1',
-      metric_tracks: 'Nhạc nền miễn phí',
+      metric_topics: 'Chủ đề sát nghĩa',
       metric_ads: 'Quảng cáo làm phiền',
       stage_try_label: 'Thử nối từ ngay tại đây',
-      mini_hint_tap: 'Chạm hoặc kéo qua các chữ cái theo thứ tự',
+      mini_hint_tap: 'Chạm từng chữ cái theo thứ tự (hoặc kéo bằng chuột)',
       mini_status_ready: 'Chọn từng chữ để ghép từ',
       mini_status_correct: 'Chính xác! +25 🪙',
       mini_status_wrong: 'Chưa đúng, thử lại nhé!',
@@ -48,8 +50,8 @@
       modes_kicker: 'KHÁM PHÁ HỆ SINH THÁI TRÒ CHƠI',
       modes_title: '10 chế độ chơi — không bao giờ nhàm chán',
       modes_desc:
-        'Từ nối chữ thư giãn, tìm từ 8×8 chuẩn Top Store, luyện đọc phát âm bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
-      mode_try_cta: 'Mở Web Demo chơi chế độ này →',
+        'Từ nối chữ thư giãn, tìm từ 8×8 chuẩn Top Store, bắt trend TikTok “What is this called?” bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
+      mode_try_cta: 'Mở bản Web chơi chế độ này →',
       pillars_kicker: 'CHĂM CHÚT TỪNG KHUNG HÌNH',
       pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
       pillars_desc:
@@ -57,12 +59,12 @@
       p1_title: 'Liquid Glass 60fps & Màn hình Loading 3 pha',
       p1_desc:
         'Hiệu ứng kính mờ trong suốt toàn ứng dụng (có thể bật/tắt tức thì trong Cài đặt), kết hợp thanh Bottom vuốt trượt và màn chắn Loading chờ tải xong hẳn mới hiện — mượt mà trên cả Web lẫn Android.',
-      p2_title: 'Hướng dẫn động Spotlight & Demo trực quan',
+      p2_title: 'Hướng dẫn động Spotlight & Minh họa AI sát nghĩa',
       p2_desc:
-        'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật trên màn hình, kèm hoạt ảnh ngón tay nối chữ C → A → T và mô phỏng vuốt thanh điều hướng sinh động.',
-      p3_title: 'Từ vựng CEFR A1–C1, Phát âm & Xếp hạng',
+        'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật, hoạt ảnh ngón tay nối chữ và bộ ảnh minh họa AI 3D sắc nét chuẩn từng từ vựng.',
+      p3_title: '480+ từ vựng CEFR A1–C1 & 16 chủ đề',
       p3_desc:
-        'Hơn 300 từ vựng chia cấp độ rõ ràng kèm hình ảnh liên tưởng, phát âm chuẩn bản xứ (tùy chỉnh tốc độ đọc), 4 bảng xếp hạng thành tích và kho chủ đề tự tạo miễn phí.',
+        'Kho 480 từ chuẩn nghĩa qua 16 chủ đề thiết yếu (Thiên nhiên, Nhà cửa, Trường học, Sức khỏe, Thể thao, Trang phục…), kèm phiên âm IPA, câu ví dụ thực tế và phát âm bản xứ.',
       music_kicker: 'ÂM THANH TRUYỀN CẢM HỨNG',
       music_title: 'Nghe thử ngay 8 bản nhạc nền không bản quyền',
       music_desc:
@@ -77,58 +79,62 @@
       dl_desc:
         'Hoàn toàn miễn phí, không cần tạo tài khoản phức tạp, không quảng cáo chen ngang. Chọn cách trải nghiệm thuận tiện nhất cho thiết bị của bạn.',
       dl_web_tag: 'CHƠI TỨC THÌ · MỌI THIẾT BỊ',
-      dl_web_title: 'Bản Web Demo trực tuyến',
+      dl_web_title: 'Bản Web trực tuyến',
       dl_web_desc:
         'Mở trực tiếp trên Safari (iPhone/iPad), Chrome (Android) hoặc máy tính mà không cần tải file cài đặt.',
-      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 8 bản nhạc & Spotlight hướng dẫn',
+      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 480+ từ CEFR & 8 bản nhạc nền',
       dl_web_s2: 'Tối ưu mở link từ Messenger, Zalo & trình duyệt di động',
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
-      dl_apk_tag: 'ANDROID RELEASE · v1.1.5+7',
+      dl_web_caveat:
+        '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.0+8',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
-        'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics) và chơi offline mọi lúc.',
-      dl_apk_s1: 'Dung lượng gọn 33.5 MB · Kiến trúc ARM64 chuẩn phát hành',
+        'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
+      dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 480 từ vựng & ảnh AI offline',
       dl_apk_s2: 'Hiệu ứng Liquid Glass full-blur & nền động Big Ben Rive',
       dl_apk_s3: 'Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%',
       dl_apk_note:
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_120:
+        'Mở rộng 480 từ CEFR (16 chủ đề), ảnh minh họa AI sát nghĩa & nâng cấp chế độ trend TikTok “What is this called?”.',
       rel_115:
         'Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).',
       rel_114:
         'Tải trước nền động Big Ben ngay từ Splash Screen và thêm Loading mượt cho mọi Popup.',
       rel_113:
         'Cơ chế màn chắn Loading 3 pha chờ tải xong hẳn mới hiện & tối ưu GPU kính mờ trên Web.',
-      rel_111:
-        'Ra mắt Hướng dẫn động Spotlight soi từng nút thật cùng hoạt ảnh nối chữ & vuốt thanh Bottom.',
-      footer_demo: 'Web Demo',
-      footer_apk: 'Tải APK v1.1.5',
+      footer_web: 'Bản Web',
+      footer_apk: 'Tải APK v1.2.0',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
-      toast_copied: 'Đã sao chép link Web Demo — sẵn sàng chia sẻ!',
+      toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
     },
     en: {
       nav_modes: '10 Modes',
       nav_features: 'Highlights',
       nav_music: 'Soundtrack',
       nav_download: 'Download',
-      nav_play_demo: 'Play Demo',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.1.5',
+      nav_play_web: 'Play on Web',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.0',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
-        'Ten handcrafted game modes — from Classic Word Connect, “What is this?” voice speaking, and 1v1 PK Arena to Boss Rush Tower — wrapped in a silky 60fps Liquid Glass UI for Web and Android.',
-      cta_web_demo: 'Launch Live Web Demo',
-      cta_download_apk: 'Download Android APK (v1.1.5)',
-      cta_download_apk_full: 'Download APK v1.1.5 (33.5 MB)',
-      cta_copy_link: 'Copy Demo Link',
+        'Ten handcrafted game modes — from Classic Word Connect, the viral TikTok “What is this called?” speaking trend with studio AI illustrations, and 1v1 PK Arena to Boss Rush Tower — 480+ CEFR A1–C1 words on Web & Android.',
+      cta_web_play: 'Play Web Version',
+      cta_download_apk: 'Download Android APK (v1.2.0)',
+      cta_download_apk_full: 'Download APK v1.2.0 (ARM64)',
+      cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
+      hero_web_note:
+        'ℹ️ Note: Some experiences on the Web version (60fps full-blur Liquid Glass, microphone/TTS response, haptics & offline play) may not feel as smooth as the native Android App.',
       metric_modes: 'Game Modes',
       metric_words: 'CEFR A1–C1 Words',
-      metric_tracks: 'Royalty-Free Tracks',
+      metric_topics: 'Curated Topics',
       metric_ads: 'Intrusive Ads',
       stage_try_label: 'Try connecting letters right here',
-      mini_hint_tap: 'Tap or drag across letters in order',
+      mini_hint_tap: 'Tap letters in order (or drag with a mouse)',
       mini_status_ready: 'Select letters to spell the word',
       mini_status_correct: 'Spot on! +25 🪙',
       mini_status_wrong: 'Not quite — try again!',
@@ -136,8 +142,8 @@
       modes_kicker: 'EXPLORE THE GAME SUITE',
       modes_title: '10 distinct modes — zero repetition',
       modes_desc:
-        'Switch effortlessly between relaxing word wheels, top-store 8×8 Word Search, microphone pronunciation scoring, 10-stage Boss Rush, and 1v1 PK duels.',
-      mode_try_cta: 'Play this mode in Web Demo →',
+        'Switch effortlessly between relaxing word wheels, top-store 8×8 Word Search, the viral TikTok “What is this called?” voice challenge, 10-stage Boss Rush, and 1v1 PK duels.',
+      mode_try_cta: 'Play this mode on Web →',
       pillars_kicker: 'ENGINEERED FOR DELIGHT',
       pillars_title: 'Crafted like a flagship store title',
       pillars_desc:
@@ -145,12 +151,12 @@
       p1_title: '60fps Liquid Glass & 3-Phase Loading Screens',
       p1_desc:
         'App-wide frosted Liquid Glass surfaces with an instant ON/OFF toggle in Settings, a gliding swipeable bottom dock, and post-load curtains that eliminate transition stutter.',
-      p2_title: 'Animated Spotlight Tour & Live Play Demos',
+      p2_title: 'Animated Spotlight Tour & Meaning-Accurate AI Art',
       p2_desc:
-        'New players are greeted with an interactive spotlight pointing to each real control alongside animated finger demos showing how to connect letters and swipe the dock.',
-      p3_title: 'CEFR A1–C1 Vocabulary, Speech & Leaderboards',
+        'New players are guided step by step with live spotlight pointers, animated finger guides, and custom 3D studio AI flashcard illustrations matched tightly to each word.',
+      p3_title: '480+ CEFR A1–C1 Words across 16 Topics',
       p3_desc:
-        'Over 300 graded vocabulary words paired with visual cues, adjustable native TTS pronunciation, 4 competitive leaderboards, and custom offline topics.',
+        'Curated vocabulary covering Nature, Home, School, Health, Sports, Clothes, Travel & more — complete with IPA, natural example sentences, and adjustable native TTS.',
       music_kicker: 'CURATED SOUNDTRACK',
       music_title: 'Preview all 8 built-in royalty-free tracks',
       music_desc:
@@ -165,36 +171,38 @@
       dl_desc:
         'Completely free, zero sign-up walls, and zero ad clutter. Pick the experience that fits your device best.',
       dl_web_tag: 'INSTANT PLAY · ANY DEVICE',
-      dl_web_title: 'Live Web Demo (PWA)',
+      dl_web_title: 'Web Version (Browser)',
       dl_web_desc:
         'Runs directly in Safari (iOS), Chrome (Android), and desktop browsers with zero installation required.',
-      dl_web_s1: 'All 10 game modes, 8 BGM tracks & Spotlight walkthroughs',
+      dl_web_s1: 'All 10 game modes, 480+ CEFR words & 8 BGM tracks',
       dl_web_s2: 'Tested cleanly inside Messenger, Zalo & mobile browsers',
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
-      dl_apk_tag: 'ANDROID RELEASE · v1.1.5+7',
+      dl_web_caveat:
+        '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.0+8',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
-        'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, and offline play anywhere.',
-      dl_apk_s1: 'Compact 33.5 MB · Production ARM64 architecture',
+        'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
+      dl_apk_s1: 'Native ARM64 release · 480 CEFR words & offline AI flashcards',
       dl_apk_s2: 'Full-radius Liquid Glass blur & animated Big Ben Rive stage',
       dl_apk_s3: 'Fast native TTS speech & 100% local privacy-first storage',
       dl_apk_note:
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_120:
+        'Expanded to 480 CEFR words (16 topics), meaning-accurate AI flashcards & viral TikTok “What is this called?” mode.',
       rel_115:
         'Fixed Messenger/Zalo in-app browser query routing (?fbclid, ?zarsrc) preventing Splash/Onboarding overlap.',
       rel_114:
         'Preloaded Home Big Ben Rive animation during Splash and added SmoothSheetShell curtains to all popups.',
       rel_113:
         '3-phase post-load route curtain & CanvasKit WebGL Liquid Glass blur optimization.',
-      rel_111:
-        'Launched Interactive Spotlight Coach-Marks with animated Word Connect & Swipe Dock demos.',
-      footer_demo: 'Web Demo',
-      footer_apk: 'Download APK v1.1.5',
+      footer_web: 'Web App',
+      footer_apk: 'Download APK v1.2.0',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
-      toast_copied: 'Web Demo URL copied — ready to share!',
+      toast_copied: 'Web link copied — ready to share!',
     },
   };
 
@@ -240,34 +248,37 @@
     {
       id: 'speak',
       emoji: '🎙️',
-      short: { vi: 'What is this?', en: 'What is this?' },
-      tag: { vi: 'LUYỆN PHÁT ÂM', en: 'VOICE SPEAKING' },
-      cefr: 'A1 – B2',
-      title: { vi: 'Đọc theo hình · “What is this?”', en: 'Speak & Picture · “What is this?”' },
+      short: { vi: 'What is this called?', en: 'What is this called?' },
+      tag: { vi: '🔥 TREND TIKTOK', en: '🔥 TIKTOK TREND' },
+      cefr: 'A1 – C1',
+      title: {
+        vi: 'What is this called? · Trend TikTok',
+        en: 'What is this called? · TikTok Trend',
+      },
       desc: {
-        vi: 'Nhìn hình ảnh liên tưởng sống động, nghe câu hỏi “What is this?” và đọc to đáp án bằng micro để hệ thống chấm điểm độ chính xác phát âm tức thì.',
-        en: 'Look at the visual cue, hear “What is this?”, and speak your answer aloud to get instant pronunciation accuracy feedback.',
+        vi: 'Bắt trend tiếng Anh gây sốt TikTok: nhìn ảnh minh họa AI sắc nét sát nghĩa, nghe câu hỏi “What is this called?” và nói nhanh câu trả lời bằng micro để chấm điểm phát âm tức thì.',
+        en: 'Ride the viral TikTok English trend: view crisp meaning-accurate AI art, hear “What is this called?”, and speak your answer aloud for instant pronunciation accuracy scoring.',
       },
       points: {
         vi: [
-          'Chấm điểm phát âm theo câu tự nhiên (“It is an apple” hoặc “Apple”)',
-          'Tự tạm dừng nhạc nền khi bật micro để nhận giọng trong trẻo',
-          'Hỗ trợ nghe đọc mẫu chậm 0.6x & chế độ luyện gõ khi không có mic',
+          'Nhận diện tự nhiên câu trả lời trend (“It’s called an apple” hoặc “Apple”)',
+          'Ưu tiên bộ thẻ ảnh minh họa AI 3D sắc nét & tự dừng nhạc nền khi bật micro',
+          'Hỗ trợ nghe đọc mẫu chậm 0.6x & chế độ chạm/gõ khi ở nơi yên tĩnh',
         ],
         en: [
-          'Scores both full phrases (“It is an apple”) and single words',
-          'Automatically pauses BGM during microphone capture',
-          'Includes 0.6x slow sample audio & fallback quick-pick mode',
+          'Scores natural trend phrases (“It’s called an apple”) and single words',
+          'Prioritizes studio AI flashcards & auto-pauses BGM while listening',
+          'Includes 0.6x slow sample audio & quiet-room quick-pick fallback',
         ],
       },
       chips: [
-        { text: '🍎 What is this?', cls: '' },
-        { text: '🎙️ "Apple"', cls: 'accent' },
+        { text: '🔥 What is this called?', cls: '' },
+        { text: '🎙️ "It\'s called a durian"', cls: 'accent' },
         { text: '✅ 100%', cls: 'teal' },
       ],
       caption: {
-        vi: 'Phản xạ nói tiếng Anh tự nhiên qua hình ảnh thay vì học vẹt.',
-        en: 'Build natural spoken reflexes directly from visual association.',
+        vi: 'Bắt nhịp trend nói tiếng Anh siêu cuốn — nhìn ảnh bật phản xạ ngay lập tức.',
+        en: 'Viral speaking rhythm that turns vivid imagery into instant spoken recall.',
       },
     },
     {
@@ -285,12 +296,12 @@
         vi: [
           'Kéo đường sáng nối chữ mượt mà hoặc chạm chọn từng chữ linh hoạt',
           'Đầy đủ trợ giúp: Gợi ý chữ 💡, Phát âm 🔊, Đảo chữ 🔀, Xóa nhanh ⌫',
-          'Chơi theo 10 chủ đề tích hợp hoặc bộ từ vựng do chính bạn tự tạo',
+          'Chơi theo 16 chủ đề tích hợp hoặc bộ từ vựng do chính bạn tự tạo',
         ],
         en: [
           'Supports both smooth drag-connect and effortless single-tap selection',
           'Instant Hint 💡, Pronounce 🔊, Shuffle 🔀, and Clear ⌫ tools',
-          'Play 10 built-in topics or your own custom vocabulary decks',
+          'Play 16 built-in topics or your own custom vocabulary decks',
         ],
       },
       chips: [
@@ -843,6 +854,8 @@
     let dragged = false;
     let downX = 0;
     let downY = 0;
+    let pointerType = 'mouse';
+    let scrollMoved = false;
 
     wheel.addEventListener('pointerdown', (e) => {
       if (isSolvedLock) return;
@@ -851,14 +864,28 @@
       downTile = hit.index;
       downX = e.clientX;
       downY = e.clientY;
+      pointerType = e.pointerType || 'mouse';
       dragged = false;
+      scrollMoved = false;
       isDragging = false;
-      wheel.setPointerCapture?.(e.pointerId);
+      // Only capture fine mouse pointers for click-drag; on touch devices let
+      // vertical page scrolling remain completely unobstructed.
+      if (pointerType === 'mouse') {
+        wheel.setPointerCapture?.(e.pointerId);
+      }
     });
 
     wheel.addEventListener('pointermove', (e) => {
       if (downTile < 0 || isSolvedLock) return;
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (pointerType !== 'mouse') {
+        // Touch finger moved -> treat as page scroll rather than locking the wheel
+        if (dist > 10) {
+          scrollMoved = true;
+          downTile = -1;
+        }
+        return;
+      }
       const hit = hitTile(e.clientX, e.clientY);
       if (!dragged && dist > 10) {
         dragged = true;
@@ -878,7 +905,14 @@
     function finishPointer() {
       if (downTile < 0) return;
       const tapped = downTile;
+      const wasScroll = scrollMoved;
       downTile = -1;
+      scrollMoved = false;
+      if (wasScroll) {
+        isDragging = false;
+        dragged = false;
+        return;
+      }
       if (dragged) {
         isDragging = false;
         pointerPos = null;
@@ -897,6 +931,7 @@
     wheel.addEventListener('pointercancel', () => {
       downTile = -1;
       dragged = false;
+      scrollMoved = false;
       isDragging = false;
       pointerPos = null;
       renderWheelPath();
