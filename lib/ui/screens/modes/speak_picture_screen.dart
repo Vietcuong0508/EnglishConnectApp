@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -10,7 +9,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -34,7 +32,6 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
   final SpeechRecognitionService _speech = SpeechRecognitionService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   final TextEditingController _typeController = TextEditingController();
 
@@ -70,18 +67,28 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+    );
     _leftConfetti = ConfettiController(duration: const Duration(seconds: 2));
     _rightConfetti = ConfettiController(duration: const Duration(seconds: 2));
     _startSession();
+  }
+
+  void _setListeningState(bool listening) {
+    if (listening) {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    } else {
+      _pulseController.stop();
+      _pulseController.reset();
+    }
   }
 
   @override
   void dispose() {
     _speech.dispose();
     _pulseController.dispose();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _tts.stop().catchError((_) => null);
     _typeController.dispose();
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -90,6 +97,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
   Future<void> _startSession() async {
     _speech.stop();
+    _setListeningState(false);
     setState(() {
       _isLoading = true;
       _isFinished = false;
@@ -152,29 +160,15 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   Future<void> _toggleMic() async {
     if (_roundPassed || _currentWord == null) return;
     if (_isListening) {
       _speech.stop();
+      _setListeningState(false);
       setState(() => _isListening = false);
       return;
     }
@@ -185,6 +179,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     }
 
     await _tts.stop();
+    _setListeningState(true);
     setState(() {
       _isListening = true;
       _spokenTranscript = '';
@@ -202,6 +197,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
       },
       onError: (code) {
         if (!mounted) return;
+        _setListeningState(false);
         setState(() {
           _isListening = false;
           if (code == 'not-allowed' ||
@@ -214,6 +210,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
       onDone: () {
         if (!mounted) return;
         final pending = _spokenTranscript.trim();
+        _setListeningState(false);
         setState(() => _isListening = false);
         if (!_roundPassed && _lastAccuracy == null && pending.isNotEmpty) {
           _evaluateInput(pending, viaVoice: true);
@@ -234,6 +231,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
     if (result.passed) {
       _speech.stop();
+      _setListeningState(false);
       _playFeedback(true);
       final xp =
           viaVoice
@@ -448,12 +446,16 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                                   size: 20,
                                 ),
                                 const SizedBox(width: 8),
-                                Text(
-                                  Strings.whatIsThisQuestion,
-                                  style: TextStyle(
-                                    fontSize: ui.fontSize(20),
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.pink.shade800,
+                                Flexible(
+                                  child: Text(
+                                    Strings.whatIsThisQuestion,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: ui.fontSize(20),
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.pink.shade800,
+                                    ),
                                   ),
                                 ),
                               ],

@@ -14,70 +14,86 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
+  bool _isBusy = false;
+
+  void _showSnack(String message, {Color? bg}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..removeCurrentSnackBar()
+      ..showSnackBar(SnackBar(backgroundColor: bg, content: Text(message)));
+  }
+
   Future<void> _watchRewardedAd(ThemeColors theme) async {
+    if (_isBusy) return;
     final econ = MonetizationService.instance;
     if (econ.remainingRewardedAdsToday <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(Strings.adDailyLimitReached)),
-      );
+      _showSnack(Strings.adDailyLimitReached);
       return;
     }
 
-    // Simulated 3-second rewarded ad countdown dialog (swap with AdMob SDK at release)
-    final completed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _SimulatedRewardedAdDialog(theme: theme),
-    );
+    _isBusy = true;
+    try {
+      // Simulated 3-second rewarded ad countdown dialog (swap with AdMob SDK at release)
+      final completed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _SimulatedRewardedAdDialog(theme: theme),
+      );
 
-    if (completed == true && mounted) {
-      final ok = await econ.claimRewardedAdCoins();
-      if (ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.green.shade700,
-            content: Text('🎉 ${Strings.adRewardClaimed}'),
-          ),
-        );
+      if (completed == true && mounted) {
+        final ok = await econ.claimRewardedAdCoins();
+        if (ok && mounted) {
+          _showSnack(
+            '🎉 ${Strings.adRewardClaimed}',
+            bg: Colors.green.shade700,
+          );
+        }
       }
+    } finally {
+      _isBusy = false;
     }
   }
 
   Future<void> _buyIap(String productId) async {
-    final ok = await MonetizationService.instance.purchaseProduct(productId);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: ok ? Colors.green.shade700 : Colors.red.shade600,
-        content: Text(ok ? '✅ ${Strings.purchaseSuccess}' : Strings.tryAgain),
-      ),
-    );
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      final ok = await MonetizationService.instance.purchaseProduct(productId);
+      _showSnack(
+        ok ? '✅ ${Strings.purchaseSuccess}' : Strings.tryAgain,
+        bg: ok ? Colors.green.shade700 : Colors.red.shade600,
+      );
+    } finally {
+      _isBusy = false;
+    }
   }
 
   Future<void> _buyHintPack() async {
-    final ok = await MonetizationService.instance.buyHintPackWithCoins();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: ok ? Colors.green.shade700 : Colors.orange.shade800,
-        content: Text(
-          ok ? '💡 ${Strings.purchaseSuccess}' : Strings.notEnoughCoins,
-        ),
-      ),
-    );
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      final ok = await MonetizationService.instance.buyHintPackWithCoins();
+      _showSnack(
+        ok ? '💡 ${Strings.purchaseSuccess}' : Strings.notEnoughCoins,
+        bg: ok ? Colors.green.shade700 : Colors.orange.shade800,
+      );
+    } finally {
+      _isBusy = false;
+    }
   }
 
   Future<void> _buyStreakFreeze() async {
-    final ok = await MonetizationService.instance.buyStreakFreezeWithCoins();
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: ok ? Colors.green.shade700 : Colors.orange.shade800,
-        content: Text(
-          ok ? '🛡️ ${Strings.purchaseSuccess}' : Strings.notEnoughCoins,
-        ),
-      ),
-    );
+    if (_isBusy) return;
+    _isBusy = true;
+    try {
+      final ok = await MonetizationService.instance.buyStreakFreezeWithCoins();
+      _showSnack(
+        ok ? '🛡️ ${Strings.purchaseSuccess}' : Strings.notEnoughCoins,
+        bg: ok ? Colors.green.shade700 : Colors.orange.shade800,
+      );
+    } finally {
+      _isBusy = false;
+    }
   }
 
   @override
@@ -116,23 +132,40 @@ class _ShopScreenState extends State<ShopScreen> {
                         ),
                       ),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          _walletItem('🪙', '${econ.coins}', Strings.coins, Colors.amber.shade800),
-                          _walletItem(
-                            '💡',
-                            econ.isPro ? '∞' : '${econ.hintTokens}',
-                            Strings.hints,
-                            Colors.indigo,
+                          Expanded(
+                            child: _walletItem(
+                              '🪙',
+                              '${econ.coins}',
+                              Strings.coins,
+                              Colors.amber.shade800,
+                            ),
                           ),
-                          _walletItem(
-                            '🛡️',
-                            '${econ.streakFreezes}',
-                            Strings.streakFreeze,
-                            Colors.teal.shade700,
+                          Expanded(
+                            child: _walletItem(
+                              '💡',
+                              econ.isPro ? '∞' : '${econ.hintTokens}',
+                              Strings.hints,
+                              Colors.indigo,
+                            ),
+                          ),
+                          Expanded(
+                            child: _walletItem(
+                              '🛡️',
+                              '${econ.streakFreezes}',
+                              Strings.streakFreeze,
+                              Colors.teal.shade700,
+                            ),
                           ),
                           if (econ.isPro)
-                            _walletItem('👑', 'PRO', 'VIP', Colors.purple.shade700),
+                            Expanded(
+                              child: _walletItem(
+                                '👑',
+                                'PRO',
+                                'VIP',
+                                Colors.purple.shade700,
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -346,6 +379,8 @@ class _ShopScreenState extends State<ShopScreen> {
         ),
         Text(
           label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(fontSize: 11, color: color.withValues(alpha: 0.78)),
         ),
       ],

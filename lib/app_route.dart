@@ -1,10 +1,10 @@
 import 'package:english_connect/core/enums/word_difficulty.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'ui/ui.dart';
 
 class RouteNames {
+  static const root = "/";
   static const tabbarView = "/tabbar";
   static const homeView = "/home";
   static const gameView = "/game";
@@ -43,119 +43,127 @@ class AppRouter {
     return null;
   }
 
+  /// Uses lightweight MaterialPageRoute (instead of CupertinoPageRoute) to:
+  /// 1) Prevent iOS/Web edge swipe-back from stealing drag gestures in GameScreen / WordSearch.
+  /// 2) Avoid heavy parallax blur/shadow compositing lag on mobile web browsers.
+  static PageRoute<dynamic> _buildRoute(
+    RouteSettings settings,
+    WidgetBuilder builder,
+  ) {
+    return MaterialPageRoute<dynamic>(
+      settings: settings,
+      builder: builder,
+    );
+  }
+
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
     final Object? arguments = settings.arguments;
     switch (settings.name) {
-      case RouteNames.tabbarView:
-        return CupertinoPageRoute(builder: (_) => const AppTabbarScreen());
+      case RouteNames.root:
       case RouteNames.homeView:
-        return CupertinoPageRoute(builder: (_) => const HomeScreen());
+        return _buildRoute(settings, (_) => const HomeScreen());
+      case RouteNames.tabbarView:
+        return _buildRoute(settings, (_) => const AppTabbarScreen());
       case RouteNames.gameView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => GameScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => GameScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.gameModesView:
-        return CupertinoPageRoute(builder: (_) => const GameModesScreen());
+        return _buildRoute(settings, (_) => const GameModesScreen());
       case RouteNames.speedBlitzView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => SpeedBlitzScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => SpeedBlitzScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.listeningView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => ListeningQuizScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => ListeningQuizScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.wordleView:
         final bool dailyMode =
             arguments is Map && arguments['dailyMode'] is bool
                 ? arguments['dailyMode'] as bool
                 : false;
-        return CupertinoPageRoute(
-          builder:
-              (_) => WordGuessScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-                dailyMode: dailyMode,
-              ),
+        return _buildRoute(
+          settings,
+          (_) => WordGuessScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+            dailyMode: dailyMode,
+          ),
         );
       case RouteNames.matchPairsView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => MatchPairsScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => MatchPairsScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.pkArenaView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => PkArenaScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => PkArenaScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.speakPictureView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => SpeakPictureScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => SpeakPictureScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.wordSearchView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => WordSearchScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => WordSearchScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.sentenceBuilderView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => SentenceBuilderScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => SentenceBuilderScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.bossRushView:
-        return CupertinoPageRoute(
-          builder:
-              (_) => BossRushScreen(
-                topicName: _extractTopicName(arguments),
-                difficulty: _extractDifficulty(arguments),
-              ),
+        return _buildRoute(
+          settings,
+          (_) => BossRushScreen(
+            topicName: _extractTopicName(arguments),
+            difficulty: _extractDifficulty(arguments),
+          ),
         );
       case RouteNames.leaderboardView:
-        return CupertinoPageRoute(builder: (_) => const LeaderboardScreen());
+        return _buildRoute(settings, (_) => const LeaderboardScreen());
       case RouteNames.shopView:
-        return CupertinoPageRoute(builder: (_) => const ShopScreen());
+        return _buildRoute(settings, (_) => const ShopScreen());
       case RouteNames.settingsView:
-        return CupertinoPageRoute(builder: (_) => const SettingsScreen());
+        return _buildRoute(settings, (_) => const SettingsScreen());
       case RouteNames.profileView:
-        return CupertinoPageRoute(builder: (_) => const ProfileScreen());
+        return _buildRoute(settings, (_) => const ProfileScreen());
       case RouteNames.topicView:
-        return CupertinoPageRoute(builder: (_) => const TopicScreen());
+        return _buildRoute(settings, (_) => const TopicScreen());
       default:
-        return CupertinoPageRoute(
-          builder:
-              (_) => Scaffold(
-                body: Center(
-                  child: Text('No route defined for ${settings.name}.'),
-                ),
-              ),
-        );
+        // Gracefully recover to HomeScreen instead of showing a dead-end error page.
+        return _buildRoute(settings, (_) => const HomeScreen());
     }
   }
 }

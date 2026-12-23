@@ -56,7 +56,8 @@ class EnglishConnectApp extends StatelessWidget {
         supportedLocales: context.supportedLocales,
         theme: createThemeFrom(themeColor),
         navigatorKey: GlobalKeys.appRootNavigatorKey,
-        initialRoute: RouteNames.homeView,
+        navigatorObservers: [GlobalKeys.routeObserver],
+        initialRoute: RouteNames.root,
         onGenerateRoute: AppRouter.onGenerateRoute,
       ),
     );

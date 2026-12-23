@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
@@ -8,7 +7,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -36,7 +34,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   final GlobalKey _gridKey = GlobalKey();
   late ConfettiController _leftConfetti;
@@ -62,8 +59,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   @override
   void dispose() {
-    _audioPlayer.dispose();
-    _tts.stop();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -110,23 +106,11 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.selectionClick();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(
+      correct: correct,
+      lightWrong: true,
+    );
   }
 
   GridCell? _cellFromLocal(Offset localPos, double boardExtent) {
@@ -298,13 +282,18 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          '🔍 ${Strings.wordsFoundLabel}: ${_foundWordColors.length}/${puzzle.placedWords.length}',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: theme.textColor,
+                        Flexible(
+                          child: Text(
+                            '🔍 ${Strings.wordsFoundLabel}: ${_foundWordColors.length}/${puzzle.placedWords.length}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: theme.textColor,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           '✨ +$_earnedXp XP',
                           style: TextStyle(
@@ -317,28 +306,33 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Interactive 8x8 Grid
+                  // Interactive 8x8 Grid (RepaintBoundary + deduplicated pan updates)
                   Center(
-                    child: GestureDetector(
-                      onPanStart: (details) {
-                        final cell = _cellFromLocal(
-                          details.localPosition,
-                          boardSide,
-                        );
-                        if (cell != null) {
-                          setState(() {
-                            _dragStart = cell;
-                            _activeSelection = [cell];
-                          });
-                        }
-                      },
-                      onPanUpdate: (details) {
-                        if (_dragStart == null) return;
-                        final cell = _cellFromLocal(
-                          details.localPosition,
-                          boardSide,
-                        );
-                        if (cell != null) {
+                    child: RepaintBoundary(
+                      child: GestureDetector(
+                        onPanStart: (details) {
+                          final cell = _cellFromLocal(
+                            details.localPosition,
+                            boardSide,
+                          );
+                          if (cell != null) {
+                            setState(() {
+                              _dragStart = cell;
+                              _activeSelection = [cell];
+                            });
+                          }
+                        },
+                        onPanUpdate: (details) {
+                          if (_dragStart == null) return;
+                          final cell = _cellFromLocal(
+                            details.localPosition,
+                            boardSide,
+                          );
+                          if (cell == null) return;
+                          if (_activeSelection.isNotEmpty &&
+                              _activeSelection.last == cell) {
+                            return;
+                          }
                           final line = WordSearchGenerator.straightLineCells(
                             _dragStart!,
                             cell,
@@ -346,97 +340,100 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                           if (line.isNotEmpty) {
                             setState(() => _activeSelection = line);
                           }
-                        }
-                      },
-                      onPanEnd: (_) {
-                        final sel = List<GridCell>.from(_activeSelection);
-                        setState(() {
-                          _dragStart = null;
-                          _activeSelection = [];
-                        });
-                        if (sel.length >= 2) {
-                          _checkSelection(sel);
-                        }
-                      },
-                      child: Container(
-                        key: _gridKey,
-                        width: boardSide,
-                        height: boardSide,
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: theme.cardColor.withValues(alpha: 0.96),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: theme.borderColor.withValues(alpha: 0.5),
-                            width: 2,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.shadowColor.withValues(alpha: 0.3),
-                              blurRadius: 12,
-                              offset: const Offset(0, 5),
+                        },
+                        onPanEnd: (_) {
+                          final sel = List<GridCell>.from(_activeSelection);
+                          setState(() {
+                            _dragStart = null;
+                            _activeSelection = [];
+                          });
+                          if (sel.length >= 2) {
+                            _checkSelection(sel);
+                          }
+                        },
+                        onPanCancel: () {
+                          setState(() {
+                            _dragStart = null;
+                            _activeSelection = [];
+                          });
+                        },
+                        child: Container(
+                          key: _gridKey,
+                          width: boardSide,
+                          height: boardSide,
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: theme.cardColor.withValues(alpha: 0.96),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: theme.borderColor.withValues(alpha: 0.5),
+                              width: 2,
                             ),
-                          ],
-                        ),
-                        child: Column(
-                          children: List.generate(_gridSize, (r) {
-                            return Expanded(
-                              child: Row(
-                                children: List.generate(_gridSize, (c) {
-                                  final cell = GridCell(r, c);
-                                  final inActive = _activeSelection.contains(
-                                    cell,
-                                  );
-                                  final foundColor = _foundCellColors[cell];
-                                  final bg =
-                                      inActive
-                                          ? Colors.blue.shade600
-                                          : (foundColor != null
-                                              ? foundColor.withValues(
-                                                alpha: 0.28,
-                                              )
-                                              : Colors.transparent);
+                            boxShadow: [
+                              BoxShadow(
+                                color: theme.shadowColor.withValues(alpha: 0.25),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: List.generate(_gridSize, (r) {
+                              return Expanded(
+                                child: Row(
+                                  children: List.generate(_gridSize, (c) {
+                                    final cell = GridCell(r, c);
+                                    final inActive = _activeSelection.contains(
+                                      cell,
+                                    );
+                                    final foundColor = _foundCellColors[cell];
+                                    final bg =
+                                        inActive
+                                            ? Colors.blue.shade600
+                                            : (foundColor != null
+                                                ? foundColor.withValues(
+                                                  alpha: 0.28,
+                                                )
+                                                : Colors.transparent);
 
-                                  return Expanded(
-                                    child: GestureDetector(
-                                      onTap: () => _onTapCell(cell),
-                                      child: AnimatedContainer(
-                                        duration: const Duration(
-                                          milliseconds: 120,
-                                        ),
-                                        margin: const EdgeInsets.all(2),
-                                        decoration: BoxDecoration(
-                                          color: bg,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
+                                    return Expanded(
+                                      child: GestureDetector(
+                                        onTap: () => _onTapCell(cell),
+                                        child: Container(
+                                          margin: const EdgeInsets.all(2),
+                                          decoration: BoxDecoration(
+                                            color: bg,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            border:
+                                                foundColor != null && !inActive
+                                                    ? Border.all(
+                                                      color: foundColor,
+                                                      width: 1.4,
+                                                    )
+                                                    : null,
                                           ),
-                                          border:
-                                              foundColor != null && !inActive
-                                                  ? Border.all(
-                                                    color: foundColor,
-                                                    width: 1.4,
-                                                  )
-                                                  : null,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Text(
-                                          puzzle.grid[r][c],
-                                          style: TextStyle(
-                                            fontSize: boardSide / 19,
-                                            fontWeight: FontWeight.w900,
-                                            color:
-                                                inActive
-                                                    ? Colors.white
-                                                    : theme.textColor,
+                                          alignment: Alignment.center,
+                                          child: Text(
+                                            puzzle.grid[r][c],
+                                            style: TextStyle(
+                                              fontSize: boardSide / 19,
+                                              fontWeight: FontWeight.w900,
+                                              color:
+                                                  inActive
+                                                      ? Colors.white
+                                                      : theme.textColor,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  );
-                                }),
-                              ),
-                            );
-                          }),
+                                    );
+                                  }),
+                                ),
+                              );
+                            }),
+                          ),
                         ),
                       ),
                     ),
@@ -461,62 +458,74 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                         puzzle.placedWords.map((pw) {
                           final foundColor = _foundWordColors[pw.normalized];
                           final isFound = foundColor != null;
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isFound
-                                      ? foundColor.withValues(alpha: 0.16)
-                                      : theme.cardColor.withValues(alpha: 0.94),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
+                          return ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: boardSide),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
                                 color:
                                     isFound
-                                        ? foundColor
-                                        : theme.borderColor.withValues(
-                                          alpha: 0.4,
+                                        ? foundColor.withValues(alpha: 0.16)
+                                        : theme.cardColor.withValues(
+                                          alpha: 0.94,
                                         ),
-                                width: isFound ? 2 : 1.2,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                WordVisualCard(
-                                  word: pw.wordModel.word,
-                                  meaning: pw.wordModel.meaning,
-                                  size: WordVisualSize.compact,
-                                ),
-                                const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color:
                                       isFound
-                                          ? '${pw.wordModel.word} ✓'
-                                          : '${pw.normalized.length} letters',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                        color:
-                                            isFound
-                                                ? foundColor
-                                                : theme.iconColor,
-                                      ),
-                                    ),
-                                    Text(
-                                      pw.wordModel.meaning,
-                                      style: TextStyle(
-                                        fontSize: 12.5,
-                                        color: theme.textColor,
-                                      ),
-                                    ),
-                                  ],
+                                          ? foundColor
+                                          : theme.borderColor.withValues(
+                                            alpha: 0.4,
+                                          ),
+                                  width: isFound ? 2 : 1.2,
                                 ),
-                              ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  WordVisualCard(
+                                    word: pw.wordModel.word,
+                                    meaning: pw.wordModel.meaning,
+                                    size: WordVisualSize.compact,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          isFound
+                                              ? '${pw.wordModel.word} ✓'
+                                              : '${pw.normalized.length} letters',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                            color:
+                                                isFound
+                                                    ? foundColor
+                                                    : theme.iconColor,
+                                          ),
+                                        ),
+                                        Text(
+                                          pw.wordModel.meaning,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            color: theme.textColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         }).toList(),

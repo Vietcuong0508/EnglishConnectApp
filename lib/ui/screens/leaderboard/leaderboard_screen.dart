@@ -23,16 +23,39 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     LeaderboardCategory.vocabularyMastery,
   ];
 
+  final Map<LeaderboardCategory, List<LeaderboardEntry>> _rankings = {};
+  bool _isLoading = true;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: _categories.length, vsync: this);
+    PlayerStatsService.instance.addListener(_refreshAll);
+    MonetizationService.instance.addListener(_refreshAll);
+    _refreshAll();
   }
 
   @override
   void dispose() {
+    PlayerStatsService.instance.removeListener(_refreshAll);
+    MonetizationService.instance.removeListener(_refreshAll);
     _tabController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshAll() async {
+    final results = await Future.wait(
+      _categories.map(
+        (cat) => LeaderboardService.instance.getRankings(cat),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {
+      for (int i = 0; i < _categories.length; i++) {
+        _rankings[_categories[i]] = results[i];
+      }
+      _isLoading = false;
+    });
   }
 
   String _unitFor(LeaderboardCategory cat) {
@@ -51,9 +74,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
-    // Rebuild automatically whenever stats or PRO status changes
-    context.watch<PlayerStatsService>();
-    context.watch<MonetizationService>();
 
     return Stack(
       children: [
@@ -137,27 +157,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
   Widget _buildCategoryTab(LeaderboardCategory category, ThemeColors theme) {
     final unit = _unitFor(category);
-    return FutureBuilder<List<LeaderboardEntry>>(
-      future: LeaderboardService.instance.getRankings(category),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        final entries = snapshot.data!;
-        final myRank = entries.indexWhere((e) => e.isCurrentUser) + 1;
-        final myEntry =
-            myRank > 0 ? entries[myRank - 1] : null;
-        final topThree = entries.take(3).toList();
+    final entries = _rankings[category];
+    if (_isLoading || entries == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final myRank = entries.indexWhere((e) => e.isCurrentUser) + 1;
+    final myEntry = myRank > 0 ? entries[myRank - 1] : null;
+    final topThree = entries.take(3).toList();
 
-        return Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 660),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                    children: [
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 660),
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                children: [
                       if (topThree.length >= 3)
                         _buildPodium(topThree, unit, theme),
                       const SizedBox(height: 14),
@@ -235,8 +251,6 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
             ),
           ),
         );
-      },
-    );
   }
 
   Widget _buildPodium(
@@ -248,11 +262,41 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        Expanded(child: _podiumSlot(top3[1], 2, '🥈', 92, Colors.blueGrey.shade400, unit, theme)),
+        Expanded(
+          child: _podiumSlot(
+            top3[1],
+            2,
+            '🥈',
+            106,
+            Colors.blueGrey.shade400,
+            unit,
+            theme,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _podiumSlot(top3[0], 1, '🥇', 118, Colors.amber.shade700, unit, theme)),
+        Expanded(
+          child: _podiumSlot(
+            top3[0],
+            1,
+            '🥇',
+            130,
+            Colors.amber.shade700,
+            unit,
+            theme,
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _podiumSlot(top3[2], 3, '🥉', 78, Colors.brown.shade400, unit, theme)),
+        Expanded(
+          child: _podiumSlot(
+            top3[2],
+            3,
+            '🥉',
+            96,
+            Colors.brown.shade400,
+            unit,
+            theme,
+          ),
+        ),
       ],
     );
   }
@@ -273,15 +317,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           alignment: Alignment.topRight,
           children: [
             CircleAvatar(
-              radius: rank == 1 ? 28 : 23,
+              radius: rank == 1 ? 26 : 22,
               backgroundColor: color.withValues(alpha: 0.22),
               child: Text(
                 entry.avatarEmoji,
-                style: TextStyle(fontSize: rank == 1 ? 28 : 22),
+                style: TextStyle(fontSize: rank == 1 ? 26 : 21),
               ),
             ),
             if (entry.isPro)
-              const Text('👑', style: TextStyle(fontSize: 14)),
+              const Text('👑', style: TextStyle(fontSize: 13)),
           ],
         ),
         const SizedBox(height: 5),
@@ -299,7 +343,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
         Container(
           height: height,
           width: double.infinity,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           decoration: BoxDecoration(
             color: theme.cardColor.withValues(alpha: 0.94),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
@@ -313,19 +357,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(medal, style: const TextStyle(fontSize: 22)),
-              const SizedBox(height: 4),
-              Text(
-                '${entry.score}',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: color,
+              Text(medal, style: const TextStyle(fontSize: 20)),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${entry.score}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: color,
+                  ),
                 ),
               ),
               Text(
                 unit,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10.5,
                   color: theme.textColor.withValues(alpha: 0.65),
@@ -353,7 +403,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color:
             entry.isCurrentUser
@@ -371,20 +421,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
       child: Row(
         children: [
           SizedBox(
-            width: 34,
+            width: 30,
             child: Text(
               medal,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: rank <= 3 ? 20 : 14,
+                fontSize: rank <= 3 ? 19 : 13.5,
                 fontWeight: FontWeight.bold,
                 color: theme.textColor,
               ),
             ),
           ),
+          const SizedBox(width: 6),
+          Text(entry.avatarEmoji, style: const TextStyle(fontSize: 22)),
           const SizedBox(width: 8),
-          Text(entry.avatarEmoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,16 +448,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          fontSize: 15,
+                          fontSize: 14.5,
                           color: theme.textColor,
                         ),
                       ),
                     ),
                     if (entry.isPro) ...[
-                      const SizedBox(width: 5),
+                      const SizedBox(width: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                          horizontal: 5,
                           vertical: 1,
                         ),
                         decoration: BoxDecoration(
@@ -418,7 +468,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                           'PRO',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 9.5,
+                            fontSize: 9,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -428,6 +478,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
                 ),
                 Text(
                   entry.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11.5,
                     color: theme.textColor.withValues(alpha: 0.62),
@@ -436,12 +488,20 @@ class _LeaderboardScreenState extends State<LeaderboardScreen>
               ],
             ),
           ),
-          Text(
-            '${entry.score} $unit',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w900,
-              color: theme.iconColor,
+          const SizedBox(width: 6),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 108),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                '${entry.score} $unit',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w900,
+                  color: theme.iconColor,
+                ),
+              ),
             ),
           ),
         ],

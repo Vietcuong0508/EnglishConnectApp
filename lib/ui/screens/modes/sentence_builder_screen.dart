@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -10,7 +9,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +30,6 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
@@ -66,8 +63,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
   @override
   void dispose() {
     _advanceTimer?.cancel();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -145,23 +141,8 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   Future<void> _onSelect(int index) async {

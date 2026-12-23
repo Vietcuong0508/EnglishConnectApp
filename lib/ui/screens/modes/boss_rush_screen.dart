@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -10,7 +9,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -47,7 +45,6 @@ class _BossRushScreenState extends State<BossRushScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
@@ -71,6 +68,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
   int _bossHp = _totalStages * 100;
   int _remainingMs = 12000;
   int _stageDurationMs = 12000;
+  final ValueNotifier<double> _timeProgressNotifier = ValueNotifier<double>(1.0);
   int? _selectedOption;
 
   int _rewardCoins = 0;
@@ -106,8 +104,8 @@ class _BossRushScreenState extends State<BossRushScreen> {
   void dispose() {
     _stageTimer?.cancel();
     _advanceTimer?.cancel();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _timeProgressNotifier.dispose();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -216,11 +214,12 @@ class _BossRushScreenState extends State<BossRushScreen> {
 
     final isBossRage = idx == 2 || idx == 5 || idx == 8 || idx == 9;
     final duration = isBossRage ? 9000 : 12000;
+    _stageDurationMs = duration;
+    _remainingMs = duration;
+    _timeProgressNotifier.value = 1.0;
 
     setState(() {
       _stageIndex = idx;
-      _stageDurationMs = duration;
-      _remainingMs = duration;
       _selectedOption = null;
       _locked = false;
       _lastHitWasCrit = false;
@@ -235,10 +234,13 @@ class _BossRushScreenState extends State<BossRushScreen> {
     _stageTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted || _isFinished || _locked) return;
       if (_remainingMs <= 100) {
-        setState(() => _remainingMs = 0);
+        _remainingMs = 0;
+        _timeProgressNotifier.value = 0.0;
         _handleWrong();
       } else {
-        setState(() => _remainingMs -= 100);
+        _remainingMs -= 100;
+        _timeProgressNotifier.value =
+            (_remainingMs / _stageDurationMs).clamp(0.0, 1.0);
       }
     });
   }
@@ -256,23 +258,8 @@ class _BossRushScreenState extends State<BossRushScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.mediumImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   String _maskedSentence(WordModel w) {
@@ -457,7 +444,6 @@ class _BossRushScreenState extends State<BossRushScreen> {
     if (stage == null) return const SizedBox.shrink();
     final boss = _currentBossMeta;
     final hpFraction = (_bossHp / (_totalStages * 100)).clamp(0.0, 1.0);
-    final timeFraction = (_remainingMs / _stageDurationMs).clamp(0.0, 1.0);
     final isMeaningOptions = stage.skill == _BossSkillType.blitz;
 
     return Column(
@@ -552,15 +538,20 @@ class _BossRushScreenState extends State<BossRushScreen> {
                           const SizedBox(height: 8),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
-                              minHeight: 5,
-                              value: timeFraction,
-                              backgroundColor: Colors.white24,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                timeFraction < 0.3
-                                    ? Colors.redAccent
-                                    : Colors.cyanAccent,
-                              ),
+                            child: ValueListenableBuilder<double>(
+                              valueListenable: _timeProgressNotifier,
+                              builder: (_, fraction, __) {
+                                return LinearProgressIndicator(
+                                  minHeight: 5,
+                                  value: fraction,
+                                  backgroundColor: Colors.white24,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    fraction < 0.3
+                                        ? Colors.redAccent
+                                        : Colors.cyanAccent,
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ],

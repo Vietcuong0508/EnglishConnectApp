@@ -341,12 +341,12 @@ class ProfileScreen extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 2.15,
+        mainAxisExtent: 76,
       ),
       itemBuilder: (_, index) {
         final item = items[index];
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: theme.cardColor.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(16),
@@ -376,8 +376,10 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     Text(
                       item.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 17,
                         fontWeight: FontWeight.bold,
                         color: theme.textColor,
                       ),

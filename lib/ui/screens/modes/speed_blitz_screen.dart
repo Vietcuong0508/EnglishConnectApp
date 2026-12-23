@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -9,7 +8,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -27,7 +25,6 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
@@ -47,6 +44,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
   bool _showBonusBanner = false;
 
   int _secondsLeft = _initialSeconds;
+  final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(_initialSeconds);
   int _score = 0;
   int _correctCount = 0;
   int _combo = 0;
@@ -66,8 +64,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
   void dispose() {
     _countdownTimer?.cancel();
     _feedbackTimer?.cancel();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _secondsNotifier.dispose();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -76,13 +74,14 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
   Future<void> _startNewGame() async {
     _countdownTimer?.cancel();
     _feedbackTimer?.cancel();
+    _secondsLeft = _initialSeconds;
+    _secondsNotifier.value = _initialSeconds;
 
     setState(() {
       _isLoading = true;
       _isFinished = false;
       _isNewRecord = false;
       _locked = false;
-      _secondsLeft = _initialSeconds;
       _score = 0;
       _correctCount = 0;
       _combo = 0;
@@ -118,9 +117,12 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (_secondsLeft <= 1) {
+        _secondsLeft = 0;
+        _secondsNotifier.value = 0;
         _finishGame();
       } else {
-        setState(() => _secondsLeft--);
+        _secondsLeft--;
+        _secondsNotifier.value = _secondsLeft;
       }
     });
   }
@@ -159,23 +161,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   Future<void> _onOptionTap(int index) async {
@@ -202,6 +189,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
         _correctCount++;
         if (earnedTimeBonus) {
           _secondsLeft = (_secondsLeft + 2).clamp(0, 99);
+          _secondsNotifier.value = _secondsLeft;
           _showBonusBanner = true;
         }
       });
@@ -236,8 +224,9 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     );
     if (!mounted) return;
 
+    _secondsLeft = 0;
+    _secondsNotifier.value = 0;
     setState(() {
-      _secondsLeft = 0;
       _isFinished = true;
       _isNewRecord = isNewRecord;
     });
@@ -299,8 +288,6 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
   }
 
   Widget _buildGameplayView(ThemeColors theme) {
-    final isUrgent = _secondsLeft <= 10;
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -308,7 +295,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
           child: Column(
             children: [
-              // Timer & Score HUD
+              // Timer & Score HUD (timer updates scoped via ValueListenableBuilder)
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -325,98 +312,106 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                     ),
                   ],
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: _secondsNotifier,
+                  builder: (_, secondsLeft, __) {
+                    final isUrgent = secondsLeft <= 10;
+                    return Column(
                       children: [
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(
-                              Icons.timer_rounded,
-                              color: isUrgent ? Colors.red : theme.iconColor,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${_secondsLeft}s',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: isUrgent ? Colors.red : theme.textColor,
-                              ),
-                            ),
-                            if (_showBonusBanner) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.timer_rounded,
+                                  color: isUrgent ? Colors.red : theme.iconColor,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: Colors.green.shade600,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  Strings.bonusTime,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${secondsLeft}s',
+                                  style: TextStyle(
+                                    fontSize: 20,
                                     fontWeight: FontWeight.bold,
+                                    color:
+                                        isUrgent ? Colors.red : theme.textColor,
                                   ),
                                 ),
-                              ),
-                            ],
+                                if (_showBonusBanner) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green.shade600,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      Strings.bonusTime,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                if (_combo > 0)
+                                  Container(
+                                    margin: const EdgeInsets.only(right: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.deepOrange.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      '🔥 $_combo  x$_multiplier',
+                                      style: const TextStyle(
+                                        color: Colors.deepOrange,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                Text(
+                                  '⭐ $_score',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: theme.textColor,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
-                        Row(
-                          children: [
-                            if (_combo > 0)
-                              Container(
-                                margin: const EdgeInsets.only(right: 8),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.deepOrange.withValues(
-                                    alpha: 0.16,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  '🔥 $_combo  x$_multiplier',
-                                  style: const TextStyle(
-                                    color: Colors.deepOrange,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            Text(
-                              '⭐ $_score',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: theme.textColor,
-                              ),
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: LinearProgressIndicator(
+                            minHeight: 8,
+                            value:
+                                (secondsLeft / _initialSeconds).clamp(0.0, 1.0),
+                            backgroundColor: Colors.black12,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isUrgent ? Colors.red : theme.iconColor,
                             ),
-                          ],
+                          ),
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        minHeight: 8,
-                        value: (_secondsLeft / _initialSeconds).clamp(0.0, 1.0),
-                        backgroundColor: Colors.black12,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isUrgent ? Colors.red : theme.iconColor,
-                        ),
-                      ),
-                    ),
-                  ],
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: 20),

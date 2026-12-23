@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -38,7 +37,6 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   final FocusNode _hardwareKeyboardFocus = FocusNode();
   late ConfettiController _leftConfetti;
@@ -71,8 +69,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
   @override
   void dispose() {
     _hardwareKeyboardFocus.dispose();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -213,23 +210,8 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     }
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.mediumImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   Future<void> _speakTargetWord() async {

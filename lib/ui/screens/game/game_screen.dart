@@ -30,6 +30,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   );
 
   bool _isDragging = false;
+  bool _isEvaluating = false;
   int? _pointerDownTileIndex;
   Offset? _pointerDownPosition;
 
@@ -384,6 +385,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   Future<void> _handleRevealHint(GameViewModel viewModel, Size bodySize) async {
+    if (_isEvaluating) return;
     final count = viewModel.letters.length;
     if (count == 0) return;
 
@@ -396,14 +398,17 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   }
 
   Future<void> _evaluateSubmission(GameViewModel viewModel) async {
+    if (_isEvaluating) return;
     final String result = viewModel.getSelectedWord();
     if (result.isEmpty) return;
 
-    if (viewModel.isCorrectAnswer()) {
-      viewModel.playSoundCorrect();
-      final earnedXp = await viewModel.handleCorrectAnswer();
-      if (!mounted) return;
-      _celebrationController.forward().then((_) {
+    _isEvaluating = true;
+    try {
+      if (viewModel.isCorrectAnswer()) {
+        viewModel.playSoundCorrect();
+        final earnedXp = await viewModel.handleCorrectAnswer();
+        if (!mounted) return;
+        await _celebrationController.forward();
         if (!mounted) return;
         _celebrationController.reset();
         _showSuccessPopup(
@@ -411,16 +416,18 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
           earnedXp,
           viewModel,
         );
-      });
-    } else {
-      viewModel.playSoundWrong();
-      await viewModel.handleWrongAnswer();
-      if (!mounted) return;
-      _shakeController.forward().then((_) {
+      } else {
+        viewModel.playSoundWrong();
+        await viewModel.handleWrongAnswer();
         if (!mounted) return;
-        _shakeController.reset();
-      });
-      _showErrorPopup(result, viewModel);
+        _shakeController.forward().then((_) {
+          if (!mounted) return;
+          _shakeController.reset();
+        });
+        _showErrorPopup(result, viewModel);
+      }
+    } finally {
+      _isEvaluating = false;
     }
   }
 
@@ -791,7 +798,9 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   return Listener(
                     behavior: HitTestBehavior.translucent,
                     onPointerDown: (details) {
-                      if (_isInIgnoredArea(details.position)) return;
+                      if (_isEvaluating || _isInIgnoredArea(details.position)) {
+                        return;
+                      }
                       _isDragging = false;
                       _pointerDownPosition = details.position;
                       _pointerDownTileIndex = _hitTestTileIndex(
@@ -799,8 +808,16 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         details.position,
                       );
                     },
+                    onPointerCancel: (_) {
+                      _isDragging = false;
+                      _pointerDownPosition = null;
+                      _pointerDownTileIndex = null;
+                      _dragPositionNotifier.value = null;
+                    },
                     onPointerMove: (details) {
-                      if (_isInIgnoredArea(details.position)) return;
+                      if (_isEvaluating || _isInIgnoredArea(details.position)) {
+                        return;
+                      }
                       final downPos = _pointerDownPosition;
                       if (downPos == null) return;
 

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
@@ -10,7 +9,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +30,6 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
@@ -61,6 +58,8 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   int _bestCombo = 0;
   int _mistakes = 0;
   int _elapsedSeconds = 0;
+  final ValueNotifier<int> _elapsedNotifier = ValueNotifier<int>(0);
+  bool _isTransitioningWave = false;
 
   @override
   void initState() {
@@ -74,8 +73,8 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   void dispose() {
     _elapsedTimer?.cancel();
     _mismatchTimer?.cancel();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _elapsedNotifier.dispose();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -86,6 +85,9 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   Future<void> _startNewGame() async {
     _elapsedTimer?.cancel();
     _mismatchTimer?.cancel();
+    _isTransitioningWave = false;
+    _elapsedSeconds = 0;
+    _elapsedNotifier.value = 0;
 
     setState(() {
       _isLoading = true;
@@ -97,7 +99,6 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
       _combo = 0;
       _bestCombo = 0;
       _mistakes = 0;
-      _elapsedSeconds = 0;
       _matchedWordKeys.clear();
       _selectedLeftKey = null;
       _selectedRightKey = null;
@@ -129,7 +130,8 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
 
     _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _isFinished) return;
-      setState(() => _elapsedSeconds++);
+      _elapsedSeconds++;
+      _elapsedNotifier.value = _elapsedSeconds;
     });
   }
 
@@ -170,28 +172,15 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   void _onTapLeft(WordModel word) {
     final key = _keyOf(word);
-    if (_isFinished || _matchedWordKeys.contains(key)) return;
+    if (_isFinished || _isTransitioningWave || _matchedWordKeys.contains(key)) {
+      return;
+    }
     _speakWord(word.word);
     setState(() {
       _mismatchLeftKey = null;
@@ -203,7 +192,9 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
 
   void _onTapRight(WordModel word) {
     final key = _keyOf(word);
-    if (_isFinished || _matchedWordKeys.contains(key)) return;
+    if (_isFinished || _isTransitioningWave || _matchedWordKeys.contains(key)) {
+      return;
+    }
     setState(() {
       _mismatchLeftKey = null;
       _mismatchRightKey = null;
@@ -240,8 +231,10 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
 
       if (_matchedWordKeys.length >= _leftWords.length) {
         if (_wave < _totalWaves) {
+          _isTransitioningWave = true;
           await Future.delayed(const Duration(milliseconds: 420));
           if (!mounted) return;
+          _isTransitioningWave = false;
           _prepareWave(_wave + 1);
         } else {
           await _finishGame();
@@ -351,11 +344,12 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                 padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
                 child: Column(
                   children: [
-                    // HUD Bar
+                    // HUD Bar (Wrap prevents overflow on narrow screens / long translations)
                     Container(
+                      width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                        horizontal: 10,
+                        vertical: 8,
                       ),
                       decoration: BoxDecoration(
                         color: theme.cardColor.withValues(alpha: 0.94),
@@ -364,16 +358,23 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                           color: theme.borderColor.withValues(alpha: 0.45),
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceEvenly,
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           _hudChip(
                             '🌊 ${Strings.waveLabel} $_wave/$_totalWaves',
                             Colors.teal.shade700,
                           ),
-                          _hudChip(
-                            '⏱️ ${_elapsedSeconds}s',
-                            Colors.indigo.shade700,
+                          ValueListenableBuilder<int>(
+                            valueListenable: _elapsedNotifier,
+                            builder: (_, sec, __) {
+                              return _hudChip(
+                                '⏱️ ${sec}s',
+                                Colors.indigo.shade700,
+                              );
+                            },
                           ),
                           _hudChip(
                             '⭐ $_score',

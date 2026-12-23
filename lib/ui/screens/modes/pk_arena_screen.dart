@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/app_route.dart';
@@ -12,7 +11,6 @@ import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
@@ -220,7 +218,6 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
 
   final PkMatchRepository _repository = BotPkMatchRepository();
   final Random _random = Random();
-  final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
@@ -234,6 +231,8 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
   int _myScore = 0;
   int _rivalScore = 0;
   int _remainingMs = _secondsPerRound * 1000;
+  final ValueNotifier<double> _timeProgressNotifier = ValueNotifier<double>(1.0);
+  bool _isStartingMatch = false;
 
   int? _mySelectedIndex;
   bool _rivalAnswered = false;
@@ -270,8 +269,8 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
   @override
   void dispose() {
     _cancelTimers();
-    _audioPlayer.dispose();
-    _tts.stop();
+    _timeProgressNotifier.dispose();
+    _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -284,53 +283,64 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
   }
 
   Future<void> _startMatchmaking() async {
-    final econ = MonetizationService.instance;
-    if (_tier.entryCoins > 0) {
-      final paid = await econ.spendCoins(_tier.entryCoins);
-      if (!paid) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(Strings.notEnoughCoins),
-            action: SnackBarAction(
-              label: Strings.shop,
-              onPressed: () => Navigator.pushNamed(context, RouteNames.shopView),
-            ),
-          ),
-        );
-        return;
+    if (_phase != _PkPhase.lobby || _isStartingMatch) return;
+    _isStartingMatch = true;
+    try {
+      final econ = MonetizationService.instance;
+      if (_tier.entryCoins > 0) {
+        final paid = await econ.spendCoins(_tier.entryCoins);
+        if (!paid) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(Strings.notEnoughCoins),
+                action: SnackBarAction(
+                  label: Strings.shop,
+                  onPressed:
+                      () => Navigator.pushNamed(context, RouteNames.shopView),
+                ),
+              ),
+            );
+          return;
+        }
       }
+
+      if (!mounted) return;
+      setState(() {
+        _phase = _PkPhase.matchmaking;
+        _myScore = 0;
+        _rivalScore = 0;
+        _roundIndex = 0;
+      });
+
+      final results = await Future.wait([
+        _repository.findOpponent(_tier),
+        _repository.generateMatchQuestions(
+          _tier,
+          topicName: widget.topicName,
+          rounds: _totalRounds,
+        ),
+      ]);
+
+      if (!mounted) return;
+      _opponent = results[0] as PkOpponent;
+      _questions = results[1] as List<PkQuestion>;
+
+      setState(() => _phase = _PkPhase.playing);
+      _startRound(0);
+    } finally {
+      _isStartingMatch = false;
     }
-
-    setState(() {
-      _phase = _PkPhase.matchmaking;
-      _myScore = 0;
-      _rivalScore = 0;
-      _roundIndex = 0;
-    });
-
-    final results = await Future.wait([
-      _repository.findOpponent(_tier),
-      _repository.generateMatchQuestions(
-        _tier,
-        topicName: widget.topicName,
-        rounds: _totalRounds,
-      ),
-    ]);
-
-    if (!mounted) return;
-    _opponent = results[0] as PkOpponent;
-    _questions = results[1] as List<PkQuestion>;
-
-    setState(() => _phase = _PkPhase.playing);
-    _startRound(0);
   }
 
   void _startRound(int index) {
     _cancelTimers();
+    _remainingMs = _secondsPerRound * 1000;
+    _timeProgressNotifier.value = 1.0;
     setState(() {
       _roundIndex = index;
-      _remainingMs = _secondsPerRound * 1000;
       _mySelectedIndex = null;
       _rivalAnswered = false;
       _rivalRoundGain = 0;
@@ -365,10 +375,13 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
     _roundTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted || _phase != _PkPhase.playing) return;
       if (_remainingMs <= 100) {
-        setState(() => _remainingMs = 0);
+        _remainingMs = 0;
+        _timeProgressNotifier.value = 0.0;
         _concludeRound();
       } else {
-        setState(() => _remainingMs -= 100);
+        _remainingMs -= 100;
+        _timeProgressNotifier.value =
+            (_remainingMs / (_secondsPerRound * 1000)).clamp(0.0, 1.0);
       }
     });
   }
@@ -382,23 +395,8 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
     } catch (_) {}
   }
 
-  Future<void> _playFeedback(bool correct) async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(
-          AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),
-        );
-      } catch (_) {}
-    }
-    if (settings.hapticsEnabled) {
-      if (correct) {
-        HapticFeedback.lightImpact();
-      } else {
-        HapticFeedback.heavyImpact();
-      }
-    }
+  Future<void> _playFeedback(bool correct) {
+    return SoundEffectsService.instance.playFeedback(correct: correct);
   }
 
   void _onPickOption(int idx) {
@@ -797,7 +795,6 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
     final q = _currentQuestion;
     if (q == null) return const SizedBox.shrink();
     final rival = _opponent!;
-    final timeProgress = (_remainingMs / (_secondsPerRound * 1000)).clamp(0.0, 1.0);
 
     return Center(
       child: ConstrainedBox(
@@ -907,15 +904,20 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
                     const SizedBox(height: 10),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: LinearProgressIndicator(
-                        minHeight: 7,
-                        value: timeProgress,
-                        backgroundColor: Colors.black12,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          timeProgress < 0.3
-                              ? Colors.red.shade600
-                              : _tier.color,
-                        ),
+                      child: ValueListenableBuilder<double>(
+                        valueListenable: _timeProgressNotifier,
+                        builder: (_, progress, __) {
+                          return LinearProgressIndicator(
+                            minHeight: 7,
+                            value: progress,
+                            backgroundColor: Colors.black12,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              progress < 0.3
+                                  ? Colors.red.shade600
+                                  : _tier.color,
+                            ),
+                          );
+                        },
                       ),
                     ),
                     const SizedBox(height: 6),

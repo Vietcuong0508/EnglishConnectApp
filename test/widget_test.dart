@@ -4,7 +4,7 @@ import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/ui.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -22,12 +22,12 @@ void main() {
       final routeWithNull = AppRouter.onGenerateRoute(
         const RouteSettings(name: RouteNames.gameView),
       );
-      expect(routeWithNull, isA<CupertinoPageRoute<dynamic>>());
+      expect(routeWithNull, isA<PageRoute<dynamic>>());
 
       final routeWithString = AppRouter.onGenerateRoute(
         const RouteSettings(name: RouteNames.gameView, arguments: 'invalid'),
       );
-      expect(routeWithString, isA<CupertinoPageRoute<dynamic>>());
+      expect(routeWithString, isA<PageRoute<dynamic>>());
 
       final routeWithWrongValueType = AppRouter.onGenerateRoute(
         const RouteSettings(
@@ -35,7 +35,7 @@ void main() {
           arguments: {'topicName': 12345},
         ),
       );
-      expect(routeWithWrongValueType, isA<CupertinoPageRoute<dynamic>>());
+      expect(routeWithWrongValueType, isA<PageRoute<dynamic>>());
     });
   });
 
@@ -330,7 +330,7 @@ void main() {
         final route = AppRouter.onGenerateRoute(
           RouteSettings(name: routeName, arguments: 'unexpected'),
         );
-        expect(route, isA<CupertinoPageRoute<dynamic>>());
+        expect(route, isA<PageRoute<dynamic>>());
       }
     });
   });
@@ -483,7 +483,7 @@ void main() {
         final route = AppRouter.onGenerateRoute(
           RouteSettings(name: routeName, arguments: 'unexpected'),
         );
-        expect(route, isA<CupertinoPageRoute<dynamic>>());
+        expect(route, isA<PageRoute<dynamic>>());
       }
     });
   });
@@ -579,7 +579,7 @@ void main() {
         final route = AppRouter.onGenerateRoute(
           RouteSettings(name: routeName, arguments: 'unexpected'),
         );
-        expect(route, isA<CupertinoPageRoute<dynamic>>());
+        expect(route, isA<PageRoute<dynamic>>());
       }
     });
   });

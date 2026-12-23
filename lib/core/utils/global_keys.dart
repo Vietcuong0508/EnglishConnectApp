@@ -11,4 +11,6 @@ class GlobalKeys {
   static final settingsRootNavigatorKey = GlobalKey<NavigatorState>(
     debugLabel: "settingsRootNavigatorKey",
   );
+  static final RouteObserver<ModalRoute<void>> routeObserver =
+      RouteObserver<ModalRoute<void>>();
 }

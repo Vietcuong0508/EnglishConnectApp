@@ -18,6 +18,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
   String? _selectedTopicName;
   WordDifficulty? _selectedDifficulty;
   List<TopicModel> _topics = [];
+  bool _isNavigating = false;
 
   @override
   void initState() {
@@ -32,6 +33,18 @@ class _GameModesScreenState extends State<GameModesScreen> {
     setState(() {
       _topics = [...defaults, ...locals];
     });
+  }
+
+  Future<void> _openRoute(String routeName, {Object? arguments}) async {
+    if (_isNavigating || !mounted) return;
+    _isNavigating = true;
+    try {
+      await Navigator.pushNamed(context, routeName, arguments: arguments);
+    } finally {
+      if (mounted) {
+        _isNavigating = false;
+      }
+    }
   }
 
   String _difficultyLabel(WordDifficulty? diff) {
@@ -70,8 +83,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         onHelp:
             () => ModeGuideSheet.show(context, GameModeType.speakPicture),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.speakPictureView,
               arguments: _navArgs,
             ),
@@ -87,8 +99,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.pkArena),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.pkArenaView,
               arguments: _navArgs,
             ),
@@ -104,8 +115,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.wordSearch),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.wordSearchView,
               arguments: _navArgs,
             ),
@@ -122,8 +132,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         onHelp:
             () => ModeGuideSheet.show(context, GameModeType.sentenceBuilder),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.sentenceBuilderView,
               arguments: _navArgs,
             ),
@@ -142,8 +151,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.matchPairs),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.matchPairsView,
               arguments: _navArgs,
             ),
@@ -162,8 +170,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.wordle),
         onTap: () {
-          Navigator.pushNamed(
-            context,
+          _openRoute(
             RouteNames.wordleView,
             arguments: {
               'topicName': _selectedTopicName,
@@ -188,8 +195,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.speedBlitz),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.speedBlitzView,
               arguments: _navArgs,
             ),
@@ -205,8 +211,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.listening),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.listeningView,
               arguments: _navArgs,
             ),
@@ -222,8 +227,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.classic),
         onTap:
-            () => Navigator.pushNamed(
-              context,
+            () => _openRoute(
               RouteNames.gameView,
               arguments: _navArgs,
             ),
@@ -244,17 +248,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
               IconButton(
                 tooltip: Strings.leaderboard,
                 icon: const Icon(Icons.emoji_events_rounded),
-                onPressed:
-                    () => Navigator.pushNamed(
-                      context,
-                      RouteNames.leaderboardView,
-                    ),
+                onPressed: () => _openRoute(RouteNames.leaderboardView),
               ),
               IconButton(
                 tooltip: Strings.shop,
                 icon: const Icon(Icons.storefront_rounded),
-                onPressed:
-                    () => Navigator.pushNamed(context, RouteNames.shopView),
+                onPressed: () => _openRoute(RouteNames.shopView),
               ),
             ],
           ),
@@ -412,8 +411,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
           onTap: () {
-            Navigator.pushNamed(
-              context,
+            _openRoute(
               RouteNames.bossRushView,
               arguments: _navArgs,
             );
