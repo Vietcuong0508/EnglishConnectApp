@@ -8,4 +8,5 @@ export 'player_stats_service.dart';
 export 'monetization_service.dart';
 export 'leaderboard_service.dart';
 export 'sound_effects_service.dart';
+export 'background_music_service.dart';
 export 'speech_recognition_service.dart';

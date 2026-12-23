@@ -3,7 +3,7 @@ import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:rive/rive.dart';
+import 'package:rive/rive.dart' show RiveAnimation;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,12 +25,12 @@ class _HomeScreenState extends State<HomeScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: const Duration(milliseconds: 1150),
     )..repeat(reverse: true);
 
     _scaleAnimation = Tween<double>(
       begin: 1.0,
-      end: 1.06,
+      end: 1.05,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   void didPushNext() {
-    // Pause background Rive animation and Play button pulse when another screen covers Home
+    // Pause background Rive animation and Play pulse when another route covers Home.
     _controller.stop();
     if (mounted && _isRouteVisible) {
       setState(() => _isRouteVisible = false);
@@ -83,110 +83,69 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  Widget _buildCircleButton({
+  Widget _buildTopCircleButton({
     required IconData icon,
     required VoidCallback onTap,
     required ThemeColors theme,
     required double size,
-    double iconSize = 24,
-    String? label,
+    String? tooltip,
+    bool active = true,
   }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: theme.buttonColor,
-          shape: CircleBorder(
-            side: BorderSide(color: theme.borderColor, width: 2),
-          ),
-          elevation: 4,
-          shadowColor: theme.shadowColor,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(
-              width: size,
-              height: size,
-              child: Icon(icon, color: theme.iconColor, size: iconSize),
-            ),
+    final button = Material(
+      color: theme.cardColor.withValues(alpha: 0.92),
+      shape: CircleBorder(
+        side: BorderSide(
+          color: theme.borderColor.withValues(alpha: 0.55),
+          width: 1.5,
+        ),
+      ),
+      elevation: 3,
+      shadowColor: theme.shadowColor,
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Icon(
+            icon,
+            color:
+                active
+                    ? theme.iconColor
+                    : theme.textColor.withValues(alpha: 0.45),
+            size: 22,
           ),
         ),
-        if (label != null)
-          Container(
-            margin: const EdgeInsets.only(top: 5),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.42),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-      ],
+      ),
     );
+    return tooltip != null ? Tooltip(message: tooltip, child: button) : button;
   }
 
-  Widget _buildQuickModePill({
-    required String emoji,
+  Widget _buildDockItem({
+    required IconData icon,
     required String label,
     required ThemeColors theme,
-    required ResponsiveUi ui,
     required VoidCallback onTap,
-    bool highlight = false,
-    Color? accentBg,
   }) {
-    final bg =
-        accentBg ??
-        (highlight
-            ? theme.primaryColor.withValues(alpha: 0.95)
-            : theme.cardColor.withValues(alpha: 0.94));
-    final fg = accentBg != null ? Colors.white : theme.textColor;
-
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(20),
-      elevation: 3,
+    return Expanded(
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: Container(
-          constraints: BoxConstraints(minHeight: ui.isCompactPhone ? 42 : 46),
-          padding: EdgeInsets.symmetric(
-            horizontal: ui.isCompactPhone ? 12 : 14,
-            vertical: 10,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color:
-                  accentBg != null
-                      ? Colors.amber.shade200
-                      : theme.borderColor.withValues(alpha: 0.65),
-              width: 1.5,
-            ),
-          ),
-          child: Row(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                emoji,
-                style: TextStyle(fontSize: ui.isCompactPhone ? 16 : 18),
-              ),
-              const SizedBox(width: 6),
+              Icon(icon, color: theme.iconColor, size: 24),
+              const SizedBox(height: 4),
               Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: ui.isCompactPhone ? 12.5 : 13.5,
-                  fontWeight: FontWeight.bold,
-                  color: fg,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: theme.textColor,
                 ),
               ),
             ],
@@ -220,9 +179,30 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Center Play Button + Ergonomic Quick Modes Dock
+            // Subtle top & bottom gradient scrim so controls stay crisp & calm
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.20),
+                        Colors.transparent,
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.24),
+                      ],
+                      stops: const [0.0, 0.22, 0.72, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // Center Hero: Iconic Play Button + Single Clean Game Modes CTA
             Align(
-              alignment: Alignment.center,
+              alignment: const Alignment(0, 0.04),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: ui.contentMaxWidth),
                 child: Padding(
@@ -239,12 +219,12 @@ class _HomeScreenState extends State<HomeScreen>
                             color: theme.buttonColor,
                             shape: CircleBorder(
                               side: BorderSide(
-                                color: theme.borderColor,
+                                color: Colors.white.withValues(alpha: 0.85),
                                 width: 4,
                               ),
                             ),
-                            elevation: 8,
-                            shadowColor: theme.shadowColor,
+                            elevation: 10,
+                            shadowColor: Colors.black.withValues(alpha: 0.35),
                             child: InkWell(
                               customBorder: const CircleBorder(),
                               onTap: () => _navigateTo(RouteNames.gameView),
@@ -257,14 +237,14 @@ class _HomeScreenState extends State<HomeScreen>
                                     children: [
                                       Icon(
                                         Icons.play_arrow_rounded,
-                                        size: ui.playButtonSize * 0.42,
+                                        size: ui.playButtonSize * 0.44,
                                         color: theme.iconColor,
                                       ),
                                       Text(
                                         Strings.play,
                                         style: TextStyle(
                                           fontSize: ui.fontSize(15),
-                                          fontWeight: FontWeight.bold,
+                                          fontWeight: FontWeight.w900,
                                           color: theme.textColor,
                                         ),
                                       ),
@@ -276,61 +256,58 @@ class _HomeScreenState extends State<HomeScreen>
                           ),
                         ),
                       ),
-                      SizedBox(height: ui.isShortScreen ? 14 : 20),
+                      const SizedBox(height: 18),
 
-                      // Quick-launch featured & top-Store modes
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          _buildQuickModePill(
-                            emoji: '🐉',
-                            label: Strings.modeBossShort,
-                            theme: theme,
-                            ui: ui,
-                            accentBg: Colors.red.shade700,
-                            onTap: () => _navigateTo(RouteNames.bossRushView),
+                      // Clean single primary CTA opening all 10 curated game modes
+                      Material(
+                        color: theme.cardColor.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(24),
+                        elevation: 5,
+                        shadowColor: Colors.black.withValues(alpha: 0.25),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(24),
+                          onTap: () => _navigateTo(RouteNames.gameModesView),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: theme.borderColor.withValues(
+                                  alpha: 0.65,
+                                ),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text(
+                                  '🎮',
+                                  style: TextStyle(fontSize: 18),
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  '${Strings.gameModes} (10)',
+                                  style: TextStyle(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: theme.textColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 20,
+                                  color: theme.iconColor,
+                                ),
+                              ],
+                            ),
                           ),
-                          _buildQuickModePill(
-                            emoji: '🎙️',
-                            label: Strings.modeSpeakShort,
-                            theme: theme,
-                            ui: ui,
-                            onTap:
-                                () => _navigateTo(RouteNames.speakPictureView),
-                          ),
-                          _buildQuickModePill(
-                            emoji: '⚔️',
-                            label: Strings.modePkShort,
-                            theme: theme,
-                            ui: ui,
-                            onTap: () => _navigateTo(RouteNames.pkArenaView),
-                          ),
-                          _buildQuickModePill(
-                            emoji: '🔍',
-                            label: Strings.modeWordSearchShort,
-                            theme: theme,
-                            ui: ui,
-                            onTap: () => _navigateTo(RouteNames.wordSearchView),
-                          ),
-                          _buildQuickModePill(
-                            emoji: '🃏',
-                            label: Strings.modeMatchShort,
-                            theme: theme,
-                            ui: ui,
-                            onTap: () => _navigateTo(RouteNames.matchPairsView),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      _buildQuickModePill(
-                        emoji: '🎮',
-                        label: '${Strings.gameModes} (10)',
-                        theme: theme,
-                        ui: ui,
-                        highlight: true,
-                        onTap: () => _navigateTo(RouteNames.gameModesView),
+                        ),
                       ),
                     ],
                   ),
@@ -338,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Top bar: Scoped Consumer2 HUD pill so coin/XP updates never rebuild Rive background
+            // Clean Top Bar: Profile HUD Pill + 1-Tap Music Picker + Settings
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -347,13 +324,13 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Flexible(
                       child: Consumer2<PlayerStatsService, MonetizationService>(
                         builder: (_, stats, econ, __) {
                           return Material(
-                            color: theme.cardColor.withValues(alpha: 0.94),
+                            color: theme.cardColor.withValues(alpha: 0.92),
                             borderRadius: BorderRadius.circular(26),
                             elevation: 3,
                             child: InkWell(
@@ -361,17 +338,17 @@ class _HomeScreenState extends State<HomeScreen>
                               onTap: () => _navigateTo(RouteNames.profileView),
                               child: Container(
                                 constraints: const BoxConstraints(
-                                  minHeight: 48,
+                                  minHeight: 46,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
-                                  vertical: 7,
+                                  vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(26),
                                   border: Border.all(
                                     color: theme.borderColor.withValues(
-                                      alpha: 0.6,
+                                      alpha: 0.55,
                                     ),
                                     width: 1.5,
                                   ),
@@ -401,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen>
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
                                                     fontSize: 13.5,
-                                                    fontWeight: FontWeight.bold,
+                                                    fontWeight: FontWeight.w800,
                                                     color: theme.textColor,
                                                   ),
                                                 ),
@@ -419,9 +396,11 @@ class _HomeScreenState extends State<HomeScreen>
                                           ),
                                           Text(
                                             'LV ${stats.level} • 🪙 ${econ.coins}${stats.currentStreak > 0 ? ' • 🔥${stats.currentStreak}' : ''}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                               fontSize: 11.5,
-                                              fontWeight: FontWeight.w600,
+                                              fontWeight: FontWeight.w700,
                                               color: theme.iconColor,
                                             ),
                                           ),
@@ -438,20 +417,29 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                     const SizedBox(width: 8),
                     Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        _buildCircleButton(
-                          theme: theme,
-                          icon: Icons.help_outline_rounded,
-                          size: ui.topIconButtonSize,
-                          iconSize: 23,
-                          onTap: () => ModeGuideSheet.showAllModes(context),
+                        Consumer<GameSettingsService>(
+                          builder: (_, settings, __) {
+                            return _buildTopCircleButton(
+                              theme: theme,
+                              icon:
+                                  settings.musicEnabled
+                                      ? Icons.music_note_rounded
+                                      : Icons.music_off_rounded,
+                              size: ui.topIconButtonSize,
+                              active: settings.musicEnabled,
+                              tooltip: Strings.musicPickerTitle,
+                              onTap: () => MusicPickerSheet.show(context),
+                            );
+                          },
                         ),
                         const SizedBox(width: 8),
-                        _buildCircleButton(
+                        _buildTopCircleButton(
                           theme: theme,
                           icon: Icons.settings_rounded,
                           size: ui.topIconButtonSize,
-                          iconSize: 23,
+                          tooltip: Strings.settingsTab,
                           onTap: () => _navigateTo(RouteNames.settingsView),
                         ),
                       ],
@@ -461,57 +449,71 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Bottom dock: Ergonomic >= 48-58dp buttons
+            // Unified Bottom Glass Dock: 4 tidy destinations without clutter
             Positioned(
               left: 0,
               right: 0,
-              bottom: 18,
+              bottom: 14,
               child: SafeArea(
                 top: false,
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: ui.contentMaxWidth),
+                    constraints: BoxConstraints(
+                      maxWidth: ui.isCompactPhone ? 360 : 460,
+                    ),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: ui.horizontalPadding,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _buildCircleButton(
-                            theme: theme,
-                            icon: Icons.manage_accounts_rounded,
-                            size: ui.dockButtonSize,
-                            iconSize: 25,
-                            label: Strings.profile,
-                            onTap: () => _navigateTo(RouteNames.profileView),
+                      child: Material(
+                        color: theme.cardColor.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(24),
+                        elevation: 6,
+                        shadowColor: Colors.black.withValues(alpha: 0.25),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
                           ),
-                          _buildCircleButton(
-                            theme: theme,
-                            icon: Icons.emoji_events_rounded,
-                            size: ui.dockButtonSize,
-                            iconSize: 25,
-                            label: Strings.leaderboard,
-                            onTap:
-                                () => _navigateTo(RouteNames.leaderboardView),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: theme.borderColor.withValues(alpha: 0.50),
+                              width: 1.5,
+                            ),
                           ),
-                          _buildCircleButton(
-                            theme: theme,
-                            icon: Icons.storefront_rounded,
-                            size: ui.dockButtonSize,
-                            iconSize: 25,
-                            label: Strings.shop,
-                            onTap: () => _navigateTo(RouteNames.shopView),
+                          child: Row(
+                            children: [
+                              _buildDockItem(
+                                theme: theme,
+                                icon: Icons.menu_book_rounded,
+                                label: Strings.topic,
+                                onTap: () => _navigateTo(RouteNames.topicView),
+                              ),
+                              _buildDockItem(
+                                theme: theme,
+                                icon: Icons.emoji_events_rounded,
+                                label: Strings.leaderboard,
+                                onTap:
+                                    () =>
+                                        _navigateTo(RouteNames.leaderboardView),
+                              ),
+                              _buildDockItem(
+                                theme: theme,
+                                icon: Icons.storefront_rounded,
+                                label: Strings.shop,
+                                onTap: () => _navigateTo(RouteNames.shopView),
+                              ),
+                              _buildDockItem(
+                                theme: theme,
+                                icon: Icons.help_outline_rounded,
+                                label: Strings.howToPlay,
+                                onTap:
+                                    () => ModeGuideSheet.showAllModes(context),
+                              ),
+                            ],
                           ),
-                          _buildCircleButton(
-                            theme: theme,
-                            icon: Icons.menu_book_rounded,
-                            size: ui.dockButtonSize,
-                            iconSize: 25,
-                            label: Strings.topic,
-                            onTap: () => _navigateTo(RouteNames.topicView),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

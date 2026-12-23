@@ -329,5 +329,18 @@
     "onboarding_p3_desc": "Pick an avatar and nickname to track XP, trophies, and climb all 4 global leaderboard categories.",
     "onboarding_name_hint": "Enter your nickname (optional)",
     "onboarding_starter_gift": "🎁 Starter Gift: 120 Coins • 3 Hints • 1 Shield",
-    "replay_onboarding": "Replay Welcome Guide"
+    "replay_onboarding": "Replay Welcome Guide",
+    "background_music": "Background Music",
+    "background_music_desc": "Play cheerful royalty-free music while playing",
+    "music_picker_title": "Choose Background Music",
+    "music_volume": "Music Volume",
+    "music_off": "Off",
+    "bgm_sunny_title": "Sunny Morning",
+    "bgm_sunny_mood": "Cheerful marimba & happy vibes",
+    "bgm_candy_title": "Candy Pop",
+    "bgm_candy_mood": "Bouncy kalimba puzzle groove",
+    "bgm_chill_title": "Starlight Chill",
+    "bgm_chill_mood": "Cozy lo-fi piano for focus",
+    "bgm_quest_title": "Hero Quest",
+    "bgm_quest_mood": "Upbeat adventure chiptune"
 }

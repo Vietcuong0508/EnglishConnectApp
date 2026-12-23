@@ -21,6 +21,9 @@ void main() async {
   ]);
   ServiceLocator.instance.registerDependencies();
 
+  // Start looping background music if enabled (Web browsers defer until first tap).
+  BackgroundMusicService.instance.syncWithSettings();
+
   runApp(
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('vi')],
@@ -34,8 +37,37 @@ void main() async {
   );
 }
 
-class EnglishConnectApp extends StatelessWidget {
+class EnglishConnectApp extends StatefulWidget {
   const EnglishConnectApp({super.key});
+
+  @override
+  State<EnglishConnectApp> createState() => _EnglishConnectAppState();
+}
+
+class _EnglishConnectAppState extends State<EnglishConnectApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      BackgroundMusicService.instance.setAppPaused(true);
+    } else if (state == AppLifecycleState.resumed) {
+      BackgroundMusicService.instance.setAppPaused(false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,19 +79,27 @@ class EnglishConnectApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: GameSettingsService.instance),
         ChangeNotifierProvider.value(value: PlayerStatsService.instance),
         ChangeNotifierProvider.value(value: MonetizationService.instance),
+        ChangeNotifierProvider.value(value: BackgroundMusicService.instance),
       ],
-      child: MaterialApp(
-        title: 'English Connect',
-        onGenerateTitle: (_) => 'English Connect',
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: context.localizationDelegates,
-        locale: context.locale,
-        supportedLocales: context.supportedLocales,
-        theme: createThemeFrom(themeColor),
-        navigatorKey: GlobalKeys.appRootNavigatorKey,
-        navigatorObservers: [GlobalKeys.routeObserver],
-        initialRoute: RouteNames.root,
-        onGenerateRoute: AppRouter.onGenerateRoute,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) {
+          // Unlocks WebAudio BGM seamlessly on the user's very first interaction.
+          BackgroundMusicService.instance.ensurePlayingOnUserInteraction();
+        },
+        child: MaterialApp(
+          title: 'English Connect',
+          onGenerateTitle: (_) => 'English Connect',
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: context.localizationDelegates,
+          locale: context.locale,
+          supportedLocales: context.supportedLocales,
+          theme: createThemeFrom(themeColor),
+          navigatorKey: GlobalKeys.appRootNavigatorKey,
+          navigatorObservers: [GlobalKeys.routeObserver],
+          initialRoute: RouteNames.root,
+          onGenerateRoute: AppRouter.onGenerateRoute,
+        ),
       ),
     );
   }

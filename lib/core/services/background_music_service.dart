@@ -1,0 +1,204 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:english_connect/core/services/game_settings_service.dart';
+import 'package:flutter/foundation.dart';
+
+/// Metadata for a built-in royalty-free background music track.
+class MusicTrack {
+  final String id;
+  final String assetPath;
+  final String emoji;
+  final String titleKey;
+  final String moodKey;
+
+  const MusicTrack({
+    required this.id,
+    required this.assetPath,
+    required this.emoji,
+    required this.titleKey,
+    required this.moodKey,
+  });
+}
+
+/// Manages seamless looping royalty-free background music using a dedicated
+/// singleton [AudioPlayer] that coexists peacefully with SFX & TTS and
+/// respects app lifecycle, voice recording, and Web autoplay policies.
+class BackgroundMusicService extends ChangeNotifier {
+  static final BackgroundMusicService instance =
+      BackgroundMusicService._internal();
+  BackgroundMusicService._internal();
+
+  static const List<MusicTrack> tracks = [
+    MusicTrack(
+      id: 'sunny',
+      assetPath: 'sounds/bgm_sunny.mp3',
+      emoji: '☀️',
+      titleKey: 'bgm_sunny_title',
+      moodKey: 'bgm_sunny_mood',
+    ),
+    MusicTrack(
+      id: 'candy',
+      assetPath: 'sounds/bgm_candy.mp3',
+      emoji: '🍬',
+      titleKey: 'bgm_candy_title',
+      moodKey: 'bgm_candy_mood',
+    ),
+    MusicTrack(
+      id: 'chill',
+      assetPath: 'sounds/bgm_chill.mp3',
+      emoji: '🌙',
+      titleKey: 'bgm_chill_title',
+      moodKey: 'bgm_chill_mood',
+    ),
+    MusicTrack(
+      id: 'quest',
+      assetPath: 'sounds/bgm_quest.mp3',
+      emoji: '⚔️',
+      titleKey: 'bgm_quest_title',
+      moodKey: 'bgm_quest_mood',
+    ),
+  ];
+
+  AudioPlayer? _player;
+  bool _configured = false;
+  bool _isPlaying = false;
+  bool _appPaused = false;
+  bool _voiceRecordingActive = false;
+  String? _loadedTrackId;
+
+  bool get isPlaying => _isPlaying;
+
+  MusicTrack get currentTrack => trackById(
+    GameSettingsService.instance.selectedMusicId,
+  );
+
+  static MusicTrack trackById(String id) {
+    for (final track in tracks) {
+      if (track.id == id) return track;
+    }
+    return tracks.first;
+  }
+
+  Future<AudioPlayer> _ensurePlayer() async {
+    final player = _player ??= AudioPlayer(playerId: 'english_connect_bgm');
+    if (!_configured) {
+      _configured = true;
+      try {
+        await player.setReleaseMode(ReleaseMode.loop);
+        await player.setAudioContext(
+          AudioContext(
+            android: const AudioContextAndroid(
+              isSpeakerphoneOn: false,
+              stayAwake: false,
+              contentType: AndroidContentType.music,
+              usageType: AndroidUsageType.game,
+              audioFocus: AndroidAudioFocus.none,
+            ),
+            iOS: AudioContextIOS(
+              category: AVAudioSessionCategory.ambient,
+              options: const {AVAudioSessionOptions.mixWithOthers},
+            ),
+          ),
+        );
+      } catch (e) {
+        debugPrint('BGM AudioContext init skipped: $e');
+      }
+    }
+    return player;
+  }
+
+  /// Synchronizes playback with [GameSettingsService], lifecycle, and mic state.
+  Future<void> syncWithSettings({bool forceRestart = false}) async {
+    final settings = GameSettingsService.instance;
+    final shouldPlay =
+        settings.musicEnabled && !_appPaused && !_voiceRecordingActive;
+
+    if (!shouldPlay) {
+      if (_isPlaying || _player != null) {
+        try {
+          await _player?.pause();
+        } catch (_) {}
+      }
+      if (_isPlaying) {
+        _isPlaying = false;
+        notifyListeners();
+      }
+      return;
+    }
+
+    final target = currentTrack;
+    try {
+      final player = await _ensurePlayer();
+      await player.setVolume(settings.musicVolume);
+      if (forceRestart || _loadedTrackId != target.id) {
+        await player.stop();
+        await player.play(AssetSource(target.assetPath));
+        _loadedTrackId = target.id;
+      } else if (!_isPlaying) {
+        await player.resume();
+      }
+      if (!_isPlaying) {
+        _isPlaying = true;
+        notifyListeners();
+      }
+    } catch (e) {
+      // On Web before the first user gesture, browsers may reject autoplay;
+      // [ensurePlayingOnUserInteraction] will smoothly retry on the first tap.
+      _isPlaying = false;
+      debugPrint('BGM play deferred: $e');
+    }
+  }
+
+  /// Retries starting music on the user's first tap (helpful for Web autoplay rules).
+  Future<void> ensurePlayingOnUserInteraction() async {
+    final settings = GameSettingsService.instance;
+    if (!settings.musicEnabled || _appPaused || _voiceRecordingActive) return;
+    if (_isPlaying) return;
+    await syncWithSettings(forceRestart: _loadedTrackId == null);
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    await GameSettingsService.instance.setMusicEnabled(enabled);
+    await syncWithSettings();
+    notifyListeners();
+  }
+
+  Future<void> selectTrack(String trackId) async {
+    final resolved = trackById(trackId);
+    final settings = GameSettingsService.instance;
+    if (!settings.musicEnabled) {
+      await settings.setMusicEnabled(true);
+    }
+    await settings.setSelectedMusicId(resolved.id);
+    await syncWithSettings(forceRestart: true);
+    notifyListeners();
+  }
+
+  Future<void> setVolume(double volume) async {
+    await GameSettingsService.instance.setMusicVolume(volume);
+    try {
+      await _player?.setVolume(GameSettingsService.instance.musicVolume);
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  Future<void> setAppPaused(bool paused) async {
+    if (_appPaused == paused) return;
+    _appPaused = paused;
+    await syncWithSettings();
+  }
+
+  Future<void> setVoiceRecordingActive(bool active) async {
+    if (_voiceRecordingActive == active) return;
+    _voiceRecordingActive = active;
+    await syncWithSettings();
+  }
+
+  Future<void> stop() async {
+    _isPlaying = false;
+    _loadedTrackId = null;
+    try {
+      await _player?.stop();
+    } catch (_) {}
+    notifyListeners();
+  }
+}

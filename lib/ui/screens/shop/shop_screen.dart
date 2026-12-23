@@ -199,75 +199,77 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                     const SizedBox(height: 18),
 
-                    // Section 1: Rewarded Ad for Free Coins
-                    _sectionHeader(Strings.freeRewardsSection, theme),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.green.shade600,
-                            Colors.teal.shade600,
+                    // Section 1: Rewarded Ad for Free Coins (hidden until real Ads SDK is enabled)
+                    if (econ.adsEnabled) ...[
+                      _sectionHeader(Strings.freeRewardsSection, theme),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.green.shade600,
+                              Colors.teal.shade600,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.green.withValues(alpha: 0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withValues(alpha: 0.3),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Text('🎬', style: TextStyle(fontSize: 36)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  Strings.watchAdFreeCoins,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                        child: Row(
+                          children: [
+                            const Text('🎬', style: TextStyle(fontSize: 36)),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    Strings.watchAdFreeCoins,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${econ.remainingRewardedAdsToday}/${MonetizationService.maxDailyRewardedAds} ${Strings.adsLeftToday}',
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 12.5,
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${econ.remainingRewardedAdsToday}/${MonetizationService.maxDailyRewardedAds} ${Strings.adsLeftToday}',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12.5,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: Colors.green.shade800,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
+                                ],
                               ),
                             ),
-                            onPressed:
-                                econ.remainingRewardedAdsToday > 0
-                                    ? () => _watchRewardedAd(theme)
-                                    : null,
-                            child: const Text(
-                              '+50 🪙',
-                              style: TextStyle(fontWeight: FontWeight.w900),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.green.shade800,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              onPressed:
+                                  econ.remainingRewardedAdsToday > 0
+                                      ? () => _watchRewardedAd(theme)
+                                      : null,
+                              child: const Text(
+                                '+50 🪙',
+                                style: TextStyle(fontWeight: FontWeight.w900),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
+                      const SizedBox(height: 20),
+                    ],
 
                     // Section 2: Premium Store IAP Packs (VIP PRO, Remove Ads, Coins)
                     _sectionHeader(Strings.premiumPacksSection, theme),
@@ -283,16 +285,17 @@ class _ShopScreenState extends State<ShopScreen> {
                       theme: theme,
                       onBuy: () => _buyIap(StoreProductIds.proMonthly),
                     ),
-                    _buildStoreCard(
-                      emoji: '🚫',
-                      title: Strings.removeAds,
-                      subtitle: Strings.removeAdsDesc,
-                      priceText: econ.adsRemoved ? Strings.owned : '\$1.99',
-                      accent: Colors.deepOrange.shade600,
-                      owned: econ.adsRemoved,
-                      theme: theme,
-                      onBuy: () => _buyIap(StoreProductIds.removeAds),
-                    ),
+                    if (econ.adsEnabled)
+                      _buildStoreCard(
+                        emoji: '🚫',
+                        title: Strings.removeAds,
+                        subtitle: Strings.removeAdsDesc,
+                        priceText: econ.adsRemoved ? Strings.owned : '\$1.99',
+                        accent: Colors.deepOrange.shade600,
+                        owned: econ.adsRemoved,
+                        theme: theme,
+                        onBuy: () => _buyIap(StoreProductIds.removeAds),
+                      ),
                     _buildStoreCard(
                       emoji: '🪙',
                       title: Strings.coinPack500,

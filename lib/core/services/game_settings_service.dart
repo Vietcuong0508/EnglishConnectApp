@@ -11,18 +11,27 @@ class GameSettingsService extends ChangeNotifier {
   static const String _autoPronounceKey = 'settings_auto_pronounce';
   static const String _speechRateKey = 'settings_speech_rate';
   static const String _onboardingKey = 'settings_has_seen_onboarding';
+  static const String _musicEnabledKey = 'settings_music_enabled';
+  static const String _selectedMusicKey = 'settings_selected_music_id';
+  static const String _musicVolumeKey = 'settings_music_volume';
 
   bool _soundEnabled = true;
   bool _hapticsEnabled = true;
   bool _autoPronounce = true;
   double _speechRate = 0.5;
   bool _hasSeenOnboarding = false;
+  bool _musicEnabled = true;
+  String _selectedMusicId = 'sunny';
+  double _musicVolume = 0.30;
 
   bool get soundEnabled => _soundEnabled;
   bool get hapticsEnabled => _hapticsEnabled;
   bool get autoPronounce => _autoPronounce;
   double get speechRate => _speechRate;
   bool get hasSeenOnboarding => _hasSeenOnboarding;
+  bool get musicEnabled => _musicEnabled;
+  String get selectedMusicId => _selectedMusicId;
+  double get musicVolume => _musicVolume;
 
   Future<void> load() async {
     try {
@@ -32,6 +41,9 @@ class GameSettingsService extends ChangeNotifier {
       _autoPronounce = prefs.getBool(_autoPronounceKey) ?? true;
       _speechRate = (prefs.getDouble(_speechRateKey) ?? 0.5).clamp(0.25, 0.85);
       _hasSeenOnboarding = prefs.getBool(_onboardingKey) ?? false;
+      _musicEnabled = prefs.getBool(_musicEnabledKey) ?? true;
+      _selectedMusicId = prefs.getString(_selectedMusicKey) ?? 'sunny';
+      _musicVolume = (prefs.getDouble(_musicVolumeKey) ?? 0.30).clamp(0.05, 1.0);
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load game settings: $e');
@@ -79,12 +91,40 @@ class GameSettingsService extends ChangeNotifier {
     await prefs.setBool(_onboardingKey, value);
   }
 
+  Future<void> setMusicEnabled(bool value) async {
+    if (_musicEnabled == value) return;
+    _musicEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_musicEnabledKey, value);
+  }
+
+  Future<void> setSelectedMusicId(String trackId) async {
+    if (_selectedMusicId == trackId) return;
+    _selectedMusicId = trackId;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_selectedMusicKey, trackId);
+  }
+
+  Future<void> setMusicVolume(double value) async {
+    final clamped = value.clamp(0.05, 1.0);
+    if ((_musicVolume - clamped).abs() < 0.005) return;
+    _musicVolume = clamped;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_musicVolumeKey, clamped);
+  }
+
   Future<void> resetForTest({bool hasSeenOnboarding = false}) async {
     _soundEnabled = true;
     _hapticsEnabled = true;
     _autoPronounce = true;
     _speechRate = 0.5;
     _hasSeenOnboarding = hasSeenOnboarding;
+    _musicEnabled = true;
+    _selectedMusicId = 'sunny';
+    _musicVolume = 0.30;
     notifyListeners();
   }
 }

@@ -397,12 +397,18 @@ void main() {
   });
 
   group('MonetizationService, LeaderboardService, PK/Match & Visual Cues', () {
-    test('manages Coins, Boosters, daily Rewarded Ad cap, and IAP entitlements', () async {
+    test('manages Coins, Boosters, Ads feature flag, daily Rewarded Ad cap, and IAP entitlements', () async {
       final econ = MonetizationService.instance;
       await econ.resetForTest();
 
       expect(econ.coins, 120);
       expect(econ.hintTokens, 3);
+      // Ads are hidden by default until real Ads SDK is configured
+      expect(econ.adsEnabled, isFalse);
+      expect(econ.shouldShowAds, isFalse);
+
+      // Flipping adsEnabled on restores Ad banner visibility until removed/PRO
+      econ.setAdsEnabled(true);
       expect(econ.shouldShowAds, isTrue);
 
       // Buy +3 hints with 60 coins

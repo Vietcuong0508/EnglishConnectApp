@@ -59,9 +59,15 @@ class MonetizationService extends ChangeNotifier {
   static const int hintPackCostCoins = 60;
   static const int streakFreezeCostCoins = 100;
 
+  /// Flip to `true` once a real AdMob / Unity Ads SDK adapter is configured.
+  /// When `false`, all banner placeholders, rewarded-ad buttons, and Remove Ads
+  /// cards stay hidden so players see a clean ad-free UI.
+  static const bool defaultAdsEnabled = false;
+
   AdNetworkAdapter adAdapter = DemoAdNetworkAdapter();
   BillingAdapter billingAdapter = DemoBillingAdapter();
 
+  bool _adsEnabled = defaultAdsEnabled;
   int _coins = 120; // Starter welcome gift
   int _hintTokens = 3;
   int _streakFreezes = 1;
@@ -70,13 +76,20 @@ class MonetizationService extends ChangeNotifier {
   String _rewardedAdDate = '';
   int _rewardedAdCountToday = 0;
 
+  bool get adsEnabled => _adsEnabled;
   int get coins => _coins;
   int get hintTokens => _hintTokens;
   int get streakFreezes => _streakFreezes;
   bool get isPro => _isPro;
   bool get adsRemoved => _adsRemoved || _isPro;
-  bool get shouldShowAds => !adsRemoved;
+  bool get shouldShowAds => _adsEnabled && !adsRemoved;
   double get proXpBonusMultiplier => _isPro ? 1.5 : 1.0;
+
+  void setAdsEnabled(bool value) {
+    if (_adsEnabled == value) return;
+    _adsEnabled = value;
+    notifyListeners();
+  }
 
   int get remainingRewardedAdsToday {
     final today = formatDateKey(DateTime.now());
@@ -219,7 +232,8 @@ class MonetizationService extends ChangeNotifier {
   }
 
   @visibleForTesting
-  Future<void> resetForTest() async {
+  Future<void> resetForTest({bool adsEnabled = defaultAdsEnabled}) async {
+    _adsEnabled = adsEnabled;
     _coins = 120;
     _hintTokens = 3;
     _streakFreezes = 1;

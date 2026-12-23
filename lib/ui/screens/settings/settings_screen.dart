@@ -76,6 +76,74 @@ class SettingsScreen extends StatelessWidget {
                         children: [
                           SwitchListTile(
                             secondary: Icon(
+                              settings.musicEnabled
+                                  ? Icons.music_note_rounded
+                                  : Icons.music_off_rounded,
+                              color: currentTheme.iconColor,
+                            ),
+                            title: Text(
+                              Strings.backgroundMusic,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: currentTheme.textColor,
+                              ),
+                            ),
+                            subtitle: Text(
+                              Strings.backgroundMusicDesc,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: currentTheme.textColor.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                            value: settings.musicEnabled,
+                            onChanged:
+                                BackgroundMusicService.instance.setEnabled,
+                          ),
+                          ListTile(
+                            dense: true,
+                            leading: const SizedBox(width: 24),
+                            title: Text(
+                              Strings.musicPickerTitle,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                                color: currentTheme.textColor,
+                              ),
+                            ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 150,
+                                  ),
+                                  child: Text(
+                                    settings.musicEnabled
+                                        ? '${BackgroundMusicService.instance.currentTrack.emoji} ${BackgroundMusicService.instance.currentTrack.titleKey.tr()}'
+                                        : Strings.musicOff,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: currentTheme.iconColor,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  color: currentTheme.iconColor,
+                                ),
+                              ],
+                            ),
+                            onTap: () => MusicPickerSheet.show(context),
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            secondary: Icon(
                               Icons.volume_up_rounded,
                               color: currentTheme.iconColor,
                             ),

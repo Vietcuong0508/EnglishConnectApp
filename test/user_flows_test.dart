@@ -54,6 +54,7 @@ void main() {
       'xyz.luan/audioplayers.global',
       'xyz.luan/audioplayers.global/events',
       'xyz.luan/audioplayers/events/english_connect_sfx',
+      'xyz.luan/audioplayers/events/english_connect_bgm',
     ]) {
       messenger.setMockMethodCallHandler(
         MethodChannel(channelName),
@@ -253,8 +254,8 @@ void main() {
     });
   });
 
-  group('Shop, AdBanner & Leaderboard Real User Flows', () {
-    testWidgets('ShopScreen coin exchange & VIP PRO unlock hide AdBanner with zero overflow on 360px phone', (
+  group('Shop, AdBanner, Background Music & Leaderboard Real User Flows', () {
+    testWidgets('Ads UI stays hidden by default and ShopScreen VIP PRO flow works cleanly on 360px phone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 740);
@@ -273,9 +274,16 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initially ads are visible and coins = 120
-      expect(find.text('AD'), findsOneWidget);
+      // Default: adsEnabled is false -> AdBannerPlaceholder & Rewarded Ad button stay hidden
+      expect(MonetizationService.instance.adsEnabled, isFalse);
+      expect(find.text('AD'), findsNothing);
+      expect(find.text('+50 🪙'), findsNothing);
       expect(find.text('120'), findsOneWidget);
+
+      // When adsEnabled is flipped true later, AdBanner appears until VIP PRO is unlocked
+      MonetizationService.instance.setAdsEnabled(true);
+      await tester.pumpAndSettle();
+      expect(find.text('AD'), findsOneWidget);
 
       // Tap VIP PRO purchase button ($2.99 / mo)
       await tester.tap(find.text('\$2.99 / mo'));
@@ -285,6 +293,40 @@ void main() {
       expect(MonetizationService.instance.isPro, isTrue);
       expect(find.text('AD'), findsNothing);
       expect(find.text('420'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('MusicPickerSheet switches tracks and toggles BGM cleanly on 360px phone', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        _buildTestApp(
+          home: const Scaffold(body: MusicPickerSheet()),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // All 4 royalty-free tracks are visible with zero overflow
+      expect(find.text('☀️'), findsOneWidget);
+      expect(find.text('🍬'), findsOneWidget);
+      expect(find.text('🌙'), findsOneWidget);
+      expect(find.text('⚔️'), findsOneWidget);
+      expect(GameSettingsService.instance.selectedMusicId, 'sunny');
+      expect(tester.takeException(), isNull);
+
+      // Tap Hero Quest track to switch BGM
+      await tester.tap(find.text('⚔️'));
+      await tester.pumpAndSettle();
+      expect(GameSettingsService.instance.selectedMusicId, 'quest');
+
+      // Toggle BGM off via master switch
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(GameSettingsService.instance.musicEnabled, isFalse);
       expect(tester.takeException(), isNull);
     });
 

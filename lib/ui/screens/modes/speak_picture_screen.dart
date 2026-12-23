@@ -74,6 +74,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
   }
 
   void _setListeningState(bool listening) {
+    BackgroundMusicService.instance.setVoiceRecordingActive(listening);
     if (listening) {
       if (!_pulseController.isAnimating) {
         _pulseController.repeat(reverse: true);
@@ -86,6 +87,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
   @override
   void dispose() {
+    BackgroundMusicService.instance.setVoiceRecordingActive(false);
     _speech.dispose();
     _pulseController.dispose();
     _tts.stop().catchError((_) => null);

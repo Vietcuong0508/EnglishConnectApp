@@ -329,5 +329,18 @@
     "onboarding_p3_desc": "Chọn ảnh đại diện và biệt danh để lưu điểm XP, cúp PK và đua top trên cả 4 bảng xếp hạng.",
     "onboarding_name_hint": "Nhập biệt danh của bạn (không bắt buộc)",
     "onboarding_starter_gift": "🎁 Quà tân thủ: 120 Xu • 3 Gợi ý • 1 Khiên",
-    "replay_onboarding": "Xem lại màn giới thiệu"
+    "replay_onboarding": "Xem lại màn giới thiệu",
+    "background_music": "Nhạc nền vui nhộn",
+    "background_music_desc": "Phát nhạc không bản quyền thư giãn khi chơi",
+    "music_picker_title": "Chọn nhạc nền",
+    "music_volume": "Âm lượng nhạc nền",
+    "music_off": "Đang tắt",
+    "bgm_sunny_title": "Nắng Sớm Vui Tươi",
+    "bgm_sunny_mood": "Giai điệu marimba tươi sáng",
+    "bgm_candy_title": "Kẹo Ngọt Nhịp Nhàng",
+    "bgm_candy_mood": "Kalimba vui nhộn giải đố cực cuốn",
+    "bgm_chill_title": "Đêm Sao Thư Giãn",
+    "bgm_chill_mood": "Piano lo-fi êm dịu dễ tập trung",
+    "bgm_quest_title": "Phiêu Lưu Anh Hùng",
+    "bgm_quest_mood": "Nhịp điệu sôi động leo tháp & PK"
 }

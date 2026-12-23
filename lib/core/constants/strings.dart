@@ -261,4 +261,9 @@ class Strings {
   static String get onboardingNameHint => "onboarding_name_hint".tr();
   static String get onboardingStarterGift => "onboarding_starter_gift".tr();
   static String get replayOnboarding => "replay_onboarding".tr();
+  static String get backgroundMusic => "background_music".tr();
+  static String get backgroundMusicDesc => "background_music_desc".tr();
+  static String get musicPickerTitle => "music_picker_title".tr();
+  static String get musicVolume => "music_volume".tr();
+  static String get musicOff => "music_off".tr();
 }
