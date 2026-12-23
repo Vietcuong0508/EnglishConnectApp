@@ -4,6 +4,7 @@ export 'game/game.dart';
 export 'home/home.dart';
 export 'leaderboard/leaderboard_screen.dart';
 export 'modes/modes.dart';
+export 'onboarding/onboarding_screen.dart';
 export 'profile/profile.dart';
 export 'settings/settings.dart';
 export 'shop/shop_screen.dart';

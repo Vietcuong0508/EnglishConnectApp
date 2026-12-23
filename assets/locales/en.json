@@ -313,5 +313,21 @@
     "guide_boss_s1": "Conquer 10 escalating hybrid stages rotating across Visual, Audio, Sentence Context, and Speed attacks!",
     "guide_boss_s2": "Correct answers deal damage to the Boss HP bar — answer in under 3 seconds for a CRITICAL x2 strike!",
     "guide_boss_s3": "Own a 🛡️ Streak Freeze Shield from the Store? It automatically revives you once if you lose your last heart!",
-    "guide_boss_tip": "Defeat the Final Boss on Stage 10 to open the Treasure Chest (+120 Coins & +100 XP) and unlock Boss Slayer!"
+    "guide_boss_tip": "Defeat the Final Boss on Stage 10 to open the Treasure Chest (+120 Coins & +100 XP) and unlock Boss Slayer!",
+    "onboarding_skip": "Skip",
+    "onboarding_next": "Continue",
+    "onboarding_back": "Back",
+    "onboarding_start": "Start Playing!",
+    "onboarding_p1_badge": "300+ CEFR Words • 10 Game Modes",
+    "onboarding_p1_title": "Welcome to English Connect!",
+    "onboarding_p1_desc": "Learn English naturally through addictive word puzzles, 8x8 Word Search, Sentence Builder, Boss Rush & PK 1v1 duels.",
+    "onboarding_p2_badge": "Visual Cues & AI Pronunciation",
+    "onboarding_p2_title": "See, Speak & Remember Fast",
+    "onboarding_p2_desc": "Practice speaking aloud with 'What is this?' picture prompts, native pronunciation, and smart difficulty levels (A1–C1).",
+    "onboarding_p3_badge": "Welcome Starter Pack Ready!",
+    "onboarding_p3_title": "Create Your Player Profile",
+    "onboarding_p3_desc": "Pick an avatar and nickname to track XP, trophies, and climb all 4 global leaderboard categories.",
+    "onboarding_name_hint": "Enter your nickname (optional)",
+    "onboarding_starter_gift": "🎁 Starter Gift: 120 Coins • 3 Hints • 1 Shield",
+    "replay_onboarding": "Replay Welcome Guide"
 }

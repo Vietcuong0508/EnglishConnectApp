@@ -64,35 +64,28 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    await GameSettingsService.instance.resetForTest(hasSeenOnboarding: false);
     await PlayerStatsService.instance.resetStats();
     await MonetizationService.instance.resetForTest();
   });
 
-  group('Navigation, Splash Screen & Root Back-Swipe Protection', () {
-    test('root "/", "/splash", "/home" and unknown routes resolve cleanly to PageRoute', () {
-      final rootRoute = AppRouter.onGenerateRoute(
-        const RouteSettings(name: RouteNames.root),
-      );
-      expect(rootRoute, isA<PageRoute<dynamic>>());
-      expect(rootRoute!.settings.name, RouteNames.root);
+  group('Navigation, Splash, First-Time Onboarding & Root Back Protection', () {
+    test('Strings.appName is always English Connect and all core routes resolve', () {
+      expect(Strings.appName, 'English Connect');
 
-      final splashRoute = AppRouter.onGenerateRoute(
-        const RouteSettings(name: RouteNames.splashView),
-      );
-      expect(splashRoute, isA<PageRoute<dynamic>>());
-
-      final homeRoute = AppRouter.onGenerateRoute(
-        const RouteSettings(name: RouteNames.homeView),
-      );
-      expect(homeRoute, isA<PageRoute<dynamic>>());
-
-      final unknownRoute = AppRouter.onGenerateRoute(
-        const RouteSettings(name: '/totally-unknown-route'),
-      );
-      expect(unknownRoute, isA<PageRoute<dynamic>>());
+      for (final name in const [
+        RouteNames.root,
+        RouteNames.splashView,
+        RouteNames.onboardingView,
+        RouteNames.homeView,
+        '/totally-unknown-route',
+      ]) {
+        final route = AppRouter.onGenerateRoute(RouteSettings(name: name));
+        expect(route, isA<PageRoute<dynamic>>());
+      }
     });
 
-    testWidgets('SplashScreen renders cleanly on 360px phone and replaces itself with home route', (
+    testWidgets('First-time launch routes SplashScreen -> OnboardingScreen -> HomeScreen on 360px phone', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(360, 740);
@@ -114,10 +107,16 @@ void main() {
                 },
               );
             }
+            if (settings.name == RouteNames.onboardingView) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const OnboardingScreen(),
+              );
+            }
             return MaterialPageRoute(
               settings: settings,
               builder: (_) => const SplashScreen(
-                displayDuration: Duration(milliseconds: 500),
+                displayDuration: Duration(milliseconds: 400),
               ),
             );
           },
@@ -126,23 +125,47 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
 
       expect(find.byType(SplashScreen), findsOneWidget);
-      expect(find.byType(Image), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(find.text('English Connect'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Advance past displayDuration to verify automatic replacement with Home
-      await tester.pump(const Duration(milliseconds: 450));
+      // Advance past splash -> lands on OnboardingScreen for first-time user
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Step 1 -> Step 2
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+      expect(find.text('What is this?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Step 2 -> Step 3 (Avatar & Nickname setup)
+      await tester.tap(find.byType(ElevatedButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.tap(find.text('🦁'));
+      await tester.enterText(find.byType(TextField), 'Cuong');
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      // Complete onboarding -> replaces stack with Home
+      await tester.tap(find.byType(ElevatedButton));
       await tester.pumpAndSettle();
 
       expect(find.text('HOME_READY'), findsOneWidget);
-      expect(find.byType(SplashScreen), findsNothing);
       expect(canPopHome, isFalse);
+      expect(GameSettingsService.instance.hasSeenOnboarding, isTrue);
+      expect(PlayerStatsService.instance.playerName, 'Cuong');
+      expect(PlayerStatsService.instance.avatarEmoji, '🦁');
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('SplashScreen supports tap-to-skip without leaving pending timers', (
+    testWidgets('Returning user skips OnboardingScreen directly from SplashScreen to Home', (
       tester,
     ) async {
+      await GameSettingsService.instance.resetForTest(hasSeenOnboarding: true);
+
       await tester.pumpWidget(
         MaterialApp(
           initialRoute: RouteNames.root,
@@ -150,7 +173,7 @@ void main() {
             if (settings.name == RouteNames.homeView) {
               return MaterialPageRoute(
                 settings: settings,
-                builder: (_) => const Scaffold(body: Center(child: Text('HOME_SKIPPED'))),
+                builder: (_) => const Scaffold(body: Center(child: Text('HOME_DIRECT'))),
               );
             }
             return MaterialPageRoute(
@@ -164,10 +187,41 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 100));
 
+      // Tap SplashScreen to skip immediately
       await tester.tap(find.byType(SplashScreen));
       await tester.pumpAndSettle();
 
-      expect(find.text('HOME_SKIPPED'), findsOneWidget);
+      expect(find.text('HOME_DIRECT'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('OnboardingScreen Skip button finishes immediately and marks seen', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          initialRoute: RouteNames.onboardingView,
+          onGenerateRoute: (settings) {
+            if (settings.name == RouteNames.homeView) {
+              return MaterialPageRoute(
+                settings: settings,
+                builder: (_) => const Scaffold(body: Center(child: Text('HOME_AFTER_SKIP'))),
+              );
+            }
+            return MaterialPageRoute(
+              settings: settings,
+              builder: (_) => const OnboardingScreen(),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(TextButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('HOME_AFTER_SKIP'), findsOneWidget);
+      expect(GameSettingsService.instance.hasSeenOnboarding, isTrue);
       expect(tester.takeException(), isNull);
     });
 

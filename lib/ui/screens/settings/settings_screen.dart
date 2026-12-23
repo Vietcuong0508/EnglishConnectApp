@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
@@ -206,6 +207,33 @@ class SettingsScreen extends StatelessWidget {
                       icon: Icons.help_outline_rounded,
                     ),
 
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.waving_hand_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.replayOnboarding,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: currentTheme.iconColor,
+                        ),
+                        onTap: () {
+                          Navigator.pushNamed(
+                            context,
+                            RouteNames.onboardingView,
+                            arguments: const {'isReplay': true},
+                          );
+                        },
+                      ),
+                    ),
                     _buildSettingsCard(
                       theme: currentTheme,
                       child: ListTile(

@@ -49,7 +49,8 @@ class EnglishConnectApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: MonetizationService.instance),
       ],
       child: MaterialApp(
-        title: Strings.appName,
+        title: 'English Connect',
+        onGenerateTitle: (_) => 'English Connect',
         debugShowCheckedModeBanner: false,
         localizationsDelegates: context.localizationDelegates,
         locale: context.locale,

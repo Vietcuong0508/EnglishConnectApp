@@ -57,14 +57,18 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    _navigationTimer = Timer(widget.displayDuration, _goHome);
+    _navigationTimer = Timer(widget.displayDuration, _goNext);
   }
 
-  void _goHome() {
+  void _goNext() {
     if (_hasNavigated || !mounted) return;
     _hasNavigated = true;
     _navigationTimer?.cancel();
-    Navigator.of(context).pushReplacementNamed(RouteNames.homeView);
+    final targetRoute =
+        GameSettingsService.instance.hasSeenOnboarding
+            ? RouteNames.homeView
+            : RouteNames.onboardingView;
+    Navigator.of(context).pushReplacementNamed(targetRoute);
   }
 
   @override
@@ -84,7 +88,7 @@ class _SplashScreenState extends State<SplashScreen>
       child: Scaffold(
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: _goHome,
+          onTap: _goNext,
           child: Container(
             width: double.infinity,
             height: double.infinity,

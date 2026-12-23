@@ -11,7 +11,7 @@ class Strings {
   static String get confirmDelete => "confirm_delete".tr();
   static String get confirmDeleteTopic => "confirm_delete_topic".tr();
   static String get deletedTopic => "deleted_topic".tr();
-  static String get appName => "app_name".tr();
+  static String get appName => "English Connect";
   static String get welcomeMessage => "welcome_message".tr();
   static String get welcomeSubtitle => "welcome_subtitle".tr();
   static String get homeTab => "home_tab".tr();
@@ -245,4 +245,20 @@ class Strings {
   static String get bossSkillAudio => "boss_skill_audio".tr();
   static String get bossSkillSentence => "boss_skill_sentence".tr();
   static String get bossSkillBlitz => "boss_skill_blitz".tr();
+  static String get onboardingSkip => "onboarding_skip".tr();
+  static String get onboardingNext => "onboarding_next".tr();
+  static String get onboardingBack => "onboarding_back".tr();
+  static String get onboardingStart => "onboarding_start".tr();
+  static String get onboardingP1Badge => "onboarding_p1_badge".tr();
+  static String get onboardingP1Title => "onboarding_p1_title".tr();
+  static String get onboardingP1Desc => "onboarding_p1_desc".tr();
+  static String get onboardingP2Badge => "onboarding_p2_badge".tr();
+  static String get onboardingP2Title => "onboarding_p2_title".tr();
+  static String get onboardingP2Desc => "onboarding_p2_desc".tr();
+  static String get onboardingP3Badge => "onboarding_p3_badge".tr();
+  static String get onboardingP3Title => "onboarding_p3_title".tr();
+  static String get onboardingP3Desc => "onboarding_p3_desc".tr();
+  static String get onboardingNameHint => "onboarding_name_hint".tr();
+  static String get onboardingStarterGift => "onboarding_starter_gift".tr();
+  static String get replayOnboarding => "replay_onboarding".tr();
 }

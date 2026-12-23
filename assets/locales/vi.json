@@ -313,5 +313,21 @@
     "guide_boss_s1": "Chinh phục liên tiếp 10 ải tổng hợp luân phiên 4 kỹ năng: Nhìn hình, Luyện nghe, Điền câu và Tốc độ!",
     "guide_boss_s2": "Mỗi câu trả lời đúng sẽ gây sát thương lên thanh máu Boss — trả lời dưới 3 giây sẽ tung đòn CHÍ MẠNG x2!",
     "guide_boss_s3": "Nếu bạn có 🛡️ Khiên bảo vệ chuỗi (mua từ Cửa hàng), khiên sẽ tự động hồi sinh bạn 1 lần khi hết tim!",
-    "guide_boss_tip": "Đánh bại Trùm cuối ải 10 để mở Rương kho báu +120 Xu & +100 XP và mở khóa danh hiệu Thợ săn Boss!"
+    "guide_boss_tip": "Đánh bại Trùm cuối ải 10 để mở Rương kho báu +120 Xu & +100 XP và mở khóa danh hiệu Thợ săn Boss!",
+    "onboarding_skip": "Bỏ qua",
+    "onboarding_next": "Tiếp tục",
+    "onboarding_back": "Quay lại",
+    "onboarding_start": "Bắt đầu chơi ngay!",
+    "onboarding_p1_badge": "300+ từ chuẩn CEFR • 10 chế độ chơi",
+    "onboarding_p1_title": "Chào mừng đến English Connect!",
+    "onboarding_p1_desc": "Học tiếng Anh cực cuốn qua nối chữ, tìm từ 8x8, điền câu, Leo Tháp Boss và đấu PK 1v1 kịch tính.",
+    "onboarding_p2_badge": "Hình liên tưởng & Luyện phát âm",
+    "onboarding_p2_title": "Nhìn hình, Đọc chuẩn, Nhớ lâu",
+    "onboarding_p2_desc": "Tập nói tiếng Anh cùng chế độ 'What is this?', nghe phát âm chuẩn bản xứ và phân cấp độ khó từ A1 đến C1.",
+    "onboarding_p3_badge": "Quà tân thủ đã sẵn sàng!",
+    "onboarding_p3_title": "Tạo hồ sơ người chơi",
+    "onboarding_p3_desc": "Chọn ảnh đại diện và biệt danh để lưu điểm XP, cúp PK và đua top trên cả 4 bảng xếp hạng.",
+    "onboarding_name_hint": "Nhập biệt danh của bạn (không bắt buộc)",
+    "onboarding_starter_gift": "🎁 Quà tân thủ: 120 Xu • 3 Gợi ý • 1 Khiên",
+    "replay_onboarding": "Xem lại màn giới thiệu"
 }

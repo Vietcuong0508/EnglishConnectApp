@@ -6,6 +6,7 @@ import 'ui/ui.dart';
 class RouteNames {
   static const root = "/";
   static const splashView = "/splash";
+  static const onboardingView = "/onboarding";
   static const tabbarView = "/tabbar";
   static const homeView = "/home";
   static const gameView = "/game";
@@ -63,6 +64,19 @@ class AppRouter {
       case RouteNames.root:
       case RouteNames.splashView:
         return _buildRoute(settings, (_) => const SplashScreen());
+      case RouteNames.onboardingView:
+        final bool isReplay =
+            arguments is Map && arguments['isReplay'] is bool
+                ? arguments['isReplay'] as bool
+                : false;
+        return PageRouteBuilder<dynamic>(
+          settings: settings,
+          transitionDuration: const Duration(milliseconds: 280),
+          pageBuilder: (_, __, ___) => OnboardingScreen(isReplay: isReplay),
+          transitionsBuilder: (_, animation, __, child) {
+            return FadeTransition(opacity: animation, child: child);
+          },
+        );
       case RouteNames.homeView:
         return PageRouteBuilder<dynamic>(
           settings: settings,
