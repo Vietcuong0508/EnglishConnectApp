@@ -75,7 +75,6 @@ class _EnglishConnectAppState extends State<EnglishConnectApp>
 
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider.value(value: DataShared.instance),
         ChangeNotifierProvider.value(value: GameSettingsService.instance),
         ChangeNotifierProvider.value(value: PlayerStatsService.instance),
         ChangeNotifierProvider.value(value: MonetizationService.instance),

@@ -2,6 +2,27 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.4] — 2026-12-24 (Full-Stack Security Hardening, 60fps GPU/Audio Tuning, WCAG 2.2 AA & Asset Slimming)
+
+### 🛡️ Security, Persistence & Cross-Platform Correctness
+- **Cloud Functions (`functions/index.js`)**: Enabled `trust proxy` (`1`) with proxy-aware `req.ip` to close `X-Forwarded-For` rate-limit spoofing, moved rate limiting ahead of `X-Api-Key` verification, and changed CORS to fail closed when `ALLOWED_ORIGINS` is unset.
+- **Minification-Safe Theme Persistence (`ThemeColors` / `ThemeManager`)**: Added explicit stable `ThemeColors.id` keys (with legacy class-name migration) instead of `runtimeType.toString()`, preventing saved themes from resetting on minified Flutter Web (`dart2js`) and obfuscated Android builds.
+- **Cross-Platform Daily Wordle Parity (`wordle_logic.dart`)**: Replaced the `2654435761` multiplier (which overflowed JS `Number.MAX_SAFE_INTEGER`) with `(daySeed * 48271) % 2147483647` so Web and Android/iOS pick the exact same Daily Wordle word.
+- **WordLookup, Storage & Economy Hardening**: Fixed double URL encoding in `WordLookupService.fetchPronunciation`, parsed `TopicModel`/`UserWordModel` entries defensively so one corrupt record never wipes valid topics, serialized atomic IO writes with unique temp files, prevented custom topics from shadowing built-in topics, added rewarded-ad concurrency lock & SKU/PRO re-grant validation in `MonetizationService`, clamped loaded stats & fixed PRO XP return value in `PlayerStatsService`, and supported multi-word custom targets in `PronunciationEvaluator`.
+- **Lifecycle, Async & Gameplay Fixes**: Fixed post-dispose `ConfettiController` / `_pulseController` / `TextEditingController` / dangling `Timer` bugs across `ListeningQuizScreen`, `SpeakPictureScreen`, `BossRushScreen`, `SentenceBuilderScreen`, `MatchPairsScreen`, `WordSearchScreen`, `SpeedBlitzScreen`, `AddWordPopup`, and `AddTopicPopup`; migrated deprecated `Radio` widgets to `RadioGroup<int>` in `PkArenaScreen`; fixed `WordSearchScreen` 8px board inset hit-testing, `WordSearchGenerator` 3–7 letter starvation, `GameScreen` suggest-popup geometry & 9+ letter double-shrinking, and `SmoothSheetShell` child-state remounting.
+
+### ⚡ 60fps Performance, Audio Mixing & Asset Slimming
+- **GPU & Web FPS**: Moved `HolidayEffectOverlay` above glass controls on `HomeScreen` and switched it to `CustomPainter(repaint: _controller)`, disabled per-frame `BackdropFilter` on the continuously-scaled Play orb and inside scrolling `ListView`s (`ShopScreen`, `ProfileScreen`), replaced `Path.combine` with `PathFillType.evenOdd` and cached the tooltip card in `CoachMarkOverlay`, and reduced Web `_OpticalLiquidGlassBoxPainter` shadow passes from 3 to 1.
+- **Audio & Web Speech Reliability**: Serialized `BackgroundMusicService.syncWithSettings()` with a generation token and memoized player init, configured non-stealing `AudioContext` in `SoundEffectsService` (reused by `GameViewModel`), and guarded Web Speech callbacks with monotonic session IDs and `abort()` on dispose.
+- **Leaner Bundle & Dependencies**: Removed 8 unused packages (`cupertino_icons`, `connectivity_plus`, `motion_tab_bar` + transitives), 12 dead `assets/data/*.json` files (61 KB), and 13 dead Dart files; compressed Landing hero artwork from **563 KB → 61 KB WebP (-89%) / 98 KB JPEG (-83%)** and navbar icon from **281 KB → 24 KB (-91%)**.
+
+### ♿ Accessibility (WCAG 2.2 AA), Android & Landing Page Polish
+- **Theme Contrast & A11y**: Fixed unreadable AppBar and pastel CTA button contrast when Liquid Glass is toggled OFF, added missing tooltips & `Semantics` labels across game screens/popups, enlarged close buttons to ≥ 44dp, and switched `WordSuggestField` from `RichText` to `Text.rich`.
+- **Web & Android**: Removed `maximum-scale=1.0, user-scalable=no` from `web/index.html` (WCAG SC 1.4.4), added `prefers-reduced-motion` and `strict-origin-when-cross-origin`; synced `android/app/build.gradle.kts` version defaults to `pubspec.yaml` and added Android 11+ `TTS_SERVICE` query intent in `AndroidManifest.xml`.
+- **Landing Page (`landing/`)**: Fixed stale `track` closure in the audio fallback listener, replaced `innerHTML` with safe DOM APIs, completed WAI-ARIA Tabs keyboard navigation (`ArrowLeft/Right/Home/End`), added skip-to-content link, fixed `--gold-600` & `.btn-teal` WCAG AA contrast, and paused the hero holiday canvas when scrolled out of view.
+
+---
+
 ## [v1.2.3] — 2026-12-24 (7-Layer Optical 3D Liquid Glass Engine)
 
 ### 💎 True Optical Depth Liquid Glass (`LiquidGlassSurface`)

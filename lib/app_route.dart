@@ -7,7 +7,6 @@ class RouteNames {
   static const root = "/";
   static const splashView = "/splash";
   static const onboardingView = "/onboarding";
-  static const tabbarView = "/tabbar";
   static const homeView = "/home";
   static const gameView = "/game";
   static const gameModesView = "/modes";
@@ -168,8 +167,6 @@ class AppRouter {
             return FadeTransition(opacity: animation, child: child);
           },
         );
-      case RouteNames.tabbarView:
-        return _buildRoute(settings, (_) => const AppTabbarScreen());
       case RouteNames.gameView:
         return _buildSmoothRoute(
           settings,

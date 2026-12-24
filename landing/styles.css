@@ -16,10 +16,10 @@
 
   --gold-400: #f6c453;
   --gold-500: #e5a92c;
-  --gold-600: #c78b14;
+  --gold-600: #9c6a00;
 
-  --teal-500: #0e9f8e;
-  --teal-600: #0a7f71;
+  --teal-500: #0a7f71;
+  --teal-600: #07665b;
 
   --ink-900: #0d1b2e;
   --ink-700: #33465e;
@@ -53,6 +53,25 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--gold-400);
+  color: var(--navy-950);
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow-md);
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 14px;
 }
 
 html {
@@ -1415,7 +1434,7 @@ a:focus-visible {
 .footer-copy {
   margin: 18px 0 0;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .toast {
