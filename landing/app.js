@@ -4,7 +4,7 @@
    2. Playable Word Connect mini-game (tap + pointer-drag + SVG path + SFX + confetti)
    3. Live Liquid Glass ON/OFF preview switch & subtle 3D phone tilt
    4. Interactive 10-Mode Explorer
-   5. Live 8-Track Royalty-Free BGM Audio Player (real MP3 playback)
+   5. Live 13-Track Royalty-Free & Holiday AI BGM Audio Player (real MP3 playback)
    6. Scroll-reveal choreography & Copy Link toast
    ========================================================================== */
 
@@ -21,18 +21,19 @@
      ------------------------------------------------------------------------ */
   const I18N = {
     vi: {
+      skip_to_content: 'Bỏ qua đến nội dung chính',
       nav_modes: '10 Chế độ',
       nav_features: 'Điểm nổi bật',
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.3',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.4',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
         'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.3)',
-      cta_download_apk_full: 'Tải APK v1.2.3 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.4)',
+      cta_download_apk_full: 'Tải APK v1.2.4 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -74,6 +75,7 @@
       music_ready: 'Nhấn để phát nhạc gốc từ ứng dụng',
       music_playing: 'Đang phát bản nhạc gốc từ English Connect',
       music_loading: 'Đang nạp bản nhạc...',
+      music_error: 'Không phát được nhạc — vui lòng thử lại.',
       dl_kicker: 'TRẢI NGHIỆM NGAY HÔM NAY',
       dl_title: 'Chơi ngay trên Web hoặc tải App Android',
       dl_desc:
@@ -87,7 +89,7 @@
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.3+11',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.4+12',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
@@ -98,33 +100,34 @@
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_124:
+        'Rà soát toàn diện bảo mật, hiệu năng 60fps Web/Mobile, độ tương phản WCAG AA, ổn định lưu Theme & tối ưu dung lượng ảnh/APK.',
       rel_123:
         'Nâng cấp Liquid Glass Quang Học 7 Lớp có chiều sâu 3D thật (khúc xạ rực màu, vòm cong giọt pha lê, viền vát tán sắc lăng kính).',
       rel_122:
         'Thêm 5 bản nhạc AI ngày lễ (13 bài), 6 bộ Theme màu lễ hội (Noel, Tết, Trung Thu, Valentine, Halloween…) & đồng bộ 1 chạm.',
       rel_121:
         'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps & kéo nối chữ mượt trên Landing.',
-      rel_120:
-        'Mở rộng 480 từ CEFR (16 chủ đề), ảnh minh họa AI sát nghĩa & nâng cấp chế độ trend TikTok “What is this called?”.',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.3',
+      footer_apk: 'Tải APK v1.2.4',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
       toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
     },
     en: {
+      skip_to_content: 'Skip to main content',
       nav_modes: '10 Modes',
       nav_features: 'Highlights',
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.3',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.4',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
         'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.3)',
-      cta_download_apk_full: 'Download APK v1.2.3 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.4)',
+      cta_download_apk_full: 'Download APK v1.2.4 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -166,6 +169,7 @@
       music_ready: 'Press play to hear the real in-app track',
       music_playing: 'Streaming original English Connect soundtrack',
       music_loading: 'Loading track...',
+      music_error: 'Unable to play track — please try again.',
       dl_kicker: 'START PLAYING TODAY',
       dl_title: 'Play instantly on Web or install Android APK',
       dl_desc:
@@ -179,7 +183,7 @@
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.3+11',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.4+12',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
@@ -190,16 +194,16 @@
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_124:
+        'Full-stack security hardening, Web/Mobile 60fps GPU & audio fixes, WCAG 2.2 AA contrast & keyboard polish, minified theme persistence & leaner Web/APK assets.',
       rel_123:
         'Upgraded to 7-Layer Optical 3D Liquid Glass (vibrance refraction, curved crystal dome, prismatic beveled rims & depth shadows).',
       rel_122:
         'Added 5 Holiday AI soundtracks (13 tracks), 6 Seasonal Holiday Themes (Christmas, Tết, Mid-Autumn, Valentine, Halloween…) & 1-tap sync.',
       rel_121:
         'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects & touch drag-connect on Landing.',
-      rel_120:
-        'Expanded to 480 CEFR words (16 topics), meaning-accurate AI flashcards & viral TikTok “What is this called?” mode.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.3',
+      footer_apk: 'Download APK v1.2.4',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
       toast_copied: 'Web link copied — ready to share!',
@@ -633,15 +637,14 @@
       id: 'chill',
       file: 'bgm_chill.mp3',
       emoji: '🌙',
-      title: 'Starlight Chill',
-      titleMap: { vi: 'Đêm Sao Thư Giãn', en: 'Starlight Chill' },
+      title: { vi: 'Đêm Sao Thư Giãn', en: 'Starlight Chill' },
       mood: { vi: 'Nhẹ nhàng học buổi tối', en: 'Calm evening focus' },
     },
     {
       id: 'quest',
       file: 'bgm_quest.mp3',
       emoji: '⚔️',
-      titleMap: { vi: 'Phiêu Lưu Anh Hùng', en: 'Hero Quest' },
+      title: { vi: 'Phiêu Lưu Anh Hùng', en: 'Hero Quest' },
       mood: { vi: 'Hào hứng leo Tháp Boss & PK', en: 'Epic Boss Rush & PK vibe' },
     },
   ];
@@ -693,8 +696,8 @@
   function spawnConfetti() {
     const layer = document.getElementById('mini-confetti');
     if (!layer) return;
-    layer.innerHTML = '';
-    const colors = ['#f6c453', '#0e9f8e', '#ffffff', '#ff7b72', '#7cc4fa'];
+    layer.replaceChildren();
+    const colors = ['#f6c453', '#0a7f71', '#ffffff', '#ff7b72', '#7cc4fa'];
     for (let i = 0; i < 22; i++) {
       const el = document.createElement('span');
       el.className = 'confetti-piece';
@@ -709,7 +712,7 @@
       layer.appendChild(el);
     }
     setTimeout(() => {
-      if (layer) layer.innerHTML = '';
+      if (layer) layer.replaceChildren();
     }, 950);
   }
 
@@ -736,7 +739,7 @@
     const slotsEl = document.getElementById('mini-slots');
     if (!slotsEl) return;
     const target = MINI_WORDS[miniIndex].word;
-    slotsEl.innerHTML = '';
+    slotsEl.replaceChildren();
     for (let i = 0; i < target.length; i++) {
       const slot = document.createElement('div');
       const letterIdx = selectedIndices[i];
@@ -752,10 +755,9 @@
   function renderWheelPath() {
     const svg = document.getElementById('mini-wheel-svg');
     if (!svg) return;
-    if (selectedIndices.length === 0) {
-      svg.innerHTML = '';
-      return;
-    }
+    svg.replaceChildren();
+    if (selectedIndices.length === 0) return;
+
     const pts = selectedIndices.map((idx) => {
       const p = tileCoords(idx, miniLetters.length);
       return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
@@ -763,16 +765,14 @@
     if (isDragging && pointerPos) {
       pts.push(`${pointerPos.x.toFixed(1)},${pointerPos.y.toFixed(1)}`);
     }
-    svg.innerHTML = `
-      <polyline
-        points="${pts.join(' ')}"
-        fill="none"
-        stroke="rgba(246, 196, 83, 0.92)"
-        stroke-width="7"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    `;
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    polyline.setAttribute('points', pts.join(' '));
+    polyline.setAttribute('fill', 'none');
+    polyline.setAttribute('stroke', 'rgba(246, 196, 83, 0.92)');
+    polyline.setAttribute('stroke-width', '7');
+    polyline.setAttribute('stroke-linecap', 'round');
+    polyline.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(polyline);
   }
 
   function updateTileHighlights() {
@@ -999,32 +999,64 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. 10-Mode Interactive Explorer
+     5. 10-Mode Interactive Explorer (WAI-ARIA Tabs + Keyboard Support)
      ------------------------------------------------------------------------ */
   let activeModeId = MODES[0].id;
 
-  function renderModeTabs() {
+  function renderModeTabs(focusActive = false) {
     const tabsEl = document.getElementById('modes-tabs');
     if (!tabsEl) return;
-    tabsEl.innerHTML = '';
-    MODES.forEach((m) => {
+    tabsEl.replaceChildren();
+    MODES.forEach((m, idx) => {
+      const isSelected = m.id === activeModeId;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `mode-tab${m.id === activeModeId ? ' active' : ''}`;
+      btn.id = `mode-tab-${m.id}`;
+      btn.className = `mode-tab${isSelected ? ' active' : ''}`;
       btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', String(m.id === activeModeId));
-      btn.innerHTML = `<span aria-hidden="true">${m.emoji}</span><span>${m.short[currentLang]}</span>`;
+      btn.setAttribute('aria-selected', String(isSelected));
+      btn.setAttribute('aria-controls', 'mode-stage');
+      btn.tabIndex = isSelected ? 0 : -1;
+
+      const emojiSpan = document.createElement('span');
+      emojiSpan.setAttribute('aria-hidden', 'true');
+      emojiSpan.textContent = m.emoji;
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = m.short[currentLang];
+
+      btn.append(emojiSpan, labelSpan);
+
       btn.addEventListener('click', () => {
         activeModeId = m.id;
         renderModeTabs();
         renderModeStage();
       });
+
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % MODES.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + MODES.length) % MODES.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = MODES.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          activeModeId = MODES[nextIdx].id;
+          renderModeTabs(true);
+          renderModeStage();
+        }
+      });
+
       tabsEl.appendChild(btn);
+      if (focusActive && isSelected) {
+        btn.focus();
+      }
     });
   }
 
   function renderModeStage() {
     const mode = MODES.find((m) => m.id === activeModeId) || MODES[0];
+    const stageEl = document.getElementById('mode-stage');
     const tagEl = document.getElementById('mode-tag');
     const cefrEl = document.getElementById('mode-cefr');
     const titleEl = document.getElementById('mode-title');
@@ -1034,6 +1066,7 @@
     const visualEl = document.getElementById('mode-preview-visual');
     const captionEl = document.getElementById('mode-preview-caption');
 
+    if (stageEl) stageEl.setAttribute('aria-labelledby', `mode-tab-${mode.id}`);
     if (tagEl) tagEl.textContent = mode.tag[currentLang];
     if (cefrEl) cefrEl.textContent = `CEFR ${mode.cefr}`;
     if (titleEl) titleEl.textContent = mode.title[currentLang];
@@ -1042,32 +1075,43 @@
     if (captionEl) captionEl.textContent = mode.caption[currentLang];
 
     if (pointsEl) {
-      pointsEl.innerHTML = mode.points[currentLang]
-        .map(
-          (pt) =>
-            `<li><span class="mode-check" aria-hidden="true">✓</span><span>${pt}</span></li>`
-        )
-        .join('');
+      pointsEl.replaceChildren();
+      mode.points[currentLang].forEach((pt) => {
+        const li = document.createElement('li');
+        const check = document.createElement('span');
+        check.className = 'mode-check';
+        check.setAttribute('aria-hidden', 'true');
+        check.textContent = '✓';
+        const text = document.createElement('span');
+        text.textContent = pt;
+        li.append(check, text);
+        pointsEl.appendChild(li);
+      });
     }
     if (visualEl) {
-      visualEl.innerHTML = mode.chips
-        .map((c) => `<span class="preview-chip ${c.cls}">${c.text}</span>`)
-        .join('');
+      visualEl.replaceChildren();
+      mode.chips.forEach((c) => {
+        const chip = document.createElement('span');
+        chip.className = c.cls ? `preview-chip ${c.cls}` : 'preview-chip';
+        chip.textContent = c.text;
+        visualEl.appendChild(chip);
+      });
     }
   }
 
   /* ------------------------------------------------------------------------
-     6. Live 8-Track Soundtrack Audio Player
+     6. Live 13-Track Soundtrack Audio Player
      ------------------------------------------------------------------------ */
   let activeTrackIndex = 0;
   let audioEl = null;
   let isPlayingAudio = false;
+  let triedFallbackForTrack = '';
 
   function getTrackTitle(track) {
-    return track.titleMap ? track.titleMap[currentLang] : track.title[currentLang];
+    return track.title[currentLang];
   }
 
-  function updateAudioUi() {
+  function updateAudioUi(statusOverride) {
     const track = TRACKS[activeTrackIndex];
     const disc = document.getElementById('track-disc');
     const title = document.getElementById('np-title');
@@ -1089,9 +1133,11 @@
         : I18N[currentLang].music_play;
     }
     if (status) {
-      status.textContent = isPlayingAudio
-        ? I18N[currentLang].music_playing
-        : I18N[currentLang].music_ready;
+      status.textContent =
+        statusOverride ||
+        (isPlayingAudio
+          ? I18N[currentLang].music_playing
+          : I18N[currentLang].music_ready);
     }
   }
 
@@ -1103,15 +1149,34 @@
       audioEl.loop = true;
       audioEl.volume = 0.55;
       audioEl.addEventListener('error', () => {
-        if (audioEl.src.indexOf('github.io') === -1) {
-          audioEl.src = AUDIO_BASE_ABS + track.file;
-          if (isPlayingAudio) audioEl.play().catch(() => {});
+        const current = TRACKS[activeTrackIndex];
+        if (!current) return;
+        if (triedFallbackForTrack !== current.file) {
+          triedFallbackForTrack = current.file;
+          audioEl.src = AUDIO_BASE_ABS + current.file;
+          audioEl
+            .play()
+            .then(() => {
+              isPlayingAudio = true;
+              updateAudioUi();
+              renderTrackGrid();
+            })
+            .catch(() => {
+              isPlayingAudio = false;
+              updateAudioUi(I18N[currentLang].music_error);
+              renderTrackGrid();
+            });
+        } else {
+          isPlayingAudio = false;
+          updateAudioUi(I18N[currentLang].music_error);
+          renderTrackGrid();
         }
       });
     }
 
     const desiredSrc = AUDIO_BASE_REL + track.file;
     if (!audioEl.src.endsWith(track.file)) {
+      triedFallbackForTrack = '';
       audioEl.src = desiredSrc;
     }
 
@@ -1128,6 +1193,7 @@
         .catch(() => {
           isPlayingAudio = false;
           updateAudioUi();
+          renderTrackGrid();
         });
     } else {
       updateAudioUi();
@@ -1138,18 +1204,33 @@
   function renderTrackGrid() {
     const grid = document.getElementById('tracks-grid');
     if (!grid) return;
-    grid.innerHTML = '';
+    grid.replaceChildren();
     TRACKS.forEach((track, idx) => {
+      const isActive = idx === activeTrackIndex;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `track-btn${idx === activeTrackIndex ? ' active' : ''}`;
-      btn.innerHTML = `
-        <span class="track-btn-emoji" aria-hidden="true">${track.emoji}</span>
-        <span class="track-btn-info">
-          <span class="track-btn-name">${getTrackTitle(track)}</span>
-          <span class="track-btn-sub">${track.mood[currentLang]}</span>
-        </span>
-      `;
+      btn.className = `track-btn${isActive ? ' active' : ''}`;
+      btn.setAttribute('aria-pressed', String(isActive && isPlayingAudio));
+
+      const emojiSpan = document.createElement('span');
+      emojiSpan.className = 'track-btn-emoji';
+      emojiSpan.setAttribute('aria-hidden', 'true');
+      emojiSpan.textContent = track.emoji;
+
+      const infoSpan = document.createElement('span');
+      infoSpan.className = 'track-btn-info';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'track-btn-name';
+      nameSpan.textContent = getTrackTitle(track);
+
+      const subSpan = document.createElement('span');
+      subSpan.className = 'track-btn-sub';
+      subSpan.textContent = track.mood[currentLang];
+
+      infoSpan.append(nameSpan, subSpan);
+      btn.append(emojiSpan, infoSpan);
+
       btn.addEventListener('click', () => {
         if (idx === activeTrackIndex && isPlayingAudio) {
           audioEl?.pause();
@@ -1178,8 +1259,12 @@
       }
     });
 
-    document.getElementById('lang-vi')?.classList.toggle('active', lang === 'vi');
-    document.getElementById('lang-en')?.classList.toggle('active', lang === 'en');
+    const viBtn = document.getElementById('lang-vi');
+    const enBtn = document.getElementById('lang-en');
+    viBtn?.classList.toggle('active', lang === 'vi');
+    enBtn?.classList.toggle('active', lang === 'en');
+    viBtn?.setAttribute('aria-pressed', String(lang === 'vi'));
+    enBtn?.setAttribute('aria-pressed', String(lang === 'en'));
 
     // Refresh dynamic widgets
     const item = MINI_WORDS[miniIndex];
@@ -1247,6 +1332,7 @@
         audioEl?.pause();
         isPlayingAudio = false;
         updateAudioUi();
+        renderTrackGrid();
       } else {
         playTrackAt(activeTrackIndex, true);
       }
@@ -1327,13 +1413,13 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    let frame = 0;
+    let isHeroVisible = true;
+    let rafId = null;
+
     function tick(ts) {
-      if (document.hidden) {
-        requestAnimationFrame(tick);
-        return;
-      }
-      frame = ts * 0.001;
+      rafId = null;
+      if (document.hidden || !isHeroVisible) return;
+      const frame = ts * 0.001;
       const w = canvas.clientWidth || 1;
       const h = canvas.clientHeight || 1;
       ctx.clearRect(0, 0, w, h);
@@ -1394,9 +1480,27 @@
         }
         ctx.restore();
       }
-      requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(tick);
     }
-    requestAnimationFrame(tick);
+
+    function ensureLoop() {
+      if (!document.hidden && isHeroVisible && rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    document.addEventListener('visibilitychange', ensureLoop);
+    if ('IntersectionObserver' in window) {
+      const heroObserver = new IntersectionObserver(
+        (entries) => {
+          isHeroVisible = entries.some((e) => e.isIntersecting);
+          ensureLoop();
+        },
+        { threshold: 0.02 }
+      );
+      heroObserver.observe(canvas);
+    }
+    ensureLoop();
   }
 
   // Boot everything cleanly on DOM ready
