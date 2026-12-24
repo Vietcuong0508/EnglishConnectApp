@@ -1,15 +1,15 @@
 import 'dart:math';
+import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:confetti/confetti.dart';
 
 class GameScreen extends StatefulWidget {
-  // Bỏ tham số randomWord, để ViewModel tự lo
-  const GameScreen({super.key, this.topicName});
+  const GameScreen({super.key, this.topicName, this.difficulty});
   final String? topicName;
+  final WordDifficulty? difficulty;
 
   @override
   State<GameScreen> createState() => GameScreenState();
@@ -23,6 +23,23 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late ConfettiController _leftController;
   late ConfettiController _rightController;
 
+  final GlobalKey _progressBarKey = GlobalKey();
+  final GlobalKey _controlsBarKey = GlobalKey();
+  final GlobalKey _promptCardKey = GlobalKey();
+  final GlobalKey _actionsRowKey = GlobalKey();
+  final GlobalKey _wheelAreaKey = GlobalKey();
+  final ValueNotifier<Offset?> _dragPositionNotifier = ValueNotifier<Offset?>(
+    null,
+  );
+
+  bool _isDragging = false;
+  bool _isEvaluating = false;
+  bool _tourScheduled = false;
+  bool _tourRunning = false;
+  int? _pointerDownTileIndex;
+  Offset? _pointerDownPosition;
+  Size? _lastBodySize;
+
   @override
   void initState() {
     super.initState();
@@ -31,13 +48,74 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _rightController = ConfettiController(duration: const Duration(seconds: 2));
   }
 
+  void _maybeScheduleGameTour(GameViewModel viewModel) {
+    if (_tourScheduled ||
+        _tourRunning ||
+        viewModel.words.isEmpty ||
+        GameSettingsService.instance.hasSeenGameTour) {
+      return;
+    }
+    _tourScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (!mounted ||
+          _tourRunning ||
+          GameSettingsService.instance.hasSeenGameTour) {
+        return;
+      }
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      await _startGameTour();
+    });
+  }
+
+  Future<void> _startGameTour() async {
+    if (_tourRunning || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    _tourRunning = true;
+    try {
+      await CoachMarkOverlay.show(
+        context,
+        steps: [
+          CoachMarkStep(
+            targetKey: _promptCardKey,
+            emoji: '🖼️',
+            title: Strings.tourGamePromptTitle,
+            description: Strings.tourGamePromptDesc,
+            spotlightPadding: 8,
+          ),
+          CoachMarkStep(
+            targetKey: _wheelAreaKey,
+            emoji: '🔤',
+            title: Strings.tourGameWheelTitle,
+            description: Strings.tourGameWheelDesc,
+            isCircle: true,
+            spotlightPadding: 10,
+            visualDemo: const AnimatedWordConnectDemo(),
+          ),
+          CoachMarkStep(
+            targetKey: _actionsRowKey,
+            emoji: '💡',
+            title: Strings.tourGameActionsTitle,
+            description: Strings.tourGameActionsDesc,
+            spotlightPadding: 8,
+          ),
+        ],
+        onComplete: () {
+          GameSettingsService.instance.setHasSeenGameTour(true);
+        },
+      );
+    } finally {
+      _tourRunning = false;
+    }
+  }
+
   void _setupAnimations() {
     _celebrationController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 900),
       vsync: this,
     );
     _shakeController = AnimationController(
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 450),
       vsync: this,
     );
     _celebrationAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -54,64 +132,394 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     _shakeController.dispose();
     _leftController.dispose();
     _rightController.dispose();
+    _dragPositionNotifier.dispose();
     super.dispose();
   }
 
-  // --- 1. HÀM VẼ VÒNG TRÒN CHỮ CÁI (ĐÃ TỐI ƯU SIZE) ---
+  ({Offset center, double radius, double itemSize, double fontSize})
+  _computeCircleMetrics(Size bodySize, int count) {
+    final double itemSize;
+    final double fontSize;
+    if (count <= 4) {
+      itemSize = 68.0;
+      fontSize = 30.0;
+    } else if (count <= 6) {
+      itemSize = 58.0;
+      fontSize = 26.0;
+    } else {
+      itemSize = 46.0;
+      fontSize = 22.0;
+    }
+
+    // Reserve bands for top HUD + live answer slots (~136px) and bottom controls + prompt (~152px).
+    const double topBand = 136.0;
+    const double bottomBand = 152.0;
+    final double playableHeight = max(
+      140.0,
+      bodySize.height - topBand - bottomBand,
+    );
+    final double radiusFactor = count > 6 ? 0.36 : 0.30;
+    final double preferredRadius =
+        min(bodySize.width, playableHeight) * radiusFactor;
+    final double maxSafeRadius = max(
+      42.0,
+      min(bodySize.width - 32.0, playableHeight) / 2 - itemSize / 2 - 8.0,
+    );
+    final double radius = min(preferredRadius, maxSafeRadius);
+    final center = Offset(bodySize.width / 2, topBand + playableHeight / 2);
+
+    return (
+      center: center,
+      radius: radius,
+      itemSize: itemSize,
+      fontSize: fontSize,
+    );
+  }
+
+  Offset _letterCenterAt(Size bodySize, int count, int index) {
+    final metrics = _computeCircleMetrics(bodySize, count);
+    final angle = (-pi / 2) + (2 * pi / count) * index;
+    return Offset(
+      metrics.center.dx + metrics.radius * cos(angle),
+      metrics.center.dy + metrics.radius * sin(angle),
+    );
+  }
+
+  bool _isInKeyArea(GlobalKey key, Offset globalPosition) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box != null) {
+      final pos = box.localToGlobal(Offset.zero);
+      return (pos & box.size).contains(globalPosition);
+    }
+    return false;
+  }
+
+  bool _isInIgnoredArea(Offset globalPosition) {
+    return _isInKeyArea(_progressBarKey, globalPosition) ||
+        _isInKeyArea(_controlsBarKey, globalPosition);
+  }
+
+  int? _hitTestTileIndex(GameViewModel viewModel, Offset globalPosition) {
+    for (int i = 0; i < viewModel.letters.length; i++) {
+      final key = viewModel.keyMap[i];
+      final box = key?.currentContext?.findRenderObject() as RenderBox?;
+      if (box != null) {
+        final pos = box.localToGlobal(Offset.zero);
+        if ((pos & box.size).contains(globalPosition)) {
+          return i;
+        }
+      }
+    }
+    return null;
+  }
+
   List<Widget> _buildLetterCircle(
-    Size screenSize,
+    Size bodySize,
+    ThemeColors themeColor,
     List<String> letters,
     Map<int, GlobalKey> keyMap,
     List<int> selectedIndexes,
   ) {
     final int count = letters.length;
+    if (count == 0) return const [];
 
-    // Tự động chỉnh bán kính vòng tròn lớn dựa trên số lượng từ
-    double radiusFactor = count > 6 ? 0.35 : 0.28;
-    final double radius =
-        min(screenSize.width, screenSize.height) * radiusFactor;
-    final center = Offset(screenSize.width / 2, (screenSize.height - 100) / 2);
-    final themeColor = context.watch<ThemeManager>().currentTheme;
-
-    // Tự động chỉnh kích thước ô chữ
-    double itemSize;
-    double fontSize;
-    if (count <= 4) {
-      itemSize = 70.0;
-      fontSize = 32.0;
-    } else if (count <= 6) {
-      itemSize = 60.0;
-      fontSize = 28.0;
-    } else {
-      itemSize = 48.0;
-      fontSize = 24.0;
-    }
+    final metrics = _computeCircleMetrics(bodySize, count);
+    final selectedSet = selectedIndexes.toSet();
 
     return List.generate(count, (i) {
+      final key = keyMap.putIfAbsent(i, GlobalKey.new);
       return letterCircleWidget(
         letters[i],
         i,
         count,
-        center,
-        radius,
-        itemSize,
-        fontSize,
-        selected: selectedIndexes.contains(i),
+        metrics.center,
+        metrics.radius,
+        metrics.itemSize,
+        metrics.fontSize,
+        selected: selectedSet.contains(i),
         celebrationAnimation: _celebrationAnimation,
         shakeAnimation: _shakeAnimation,
-        keyWidget: keyMap[i] ?? GlobalKey(),
+        keyWidget: key,
         backgroundColor: themeColor.primaryColor,
         textColor: themeColor.textColor,
       );
     });
   }
 
-  // --- 2. CÁC POPUP (ĐÃ SỬA LỖI THOÁT GAME) ---
-  // Lưu ý: Đã xóa lệnh Navigator.pop() ở đây vì CustomPopup của bạn đã tự đóng rồi.
+  Widget _buildWordPreviewSlots(
+    GameViewModel viewModel,
+    ThemeColors themeColor,
+  ) {
+    final targetLength = viewModel.targetPlayableWord.length;
+    final selectedWord = viewModel.getSelectedWord().toUpperCase();
+    final double slotSize = targetLength > 9 ? 28 : (targetLength > 6 ? 34 : 40);
 
-  void _showSuccessPopup(String result, GameViewModel viewModel) {
+    return Positioned(
+      top: 66,
+      left: 16,
+      right: 16,
+      child: Center(
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: List.generate(targetLength, (i) {
+            final hasChar = i < selectedWord.length;
+            final char = hasChar ? selectedWord[i] : '';
+            final isHinted = i < viewModel.revealedHintCount;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              width: slotSize,
+              height: slotSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color:
+                    hasChar
+                        ? (isHinted
+                            ? Colors.amber.shade100
+                            : themeColor.cardColor)
+                        : Colors.white.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color:
+                      hasChar
+                          ? themeColor.borderColor
+                          : themeColor.borderColor.withValues(alpha: 0.35),
+                  width: hasChar ? 2 : 1.2,
+                ),
+                boxShadow:
+                    hasChar
+                        ? [
+                          BoxShadow(
+                            color: themeColor.shadowColor.withValues(
+                              alpha: 0.25,
+                            ),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                        : null,
+              ),
+              child: Text(
+                char,
+                style: TextStyle(
+                  fontSize: slotSize * 0.52,
+                  fontWeight: FontWeight.bold,
+                  color: themeColor.textColor,
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildControlsAndPrompt(
+    GameViewModel viewModel,
+    Size bodySize,
+    ThemeColors themeColor,
+  ) {
+    return Positioned(
+      left: 16,
+      right: 16,
+      bottom: 18,
+      child: Column(
+        key: _controlsBarKey,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            key: _actionsRowKey,
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _ActionChipButton(
+                icon: Icons.shuffle_rounded,
+                label: Strings.shuffle,
+                themeColor: themeColor,
+                onTap: () {
+                  _dragPositionNotifier.value = null;
+                  viewModel.shuffleLetters();
+                },
+              ),
+              _ActionChipButton(
+                icon: Icons.tips_and_updates_rounded,
+                label: Strings.revealLetter,
+                themeColor: themeColor,
+                onTap: () => _handleRevealHint(viewModel, bodySize),
+              ),
+              _ActionChipButton(
+                icon: Icons.volume_up_rounded,
+                label: Strings.pronounce,
+                themeColor: themeColor,
+                onTap: () => viewModel.speakWord(),
+              ),
+              if (viewModel.selectedIndexes.isNotEmpty)
+                _ActionChipButton(
+                  icon: Icons.backspace_outlined,
+                  label: Strings.clear,
+                  themeColor: themeColor,
+                  onTap: () {
+                    _dragPositionNotifier.value = null;
+                    viewModel.clearSelection();
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(
+            key: _promptCardKey,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.30),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (viewModel.currentWord != null) ...[
+                  WordVisualCard(
+                    word: viewModel.currentWord!.word,
+                    meaning: viewModel.currentWord!.meaning,
+                    size: WordVisualSize.medium,
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (viewModel.currentWord != null)
+                            Container(
+                              margin: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: viewModel.currentWord!.difficulty.color,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                viewModel.currentWord!.difficulty.cefrLabel,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          Flexible(
+                            child: Text(
+                              viewModel.currentWord == null
+                                  ? ''
+                                  : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                shadows: [
+                                  Shadow(
+                                    blurRadius: 2,
+                                    color: Colors.black45,
+                                    offset: Offset(1, 1),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        Strings.tapOrDragHint,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleRevealHint(GameViewModel viewModel, Size bodySize) async {
+    if (_isEvaluating) return;
+    final count = viewModel.letters.length;
+    if (count == 0) return;
+
+    final revealed = viewModel.revealNextLetter(
+      (index) => _letterCenterAt(bodySize, count, index),
+    );
+    if (revealed && viewModel.isCorrectAnswer()) {
+      await _evaluateSubmission(viewModel);
+    }
+  }
+
+  Future<void> _evaluateSubmission(GameViewModel viewModel) async {
+    if (_isEvaluating) return;
+    final String result = viewModel.getSelectedWord();
+    if (result.isEmpty) return;
+
+    _isEvaluating = true;
+    try {
+      if (viewModel.isCorrectAnswer()) {
+        viewModel.playSoundCorrect();
+        final earnedXp = await viewModel.handleCorrectAnswer();
+        if (!mounted) return;
+        await _celebrationController.forward();
+        if (!mounted) return;
+        _celebrationController.reset();
+        _showSuccessPopup(
+          viewModel.currentWord?.word ?? result,
+          earnedXp,
+          viewModel,
+        );
+      } else {
+        viewModel.playSoundWrong();
+        await viewModel.handleWrongAnswer();
+        if (!mounted) return;
+        _shakeController.forward().then((_) {
+          if (!mounted) return;
+          _shakeController.reset();
+        });
+        _showErrorPopup(result, viewModel);
+      }
+    } finally {
+      _isEvaluating = false;
+    }
+  }
+
+  void _showSuccessPopup(String result, int earnedXp, GameViewModel viewModel) {
+    if (!mounted) return;
     _leftController.play();
     _rightController.play();
+
+    final isLast = viewModel.isLastLevel;
+    final pronunciation = viewModel.currentWord?.pronunciation ?? '';
+    final example = viewModel.currentWord?.example ?? '';
+    final xpSuffix = earnedXp > 0 ? '  •  +$earnedXp ${Strings.xp}' : '';
+    final baseDesc =
+        pronunciation.isNotEmpty
+            ? "${Strings.pronounce}: $pronunciation$xpSuffix"
+            : (earnedXp > 0
+                ? "${Strings.earnedXp}: +$earnedXp ${Strings.xp}"
+                : '');
+    final fullDesc =
+        example.isNotEmpty
+            ? (baseDesc.isNotEmpty ? '$baseDesc\n"$example"' : '"$example"')
+            : (baseDesc.isNotEmpty ? baseDesc : null);
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -122,21 +530,25 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 result: result,
                 titleText: Strings.excellent,
                 contentText: "${Strings.theExactWord}: $result",
-                descriptionText:
-                    "${Strings.pronounce}: ${viewModel.currentWord?.pronunciation ?? ''}",
+                descriptionText: fullDesc,
+                contentIcon: Icons.volume_up_rounded,
+                onContentIcon: () => viewModel.speakWord(),
                 currentLevel: viewModel.currentLevel + 1,
                 totalLevels: viewModel.words.length,
-                // ✅ Chỉ gọi logic game, CustomPopup sẽ tự đóng
-                onBtnLeft: () {
-                  viewModel.nextLevel();
+                onBtnLeft: () async {
+                  if (isLast) {
+                    await viewModel.completeRound();
+                    if (mounted) {
+                      _showRoundCompleteDialog(viewModel);
+                    }
+                  } else {
+                    viewModel.nextLevel();
+                  }
                 },
                 onBtnRight: () {
                   viewModel.resetLevel();
                 },
-                textBtnleft:
-                    viewModel.currentLevel < viewModel.words.length - 1
-                        ? Strings.nextLevel
-                        : null,
+                textBtnleft: isLast ? Strings.finishRound : Strings.nextLevel,
                 textBtnRight: Strings.tryAgain,
               ),
               FireworksEffect(
@@ -148,12 +560,128 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
+  void _showRoundCompleteDialog(GameViewModel viewModel) {
+    if (!mounted) return;
+    final theme = context.read<ThemeManager>().currentTheme;
+    _leftController.play();
+    _rightController.play();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Stack(
+          children: [
+            AlertDialog(
+              backgroundColor: theme.cardColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+              ),
+              title: Column(
+                children: [
+                  const Text('🏆', style: TextStyle(fontSize: 48)),
+                  const SizedBox(height: 8),
+                  Text(
+                    Strings.roundCompleteTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: theme.textColor,
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    Strings.roundCompleteSubtitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: theme.textColor.withValues(alpha: 0.78),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _SummaryMetric(
+                        emoji: '⭐',
+                        value: '+${viewModel.sessionScore}',
+                        label: Strings.xp,
+                        textColor: theme.textColor,
+                      ),
+                      _SummaryMetric(
+                        emoji: '✅',
+                        value:
+                            '${viewModel.sessionSolvedCount}/${viewModel.words.length}',
+                        label: Strings.wordsSolved,
+                        textColor: theme.textColor,
+                      ),
+                      _SummaryMetric(
+                        emoji: '🔥',
+                        value: '${viewModel.sessionBestStreak}',
+                        label: Strings.bestStreak,
+                        textColor: theme.textColor,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              actionsAlignment: MainAxisAlignment.center,
+              actions: [
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: theme.buttonColor,
+                    side: BorderSide(color: theme.buttonColor, width: 2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    if (mounted) {
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: Text(Strings.backHome),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.buttonColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    viewModel.initGame(
+                      widget.topicName,
+                      difficulty: widget.difficulty,
+                    );
+                  },
+                  child: Text(Strings.newRound),
+                ),
+              ],
+            ),
+            FireworksEffect(
+              leftController: _leftController,
+              rightController: _rightController,
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _showErrorPopup(String result, GameViewModel viewModel) {
+    if (!mounted) return;
     showDialog(
       context: context,
       builder:
           (_) => CustomPopup(
-            titleText: "Thử lại !",
+            titleText: "${Strings.tryAgain}!",
             titleColor: Colors.red,
             icon: Icons.close_rounded,
             iconColor: Colors.red,
@@ -161,27 +689,36 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             result: result,
             currentLevel: viewModel.currentLevel + 1,
             totalLevels: viewModel.words.length,
-            // ✅ Chỉ gọi logic game
             onBtnRight: () {
-              viewModel.resetLevel();
+              viewModel.clearSelection();
             },
             textBtnRight: Strings.tryAgain,
           ),
     );
   }
 
-  void _showSuggestPopup(String result, GameViewModel viewModel) {
+  void _showSuggestPopup(
+    String result,
+    GameViewModel viewModel,
+    Size bodySize,
+  ) {
+    if (!mounted) return;
+    final ipa = viewModel.currentWord?.pronunciation ?? '';
     showDialog(
       context: context,
       builder:
           (_) => CustomPopup(
             titleText: Strings.suggest,
-            contentText: Strings.pronounce,
+            contentText:
+                ipa.isNotEmpty
+                    ? "${Strings.pronounce}: $ipa"
+                    : Strings.pronounce,
             contentIcon: Icons.volume_up_rounded,
             result: result,
             currentLevel: viewModel.currentLevel + 1,
             totalLevels: viewModel.words.length,
-            // ✅ Để null hoặc hàm rỗng, CustomPopup tự đóng
+            textBtnleft: Strings.revealLetter,
+            onBtnLeft: () => _handleRevealHint(viewModel, bodySize),
             onBtnRight: () {},
             onContentIcon: () async {
               await viewModel.speakWord();
@@ -191,36 +728,68 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     );
   }
 
-  // --- 3. BUILD UI CHÍNH ---
-
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.of(context).size;
     final themeColor = context.watch<ThemeManager>().currentTheme;
-    final GlobalKey progressBarKey = GlobalKey();
-
-    bool isInProgressBarArea(Offset position) {
-      final box =
-          progressBarKey.currentContext?.findRenderObject() as RenderBox?;
-      if (box != null) {
-        final barPosition = box.localToGlobal(Offset.zero);
-        return (barPosition & box.size).contains(position);
-      }
-      return false;
-    }
 
     return BaseView<GameViewModel>(
       onViewModelReady: (viewModel) async {
-        // ✅ QUAN TRỌNG: Reset và load dữ liệu mới tại đây
-        await viewModel.initGame(widget.topicName);
+        await viewModel.initGame(
+          widget.topicName,
+          difficulty: widget.difficulty,
+        );
       },
       builder: (context, viewModel, _) {
-        if (viewModel.words.isEmpty) {
-          return Container(
-            decoration: BoxDecoration(gradient: themeColor.backgroundGradient),
-            child: const Center(child: CircularProgressIndicator()),
+        if (viewModel.isLoading) {
+          return ScreenLoadingView(
+            emoji: '🎯',
+            title: widget.topicName ?? Strings.modeClassicTitle,
+            fullScreen: true,
           );
         }
+
+        if (viewModel.words.isEmpty) {
+          return Stack(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: themeColor.backgroundGradient,
+                ),
+              ),
+              Scaffold(
+                backgroundColor: Colors.transparent,
+                appBar: AppBar(backgroundColor: Colors.transparent),
+                body: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.menu_book_outlined,
+                          size: 64,
+                          color: themeColor.iconColor,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          Strings.emptyTopicMessage,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: themeColor.textColor,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
+
+        _maybeScheduleGameTour(viewModel);
 
         return Stack(
           children: [
@@ -235,177 +804,329 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 centerTitle: true,
                 backgroundColor: Colors.transparent,
                 title: Text(
-                  "${Strings.level} ${viewModel.currentLevel + 1}/${viewModel.words.length}",
+                  widget.topicName != null &&
+                          widget.topicName!.trim().isNotEmpty
+                      ? "${widget.topicName!} • ${Strings.level} ${viewModel.currentLevel + 1}/${viewModel.words.length}"
+                      : "${Strings.level} ${viewModel.currentLevel + 1}/${viewModel.words.length}",
                 ),
                 actions: [
                   IconButton(
-                    icon: const Icon(Icons.lightbulb_rounded),
+                    tooltip: Strings.howToPlay,
+                    icon: const Icon(Icons.help_outline_rounded),
                     onPressed:
-                        () => _showSuggestPopup(
-                          viewModel.currentWord!.word,
-                          viewModel,
+                        () => ModeGuideSheet.show(
+                          context,
+                          GameModeType.classic,
+                          onStartInteractiveTour: _startGameTour,
                         ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.skip_previous),
+                    tooltip: Strings.suggest,
+                    icon: const Icon(Icons.lightbulb_rounded),
                     onPressed:
-                        viewModel.currentLevel > 0
-                            ? () => viewModel.previousLevel()
+                        viewModel.currentWord != null
+                            ? () => _showSuggestPopup(
+                              viewModel.currentWord!.word,
+                              viewModel,
+                              _lastBodySize ?? MediaQuery.sizeOf(context),
+                            )
                             : null,
                   ),
                   IconButton(
-                    icon: const Icon(Icons.refresh),
-                    onPressed: () => viewModel.resetLevel(),
+                    tooltip: Strings.onboardingBack,
+                    icon: const Icon(Icons.skip_previous),
+                    onPressed:
+                        viewModel.currentLevel > 0
+                            ? () {
+                              _dragPositionNotifier.value = null;
+                              viewModel.previousLevel();
+                            }
+                            : null,
                   ),
                   IconButton(
+                    tooltip: Strings.tryAgain,
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () {
+                      _dragPositionNotifier.value = null;
+                      viewModel.resetLevel();
+                    },
+                  ),
+                  IconButton(
+                    tooltip: Strings.nextLevel,
                     icon: const Icon(Icons.skip_next),
                     onPressed:
                         viewModel.currentLevel < viewModel.words.length - 1
-                            ? () => viewModel.nextLevel()
+                            ? () {
+                              _dragPositionNotifier.value = null;
+                              viewModel.nextLevel();
+                            }
                             : null,
                   ),
                 ],
               ),
-              body: SizedBox(
-                width: screenSize.width,
-                height: screenSize.height,
-                child: Listener(
-                  onPointerDown: (details) {
-                    if (isInProgressBarArea(details.position)) return;
-                  },
-                  onPointerMove: (details) {
-                    if (isInProgressBarArea(details.position)) return;
-                    final localPosition = details.localPosition;
+              body: LayoutBuilder(
+                builder: (context, constraints) {
+                  final bodySize = Size(
+                    constraints.maxWidth,
+                    constraints.maxHeight,
+                  );
+                  _lastBodySize = bodySize;
+                  final wheelMetrics = _computeCircleMetrics(
+                    bodySize,
+                    max(1, viewModel.letters.length),
+                  );
+                  final wheelDiameter =
+                      wheelMetrics.radius * 2 + wheelMetrics.itemSize;
 
-                    for (int i = 0; i < viewModel.letters.length; i++) {
-                      final key = viewModel.keyMap[i] ?? GlobalKey();
-                      final box =
-                          key.currentContext?.findRenderObject() as RenderBox?;
-                      if (box != null) {
-                        final position = box.localToGlobal(Offset.zero);
-                        final rect = position & box.size;
+                  return Listener(
+                    behavior: HitTestBehavior.translucent,
+                    onPointerDown: (details) {
+                      if (_isEvaluating || _isInIgnoredArea(details.position)) {
+                        return;
+                      }
+                      _isDragging = false;
+                      _pointerDownPosition = details.position;
+                      _pointerDownTileIndex = _hitTestTileIndex(
+                        viewModel,
+                        details.position,
+                      );
+                    },
+                    onPointerCancel: (_) {
+                      _isDragging = false;
+                      _pointerDownPosition = null;
+                      _pointerDownTileIndex = null;
+                      _dragPositionNotifier.value = null;
+                    },
+                    onPointerMove: (details) {
+                      if (_isEvaluating || _isInIgnoredArea(details.position)) {
+                        return;
+                      }
+                      final downPos = _pointerDownPosition;
+                      if (downPos == null) return;
 
-                        if (rect.contains(details.position) &&
-                            !viewModel.selectedIndexes.contains(i)) {
-                          // Logic tính toán vị trí tâm (phải khớp với _buildLetterCircle)
-                          final int count = viewModel.letters.length;
-                          double radiusFactor = count > 6 ? 0.35 : 0.28;
-                          final double radius =
-                              min(screenSize.width, screenSize.height) *
-                              radiusFactor;
-                          final center = Offset(
-                            screenSize.width / 2,
-                            (screenSize.height - 100) / 2,
-                          );
-                          final angle = (-pi / 2) + (2 * pi / count) * i;
-                          final letterCenter = Offset(
-                            center.dx + radius * cos(angle),
-                            center.dy + radius * sin(angle),
-                          );
-
-                          HapticFeedback.selectionClick();
-                          setState(() {
-                            viewModel.selectedIndexes.add(i);
-                            viewModel.points.add(letterCenter);
-                            viewModel.currentDragPosition = localPosition;
-                          });
-                          return;
+                      if (!_isDragging &&
+                          (details.position - downPos).distance > 12) {
+                        _isDragging = true;
+                        // Start a fresh drag gesture from the initial tile if touched.
+                        if (_pointerDownTileIndex != null) {
+                          final startIdx = _pointerDownTileIndex!;
+                          if (!viewModel.selectedIndexes.contains(startIdx)) {
+                            final center = _letterCenterAt(
+                              bodySize,
+                              viewModel.letters.length,
+                              startIdx,
+                            );
+                            if (GameSettingsService.instance.hapticsEnabled) {
+                              HapticFeedback.selectionClick();
+                            }
+                            setState(() {
+                              viewModel.selectedIndexes.add(startIdx);
+                              viewModel.points.add(center);
+                            });
+                          }
                         }
                       }
-                    }
-                    setState(
-                      () => viewModel.currentDragPosition = localPosition,
-                    );
-                  },
-                  onPointerUp: (details) {
-                    if (isInProgressBarArea(details.position)) return;
 
-                    String result = viewModel.getSelectedWord();
+                      if (!_isDragging) return;
 
-                    if (viewModel.isCorrectAnswer()) {
-                      viewModel.playSoundCorrect();
-                      _celebrationController.forward().then((_) {
-                        _celebrationController.reset();
-                        _showSuccessPopup(result, viewModel);
-                      });
-                    } else if (viewModel.selectedIndexes.isNotEmpty) {
-                      viewModel.playSoundWrong();
-                      _shakeController.forward().then(
-                        (_) => _shakeController.reset(),
-                      );
-                      _showErrorPopup(result, viewModel);
-                    }
-                    setState(() => viewModel.currentDragPosition = null);
-                  },
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: IgnorePointer(
-                          child: CustomPaint(
-                            painter: PathPainter(
-                              viewModel.points,
-                              viewModel.currentDragPosition,
-                              lineColor: themeColor.primaryColor,
-                              shadowColor: themeColor.shadowColor,
-                              dotColor: themeColor.primaryColor.withOpacity(
-                                0.5,
-                              ),
-                              dotBorderColor: themeColor.primaryColor,
-                            ),
-                            size: Size.infinite,
-                          ),
-                        ),
-                      ),
-                      // Gọi hàm build vòng tròn đã tối ưu
-                      ..._buildLetterCircle(
-                        screenSize,
-                        viewModel.letters,
-                        viewModel.keyMap,
-                        viewModel.selectedIndexes,
-                      ),
-                      levelProgressWidget(
+                      final localPosition = details.localPosition;
+                      final hitIdx = _hitTestTileIndex(
                         viewModel,
-                        progressBarKey,
-                        context,
-                        themeColor,
-                      ),
-                      Positioned(
-                        width: screenSize.width,
-                        bottom: 40,
-                        child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16.0,
-                            ),
-                            child: Text(
-                              viewModel.currentWord == null
-                                  ? ''
-                                  : "${Strings.connectTheWord}: ${viewModel.currentWord!.meaning}",
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                                shadows: [
-                                  Shadow(
-                                    blurRadius: 2,
-                                    color: Colors.black45,
-                                    offset: Offset(1, 1),
-                                  ),
-                                ],
+                        details.position,
+                      );
+                      if (hitIdx != null &&
+                          !viewModel.selectedIndexes.contains(hitIdx)) {
+                        final letterCenter = _letterCenterAt(
+                          bodySize,
+                          viewModel.letters.length,
+                          hitIdx,
+                        );
+                        if (GameSettingsService.instance.hapticsEnabled) {
+                          HapticFeedback.selectionClick();
+                        }
+                        setState(() {
+                          viewModel.selectedIndexes.add(hitIdx);
+                          viewModel.points.add(letterCenter);
+                        });
+                      }
+                      _dragPositionNotifier.value = localPosition;
+                    },
+                    onPointerUp: (details) async {
+                      if (_isInIgnoredArea(details.position)) {
+                        _pointerDownPosition = null;
+                        _pointerDownTileIndex = null;
+                        _isDragging = false;
+                        return;
+                      }
+
+                      final wasDragging = _isDragging;
+                      final tappedTile = _pointerDownTileIndex;
+                      _isDragging = false;
+                      _pointerDownPosition = null;
+                      _pointerDownTileIndex = null;
+                      _dragPositionNotifier.value = null;
+
+                      if (wasDragging) {
+                        if (viewModel.selectedIndexes.isNotEmpty) {
+                          await _evaluateSubmission(viewModel);
+                        }
+                      } else if (tappedTile != null) {
+                        // Tap-to-select mode for effortless mobile/desktop play!
+                        final letterCenter = _letterCenterAt(
+                          bodySize,
+                          viewModel.letters.length,
+                          tappedTile,
+                        );
+                        viewModel.tapLetter(tappedTile, letterCenter);
+                        if (viewModel.selectedIndexes.length ==
+                            viewModel.targetPlayableWord.length) {
+                          await _evaluateSubmission(viewModel);
+                        }
+                      }
+                    },
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: wheelMetrics.center.dx - wheelDiameter / 2,
+                          top: wheelMetrics.center.dy - wheelDiameter / 2,
+                          width: wheelDiameter,
+                          height: wheelDiameter,
+                          child: IgnorePointer(
+                            child: SizedBox.expand(key: _wheelAreaKey),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: RepaintBoundary(
+                              child: ValueListenableBuilder<Offset?>(
+                                valueListenable: _dragPositionNotifier,
+                                builder: (_, dragPosition, __) {
+                                  return CustomPaint(
+                                    painter: PathPainter(
+                                      List<Offset>.unmodifiable(
+                                        viewModel.points,
+                                      ),
+                                      dragPosition,
+                                      lineColor: themeColor.primaryColor,
+                                      shadowColor: themeColor.shadowColor,
+                                      dotColor: themeColor.primaryColor
+                                          .withValues(alpha: 0.5),
+                                      dotBorderColor: themeColor.primaryColor,
+                                    ),
+                                    size: Size.infinite,
+                                  );
+                                },
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
+                        ..._buildLetterCircle(
+                          bodySize,
+                          themeColor,
+                          viewModel.letters,
+                          viewModel.keyMap,
+                          viewModel.selectedIndexes,
+                        ),
+                        levelProgressWidget(
+                          viewModel,
+                          _progressBarKey,
+                          context,
+                          themeColor,
+                        ),
+                        _buildWordPreviewSlots(viewModel, themeColor),
+                        _buildControlsAndPrompt(
+                          viewModel,
+                          bodySize,
+                          themeColor,
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+class _ActionChipButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final ThemeColors themeColor;
+  final VoidCallback onTap;
+
+  const _ActionChipButton({
+    required this.icon,
+    required this.label,
+    required this.themeColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LiquidGlassSurface(
+      borderRadius: 20,
+      enableBackdropBlur: false,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      onTap: onTap,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17, color: themeColor.iconColor),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: themeColor.textColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryMetric extends StatelessWidget {
+  final String emoji;
+  final String value;
+  final String label;
+  final Color textColor;
+
+  const _SummaryMetric({
+    required this.emoji,
+    required this.value,
+    required this.label,
+    required this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 22)),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: textColor.withValues(alpha: 0.7),
+          ),
+        ),
+      ],
     );
   }
 }

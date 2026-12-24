@@ -1,0 +1,13 @@
+# Keep Flutter wrapper & native JNI classes used by Rive, TTS, and AudioPlayers
+-keep class io.flutter.app.** { *; }
+-keep class io.flutter.plugin.** { *; }
+-keep class io.flutter.util.** { *; }
+-keep class io.flutter.view.** { *; }
+-keep class io.flutter.** { *; }
+-keep class io.flutter.plugins.** { *; }
+-keep class app.rive.** { *; }
+-keep class xyz.luan.audioplayers.** { *; }
+-keep class com.tundralabs.fluttertts.** { *; }
+-keep class com.tvc.english_connect.** { *; }
+-dontwarn io.flutter.embedding.**
+-dontwarn app.rive.**

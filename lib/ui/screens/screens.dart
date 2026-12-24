@@ -1,8 +1,11 @@
-export 'app_tabbar/app_tabbar.dart';
 export 'base/base.dart';
 export 'game/game.dart';
 export 'home/home.dart';
+export 'leaderboard/leaderboard_screen.dart';
+export 'modes/modes.dart';
+export 'onboarding/onboarding_screen.dart';
 export 'profile/profile.dart';
 export 'settings/settings.dart';
+export 'shop/shop_screen.dart';
 export 'splash/splash.dart';
 export 'topic/topic.dart';

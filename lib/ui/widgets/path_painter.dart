@@ -1,5 +1,5 @@
 // path_painter.dart
-import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class PathPainter extends CustomPainter {
@@ -23,16 +23,16 @@ class PathPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty && currentDrag == null) return;
 
+    final startPoint =
+        points.isNotEmpty ? points.first : (currentDrag ?? Offset.zero);
+    final endPoint =
+        currentDrag ?? (points.isNotEmpty ? points.last : Offset.zero);
+
     final paint =
         Paint()
           ..shader = LinearGradient(
-            colors: [lineColor, lineColor.withOpacity(0.8)],
-          ).createShader(
-            Rect.fromPoints(
-              points.isNotEmpty ? points.first : (currentDrag ?? Offset.zero),
-              currentDrag ?? (points.isNotEmpty ? points.last : Offset.zero),
-            ),
-          )
+            colors: [lineColor, lineColor.withValues(alpha: 0.8)],
+          ).createShader(Rect.fromPoints(startPoint, endPoint))
           ..strokeWidth = 5
           ..strokeCap = StrokeCap.round
           ..style = PaintingStyle.stroke;
@@ -64,15 +64,19 @@ class PathPainter extends CustomPainter {
           ..color = dotBorderColor
           ..style = PaintingStyle.fill;
 
+    const double dotRadius = 7.0;
     for (int i = 0; i < points.length; i++) {
-      final pulseRadius =
-          6 + sin(DateTime.now().millisecondsSinceEpoch / 200.0 + i) * 2;
-      canvas.drawCircle(points[i], pulseRadius, dotBorderPaint);
-      canvas.drawCircle(points[i], pulseRadius - 2, dotPaint);
+      canvas.drawCircle(points[i], dotRadius, dotBorderPaint);
+      canvas.drawCircle(points[i], dotRadius - 2, dotPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant PathPainter oldDelegate) =>
-      oldDelegate.points != points || oldDelegate.currentDrag != currentDrag;
+      !listEquals(oldDelegate.points, points) ||
+      oldDelegate.currentDrag != currentDrag ||
+      oldDelegate.lineColor != lineColor ||
+      oldDelegate.shadowColor != shadowColor ||
+      oldDelegate.dotColor != dotColor ||
+      oldDelegate.dotBorderColor != dotBorderColor;
 }

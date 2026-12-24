@@ -4,7 +4,12 @@
 *.pyc
 *.swp
 *.env
-*.env.dev
+*.env.*
+.env
+.env.*
+*.jks
+*.keystore
+android/key.properties
 .DS_Store
 .atom/
 .build/
@@ -45,3 +50,4 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+android/build/
