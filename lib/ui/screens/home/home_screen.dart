@@ -239,7 +239,8 @@ class _HomeScreenState extends State<HomeScreen>
       isCircle: true,
       width: size,
       height: size,
-      blurSigma: 14,
+      blurSigma: 18,
+      depth: 1.15,
       onTap: onTap,
       child: Center(
         child: Icon(
@@ -354,7 +355,8 @@ class _HomeScreenState extends State<HomeScreen>
                               isCircle: true,
                               width: ui.playButtonSize,
                               height: ui.playButtonSize,
-                              blurSigma: 16,
+                              blurSigma: 22,
+                              depth: 1.28,
                               tintColor: theme.buttonColor,
                               onTap: () => _navigateTo(RouteNames.gameView),
                               child: Center(
@@ -365,6 +367,21 @@ class _HomeScreenState extends State<HomeScreen>
                                       Icons.play_arrow_rounded,
                                       size: ui.playButtonSize * 0.44,
                                       color: theme.iconColor,
+                                      shadows: [
+                                        Shadow(
+                                          color: Colors.white.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                          blurRadius: 8,
+                                        ),
+                                        Shadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.18,
+                                          ),
+                                          offset: const Offset(0, 2),
+                                          blurRadius: 4,
+                                        ),
+                                      ],
                                     ),
                                     Text(
                                       Strings.play,
@@ -372,6 +389,14 @@ class _HomeScreenState extends State<HomeScreen>
                                         fontSize: ui.fontSize(15),
                                         fontWeight: FontWeight.w900,
                                         color: theme.textColor,
+                                        shadows: [
+                                          Shadow(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.55,
+                                            ),
+                                            blurRadius: 6,
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -387,7 +412,8 @@ class _HomeScreenState extends State<HomeScreen>
                       LiquidGlassSurface(
                         key: _exploreBtnKey,
                         borderRadius: 26,
-                        blurSigma: 14,
+                        blurSigma: 18,
+                        depth: 1.15,
                         constraints: const BoxConstraints(minHeight: 48),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 22,
@@ -443,7 +469,8 @@ class _HomeScreenState extends State<HomeScreen>
                           return LiquidGlassSurface(
                             key: _profilePillKey,
                             borderRadius: 26,
-                            blurSigma: 14,
+                            blurSigma: 18,
+                            depth: 1.12,
                             constraints: const BoxConstraints(minHeight: 46),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -707,7 +734,8 @@ class _SwipeableGlassDockState extends State<SwipeableGlassDock> {
 
     return LiquidGlassSurface(
       borderRadius: 28,
-      blurSigma: 18,
+      blurSigma: 22,
+      depth: 1.22,
       padding: const EdgeInsets.all(6),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -734,7 +762,7 @@ class _SwipeableGlassDockState extends State<SwipeableGlassDock> {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  // Gliding Liquid Lens Pill Indicator
+                  // Gliding Convex Optical Liquid Lens Indicator
                   AnimatedPositioned(
                     duration:
                         _isDragging
@@ -747,45 +775,34 @@ class _SwipeableGlassDockState extends State<SwipeableGlassDock> {
                     width: slotWidth,
                     child: AnimatedScale(
                       duration: const Duration(milliseconds: 160),
-                      scale: _isDragging ? 1.05 : 1.0,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(22),
-                          gradient:
-                              glassOn
-                                  ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Colors.white.withValues(alpha: 0.62),
-                                      theme.iconColor.withValues(alpha: 0.22),
-                                    ],
-                                  )
-                                  : null,
-                          color:
-                              glassOn
-                                  ? null
-                                  : theme.iconColor.withValues(alpha: 0.14),
-                          border: Border.all(
-                            color:
-                                glassOn
-                                    ? Colors.white.withValues(alpha: 0.78)
-                                    : theme.iconColor.withValues(alpha: 0.35),
-                            width: 1.2,
-                          ),
-                          boxShadow:
-                              glassOn
-                                  ? [
-                                    BoxShadow(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.28,
-                                      ),
-                                      blurRadius: 10,
+                      scale: _isDragging ? 1.08 : 1.0,
+                      child:
+                          glassOn
+                              ? LiquidGlassSurface(
+                                borderRadius: 22,
+                                enableBackdropBlur: false,
+                                depth: _isDragging ? 1.24 : 1.05,
+                                tintColor: Color.lerp(
+                                  Colors.white,
+                                  theme.iconColor,
+                                  0.20,
+                                ),
+                                child: const SizedBox.expand(),
+                              )
+                              : DecoratedBox(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  color: theme.iconColor.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  border: Border.all(
+                                    color: theme.iconColor.withValues(
+                                      alpha: 0.35,
                                     ),
-                                  ]
-                                  : null,
-                        ),
-                      ),
+                                    width: 1.2,
+                                  ),
+                                ),
+                              ),
                     ),
                   ),
 

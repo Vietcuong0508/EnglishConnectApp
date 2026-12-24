@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.2 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.3 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.2';
+  static const String currentVersion = 'v1.2.3';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,15 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🎶 Nhạc AI & 6 Bộ Theme Màu Theo Ngày Lễ (Mới v1.2.2)',
+                '💎 Kính Lỏng Quang Học 7 Lớp có Chiều Sâu 3D (Mới v1.2.3)',
+                [
+                  'Tái thiết kế toàn bộ LiquidGlassSurface từ lớp pha màu trong suốt phẳng thành hệ thống Kính Lỏng Quang Học 7 Lớp (lấy cảm hứng iOS 26 / visionOS) mượt 60fps trên cả Web & Android.',
+                  'Bổ sung khúc xạ tăng độ rực màu nền (ImageFilter.compose + TileMode.clamp), vòm phản chiếu cong 3D (Meniscus Dome), vệt sáng lưỡi liềm giọt pha lê cho nút tròn Play/Nhạc/Cài đặt và ánh sáng hắt ngược đáy kính (Caustic Bounce).',
+                  'Thay viền trắng đều bằng viền vát định hướng tán sắc lăng kính nhẹ (trắng rực góc trên-trái, ánh băng lam & tím nhạt ở khúc cua) kết hợp rãnh bóng trong tạo độ dày vật lý ~3mm cho mọi nút, thẻ game và thanh Dock vuốt trượt.',
+                ],
+              ),
+              (
+                '🎶 Nhạc AI & 6 Bộ Theme Màu Theo Ngày Lễ (v1.2.2)',
                 [
                   'Bổ sung 5 bản nhạc AI phối khí đa nhạc cụ riêng cho từng dịp lễ (🌸 Tết Xuân đàn tranh & sáo trúc, 🎆 Pháo Hoa Năm Mới, 🏮 Đêm Trăng Trung Thu, 💖 Giai Điệu Valentine Rhodes & đàn hạc, 🎃 Vũ Điệu Halloween) — nâng tổng kho lên 13 bản nhạc không bản quyền có gắn nhãn AI.',
                   'Ra mắt 6 bộ Theme màu ngày lễ riêng biệt (Noel Giáng Sinh 🎄, Tết Nguyên Đán 🌸, Pháo Hoa Năm Mới 🎆, Valentine Ngọt Ngào 💖, Đêm Trăng Trung Thu 🏮, Đêm Hội Halloween 🎃) trong popup chọn Theme Liquid Glass hoàn toàn mới.',
@@ -124,7 +132,15 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🎶 Holiday AI Soundtracks & 6 Seasonal Themes (New v1.2.2)',
+                '💎 7-Layer Optical 3D Liquid Glass Engine (New v1.2.3)',
+                [
+                  'Re-engineered LiquidGlassSurface from flat translucent color mixing into a 7-layer optical Liquid Glass engine inspired by iOS 26 / visionOS at 60fps on both Web & Android.',
+                  'Added vibrance-boosted backdrop refraction (ImageFilter.compose + TileMode.clamp), curved 3D meniscus specular domes, spherical dewdrop crescent catchlights on Play/Music/Settings orbs, and lower internal caustic bounce.',
+                  'Replaced uniform white outlines with an anisotropic prismatic rim (bright top-left peak, ice-cyan & lavender chromatic dispersion, warm exit bounce) plus recessed inner bevel thickness across all cards, modals, and the Swipeable Glass Dock.',
+                ],
+              ),
+              (
+                '🎶 Holiday AI Soundtracks & 6 Seasonal Themes (v1.2.2)',
                 [
                   'Composed 5 new multi-instrument Holiday AI soundtracks (🌸 Tết Spring Zither & Flute, 🎆 New Year Celebration, 🏮 Mid-Autumn Lanterns, 💖 Valentine Serenade, 🎃 Spooky Playful Waltz) — expanding the library to 13 royalty-free tracks with AI badges.',
                   'Launched 6 bespoke Seasonal Holiday Themes (Christmas 🎄, Lunar New Year 🌸, New Year Gala 🎆, Valentine Rose 💖, Mid-Autumn Moon 🏮, Halloween Night 🎃) in a redesigned Liquid Glass Theme Picker.',

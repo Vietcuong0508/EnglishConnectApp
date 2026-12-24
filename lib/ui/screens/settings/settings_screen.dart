@@ -223,7 +223,8 @@ class SettingsScreen extends StatelessWidget {
                                   ),
                                   label: Text(
                                     Strings.applyHolidayPack,
-                                    maxLines: 1,
+                                    maxLines: 2,
+                                    textAlign: TextAlign.center,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w800,

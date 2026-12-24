@@ -2,6 +2,21 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.3] — 2026-12-24 (7-Layer Optical 3D Liquid Glass Engine)
+
+### 💎 True Optical Depth Liquid Glass (`LiquidGlassSurface`)
+- Re-engineered `LiquidGlassSurface` and `LiquidGlassSurface.decoration(...)` (`_OpticalLiquidGlassDecoration`) from flat translucent color-mix into a **7-layer optical Liquid Glass engine** inspired by iOS 26 / visionOS:
+  1. **Multi-depth elevation shadows & caustic under-glow**: tight contact shadow + deep atmospheric elevation shadow + tinted refracted light spill underneath.
+  2. **Vibrance-boosted backdrop refraction** (`ImageFilter.compose`): pairs clamped Gaussian blur (`TileMode.clamp`) with a subtle saturation & luminance boost matrix so refracted scenes stay jewel-like and crystal clear rather than muddy gray.
+  3. **Crystal body & Fresnel perimeter absorption**: clearer optical core with subtle edge/bottom thickness shading (auto-adapting to Light Crystal Glass and Dark Obsidian Smoked Glass for dark themes).
+  4. **Curved Liquid Meniscus Specular Dome & Lower Caustic Bounce**: sculpted convex upper reflection across pills/cards/docks plus a curved crescent catchlight & droplet sparkle on circular orbs (Play, Music, Settings).
+  5. **Recessed Inner Bevel Shadow**: tinted inner thickness groove creating physical ~3mm glass wall depth.
+  6. **Crisp Inner Top-Left Specular Lip**: bright directional bevel catchlight.
+  7. **Anisotropic Prismatic Dispersion Rim**: `SweepGradient` directional perimeter rim with bright top-left specular peak, cool ice-cyan & lavender chromatic dispersion shoulders, shadow contrast edge, and warm bottom-right caustic exit bounce.
+- Upgraded `SwipeableGlassDock` active indicator into a floating convex optical Liquid Lens pill, upgraded Landing Page `.phone-showcase` glass optics (`saturate(148%)`, curved specular dome & inner bevels), and allowed the Settings holiday sync button label to wrap cleanly on 360px–390px screens.
+
+---
+
 ## [v1.2.2] — 2026-12-23 (Holiday AI Soundtracks & 6 Seasonal Color Themes)
 
 ### 🎶 5 New Multi-Instrument Holiday AI Soundtracks (13 Built-In Tracks Total)

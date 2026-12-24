@@ -26,13 +26,13 @@
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.2',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.3',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
-        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, 6 Theme & nhạc AI ngày lễ mượt mà trên Web và Android.',
+        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.2)',
-      cta_download_apk_full: 'Tải APK v1.2.2 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.3)',
+      cta_download_apk_full: 'Tải APK v1.2.3 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -56,9 +56,9 @@
       pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
       pillars_desc:
         'Mọi tương tác đều được tối ưu tốc độ, bố cục gọn gàng cho điện thoại nhỏ lẫn màn hình lớn và thân thiện tuyệt đối với người chơi mới.',
-      p1_title: 'Liquid Glass 60fps & 6 Theme màu Ngày Lễ',
+      p1_title: 'Kính Lỏng Quang Học 3D & 6 Theme Ngày Lễ',
       p1_desc:
-        'Hiệu ứng kính mờ trong suốt toàn ứng dụng kèm 6 bộ Theme màu lễ hội (Noel, Tết, Năm Mới, Valentine, Trung Thu, Halloween), hiệu ứng rơi theo lịch và màn chắn Loading 3 pha mượt mà.',
+        'Hiệu ứng Liquid Glass 7 lớp có chiều sâu 3D thật (vòm cong khúc xạ, viền vát tán sắc lăng kính, bóng đổ đa tầng) kết hợp 6 Theme màu lễ hội và màn chắn Loading 3 pha mượt mà.',
       p2_title: 'Hướng dẫn động Spotlight & Minh họa AI sát nghĩa',
       p2_desc:
         'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật, hoạt ảnh ngón tay nối chữ và bộ ảnh minh họa AI 3D sắc nét chuẩn từng từ vựng.',
@@ -87,27 +87,27 @@
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.2+10',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.3+11',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
       dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 480 từ, 6 Theme & 13 nhạc AI offline',
-      dl_apk_s2: 'Hiệu ứng Liquid Glass full-blur & nền động Big Ben Rive',
+      dl_apk_s2: 'Kính Lỏng Quang Học 7 lớp full-blur & nền động Big Ben Rive',
       dl_apk_s3: 'Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%',
       dl_apk_note:
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_123:
+        'Nâng cấp Liquid Glass Quang Học 7 Lớp có chiều sâu 3D thật (khúc xạ rực màu, vòm cong giọt pha lê, viền vát tán sắc lăng kính).',
       rel_122:
         'Thêm 5 bản nhạc AI ngày lễ (13 bài), 6 bộ Theme màu lễ hội (Noel, Tết, Trung Thu, Valentine, Halloween…) & đồng bộ 1 chạm.',
       rel_121:
         'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps & kéo nối chữ mượt trên Landing.',
       rel_120:
         'Mở rộng 480 từ CEFR (16 chủ đề), ảnh minh họa AI sát nghĩa & nâng cấp chế độ trend TikTok “What is this called?”.',
-      rel_115:
-        'Sửa triệt để lỗi chồng đè màn hướng dẫn khi mở link từ Messenger / Zalo (?fbclid, ?zarsrc).',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.2',
+      footer_apk: 'Tải APK v1.2.3',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
       toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
@@ -118,13 +118,13 @@
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.2',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.3',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
-        'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 6 Seasonal Themes & Holiday AI Soundtracks.',
+        'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.2)',
-      cta_download_apk_full: 'Download APK v1.2.2 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.3)',
+      cta_download_apk_full: 'Download APK v1.2.3 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -148,9 +148,9 @@
       pillars_title: 'Crafted like a flagship store title',
       pillars_desc:
         'Every transition, touch target, and audio cue is tuned for effortless 60fps smoothness across compact 360px phones and desktop browsers.',
-      p1_title: '60fps Liquid Glass & 6 Seasonal Holiday Themes',
+      p1_title: '3D Optical Liquid Glass & 6 Holiday Themes',
       p1_desc:
-        'App-wide frosted Liquid Glass paired with 6 curated Holiday Themes (Christmas, Tết, New Year, Valentine, Mid-Autumn, Halloween), calendar particle effects, and smooth 3-phase loading curtains.',
+        'True 7-layer optical Liquid Glass (vibrance refraction, curved meniscus dome, prismatic beveled rims & deep elevation shadows) paired with 6 Holiday Themes and 3-phase loading curtains.',
       p2_title: 'Animated Spotlight Tour & Meaning-Accurate AI Art',
       p2_desc:
         'New players are guided step by step with live spotlight pointers, animated finger guides, and custom 3D studio AI flashcard illustrations matched tightly to each word.',
@@ -179,27 +179,27 @@
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.2+10',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.3+11',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
       dl_apk_s1: 'Native ARM64 release · 480 words, 6 Holiday Themes & 13 AI tracks offline',
-      dl_apk_s2: 'Full-radius Liquid Glass blur & animated Big Ben Rive stage',
+      dl_apk_s2: '7-layer optical Liquid Glass full-blur & animated Big Ben Rive stage',
       dl_apk_s3: 'Fast native TTS speech & 100% local privacy-first storage',
       dl_apk_note:
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_123:
+        'Upgraded to 7-Layer Optical 3D Liquid Glass (vibrance refraction, curved crystal dome, prismatic beveled rims & depth shadows).',
       rel_122:
         'Added 5 Holiday AI soundtracks (13 tracks), 6 Seasonal Holiday Themes (Christmas, Tết, Mid-Autumn, Valentine, Halloween…) & 1-tap sync.',
       rel_121:
         'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects & touch drag-connect on Landing.',
       rel_120:
         'Expanded to 480 CEFR words (16 topics), meaning-accurate AI flashcards & viral TikTok “What is this called?” mode.',
-      rel_115:
-        'Fixed Messenger/Zalo in-app browser query routing (?fbclid, ?zarsrc) preventing Splash/Onboarding overlap.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.2',
+      footer_apk: 'Download APK v1.2.3',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
       toast_copied: 'Web link copied — ready to share!',
