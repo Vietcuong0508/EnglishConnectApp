@@ -353,18 +353,27 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
                           // Responsive 1-col (phone) or 2-col (tablet/desktop) grid
                           if (ui.modeGridColumns > 1)
-                            Wrap(
-                              spacing: 14,
-                              runSpacing: 0,
-                              children:
-                                  modeCards
-                                      .map(
-                                        (card) => SizedBox(
-                                          width: 440,
-                                          child: card,
-                                        ),
-                                      )
-                                      .toList(),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final colWidth =
+                                    ((constraints.maxWidth - 14) / 2).clamp(
+                                      260.0,
+                                      520.0,
+                                    );
+                                return Wrap(
+                                  spacing: 14,
+                                  runSpacing: 0,
+                                  children:
+                                      modeCards
+                                          .map(
+                                            (card) => SizedBox(
+                                              width: colWidth,
+                                              child: card,
+                                            ),
+                                          )
+                                          .toList(),
+                                );
+                              },
                             )
                           else
                             ...modeCards,

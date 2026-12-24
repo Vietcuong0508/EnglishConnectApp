@@ -319,19 +319,6 @@ class _HomeScreenState extends State<HomeScreen>
               ),
             ),
 
-            // Seasonal & Holiday ambient effects (Christmas snow & lights, Tết blossoms, Fireworks, etc.)
-            Positioned.fill(
-              child: Selector<GameSettingsService, HolidayEffectMode>(
-                selector: (_, s) => s.holidayEffectMode,
-                builder:
-                    (_, holidayMode, __) => HolidayEffectOverlay(
-                      mode: holidayMode,
-                      enabled: _isRouteVisible,
-                      showTopGarland: true,
-                    ),
-              ),
-            ),
-
             // Center Hero: Iconic Play Button + Concise Explore CTA
             Align(
               alignment: const Alignment(0, 0.04),
@@ -355,7 +342,7 @@ class _HomeScreenState extends State<HomeScreen>
                               isCircle: true,
                               width: ui.playButtonSize,
                               height: ui.playButtonSize,
-                              blurSigma: 22,
+                              enableBackdropBlur: false,
                               depth: 1.28,
                               tintColor: theme.buttonColor,
                               onTap: () => _navigateTo(RouteNames.gameView),
@@ -615,6 +602,20 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                 ),
+              ),
+            ),
+
+            // Seasonal & Holiday ambient effects rendered ABOVE glass controls
+            // (IgnorePointer) so 60fps particles don't force BackdropFilter repaints.
+            Positioned.fill(
+              child: Selector<GameSettingsService, HolidayEffectMode>(
+                selector: (_, s) => s.holidayEffectMode,
+                builder:
+                    (_, holidayMode, __) => HolidayEffectOverlay(
+                      mode: holidayMode,
+                      enabled: _isRouteVisible,
+                      showTopGarland: true,
+                    ),
               ),
             ),
 

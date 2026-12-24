@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.3 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.4 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.3';
+  static const String currentVersion = 'v1.2.4';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,16 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '💎 Kính Lỏng Quang Học 7 Lớp có Chiều Sâu 3D (Mới v1.2.3)',
+                '🛡️ Kiểm thử toàn diện, Bảo mật, Tối ưu 60fps & WCAG AA (Mới v1.2.4)',
+                [
+                  'Bảo mật & ổn định lõi: vá chống giả mạo IP rate-limit & CORS trên Cloud Function, sửa mã hóa kép URL từ điển phát âm, khắc phục lỗi tràn số Daily Wordle giữa Web và Mobile, chống mất chủ đề khi JSON lỗi và chống double-tap/race condition trong âm thanh BGM, Web Speech & mua vật phẩm.',
+                  'Sửa lưu Theme bằng mã định danh cố định (không còn bị reset về Blue Fresh khi build release Web/APK minify), nâng cấp API RadioGroup mới của Flutter và sửa toàn bộ lỗi tương phản khi tắt Liquid Glass.',
+                  'Tối ưu hiệu năng 60fps & nhẹ máy: tách lớp Hiệu ứng Ngày Lễ lên trên kính mờ, bỏ BackdropFilter lặp trong ListView Shop/Profile, gộp shadow Web & dọn sạch 8 gói thừa cùng 61KB dữ liệu chết.',
+                  'Nâng chuẩn Accessibility WCAG 2.2 AA cho App, Web và Landing Page (cho phép zoom, WAI-ARIA Tabs điều hướng phím, ảnh Hero WebP nhẹ hơn 89% và sửa lỗi đổi bài nhạc trên Landing).',
+                ],
+              ),
+              (
+                '💎 Kính Lỏng Quang Học 7 Lớp có Chiều Sâu 3D (v1.2.3)',
                 [
                   'Tái thiết kế toàn bộ LiquidGlassSurface từ lớp pha màu trong suốt phẳng thành hệ thống Kính Lỏng Quang Học 7 Lớp (lấy cảm hứng iOS 26 / visionOS) mượt 60fps trên cả Web & Android.',
                   'Bổ sung khúc xạ tăng độ rực màu nền (ImageFilter.compose + TileMode.clamp), vòm phản chiếu cong 3D (Meniscus Dome), vệt sáng lưỡi liềm giọt pha lê cho nút tròn Play/Nhạc/Cài đặt và ánh sáng hắt ngược đáy kính (Caustic Bounce).',
@@ -132,7 +141,16 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '💎 7-Layer Optical 3D Liquid Glass Engine (New v1.2.3)',
+                '🛡️ Full-Stack Audit, Security, 60fps & WCAG 2.2 AA (New v1.2.4)',
+                [
+                  'Security & Core Reliability: hardened Cloud Functions CORS/IP rate limiting, fixed double URL encoding in dictionary lookups, eliminated JS MAX_SAFE_INTEGER Daily Wordle divergence between Web & Mobile, made local topic JSON parsing fault-tolerant, and closed BGM/Web Speech/economy race conditions.',
+                  'Minification-Safe Themes & Modern Flutter APIs: persisted themes via explicit stable IDs (never resetting on minified Web/APK builds), migrated deprecated Radio widgets to RadioGroup, and fixed AppBar/button contrast when Liquid Glass is OFF.',
+                  '60fps Performance & Asset Slimming: moved HolidayEffectOverlay above glass layers, removed per-scroll BackdropFilters in Shop/Profile, optimized CoachMark & Web glass shadows, and pruned 8 unused packages + 61KB dead data.',
+                  'WCAG 2.2 AA Accessibility: enabled Web pinch-to-zoom & prefers-reduced-motion, added WAI-ARIA keyboard tabs & skip link on Landing Page, compressed Hero artwork by 89% (WebP), and fixed Landing audio fallback.',
+                ],
+              ),
+              (
+                '💎 7-Layer Optical 3D Liquid Glass Engine (v1.2.3)',
                 [
                   'Re-engineered LiquidGlassSurface from flat translucent color mixing into a 7-layer optical Liquid Glass engine inspired by iOS 26 / visionOS at 60fps on both Web & Android.',
                   'Added vibrance-boosted backdrop refraction (ImageFilter.compose + TileMode.clamp), curved 3D meniscus specular domes, spherical dewdrop crescent catchlights on Play/Music/Settings orbs, and lower internal caustic bounce.',
@@ -287,6 +305,7 @@ class ReleaseNotesSheet extends StatelessWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: Strings.close,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.pop(context),
                     ),

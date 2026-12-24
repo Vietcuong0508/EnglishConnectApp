@@ -100,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
     return LiquidGlassSurface(
       padding: const EdgeInsets.all(20),
       borderRadius: 24,
-      blurSigma: 14,
+      enableBackdropBlur: false,
       child: Column(
         children: [
           Row(

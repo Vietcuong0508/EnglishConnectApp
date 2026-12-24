@@ -92,15 +92,23 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
   VoidCallback? _releaseHold;
   RouteReadinessController? _boundController;
 
+  void _onControllerChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (widget.isOverlayCover) return;
     final controller = RouteReadinessScope.maybeOf(context);
     if (controller != _boundController) {
+      _boundController?.removeListener(_onControllerChanged);
       _releaseHold?.call();
       _releaseHold = null;
       _boundController = controller;
+      controller?.addListener(_onControllerChanged);
       if (controller != null && controller.isCurtainVisible) {
         _releaseHold = controller.hold();
       }
@@ -109,6 +117,7 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
 
   @override
   void dispose() {
+    _boundController?.removeListener(_onControllerChanged);
     _releaseHold?.call();
     _releaseHold = null;
     super.dispose();
@@ -606,7 +615,7 @@ class _SmoothSheetShellState extends State<SmoothSheetShell> {
                           alpha: 0.08,
                         ),
                         foregroundColor: theme.textColor,
-                        minimumSize: const Size(36, 36),
+                        minimumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
                       ),
                       icon: const Icon(Icons.close_rounded, size: 19),
@@ -675,10 +684,8 @@ class _SmoothSheetShellState extends State<SmoothSheetShell> {
 
   @override
   Widget build(BuildContext context) {
-    if (_removeOverlay && _builtChild != null) {
-      return _builtChild!;
-    }
-
+    // Keep the Stack ancestry stable when `_removeOverlay` flips so `_builtChild`'s
+    // State is never unmounted and recreated as the loading curtain lifts.
     return Stack(
       alignment: Alignment.bottomCenter,
       children: [

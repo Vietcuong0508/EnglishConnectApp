@@ -207,12 +207,15 @@ class _BossRushScreenState extends State<BossRushScreen> {
     if (!mounted) return;
     _stages = stages;
     setState(() => _isLoading = false);
-    _beginStage(0);
+    if (_stages.isNotEmpty) {
+      _beginStage(0);
+    }
   }
 
   void _beginStage(int idx) {
     _stageTimer?.cancel();
     _advanceTimer?.cancel();
+    if (idx < 0 || idx >= _stages.length) return;
 
     final isBossRage = idx == 2 || idx == 5 || idx == 8 || idx == 9;
     final duration = isBossRage ? 9000 : 12000;
@@ -299,7 +302,9 @@ class _BossRushScreenState extends State<BossRushScreen> {
       if (isCrit) {
         await MonetizationService.instance.addCoins(5);
       }
+      if (!mounted) return;
 
+      _advanceTimer?.cancel();
       _advanceTimer = Timer(const Duration(milliseconds: 900), () {
         if (!mounted) return;
         if (_stageIndex >= _stages.length - 1) {
@@ -779,8 +784,10 @@ class _BossRushScreenState extends State<BossRushScreen> {
           ],
         );
       case _BossSkillType.audio:
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
           children: [
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
@@ -791,7 +798,6 @@ class _BossRushScreenState extends State<BossRushScreen> {
               icon: const Icon(Icons.volume_up_rounded),
               label: Text(Strings.listenAgain),
             ),
-            const SizedBox(width: 10),
             OutlinedButton.icon(
               onPressed: () => _speakText(stage.target.word, slow: true),
               icon: const Text('🐢'),
@@ -849,6 +855,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
               ),
             ),
             IconButton(
+              tooltip: Strings.pronounce,
               icon: const Icon(Icons.volume_up_rounded),
               onPressed: () => _speakText(stage.target.word),
             ),

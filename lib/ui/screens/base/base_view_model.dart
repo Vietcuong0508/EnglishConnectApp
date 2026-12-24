@@ -9,14 +9,6 @@ class BaseViewModel extends ChangeNotifier {
   ViewState get state => _state;
   bool get isDisposed => _isDisposed;
 
-  void showDialog(DialogContent dialogContent) {
-    final currentState = widgetState;
-    if (currentState == null || !currentState.mounted) {
-      return;
-    }
-    currentState.widget.showDialog(currentState.context, dialogContent);
-  }
-
   void setState(ViewState state) {
     if (_isDisposed) return;
     _state = state;

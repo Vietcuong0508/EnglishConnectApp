@@ -116,17 +116,19 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     _nextQuestion();
     setState(() => _isLoading = false);
 
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (_secondsLeft <= 1) {
-        _secondsLeft = 0;
-        _secondsNotifier.value = 0;
-        _finishGame();
-      } else {
-        _secondsLeft--;
-        _secondsNotifier.value = _secondsLeft;
-      }
-    });
+    if (_pool.isNotEmpty) {
+      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        if (_secondsLeft <= 1) {
+          _secondsLeft = 0;
+          _secondsNotifier.value = 0;
+          _finishGame();
+        } else {
+          _secondsLeft--;
+          _secondsNotifier.value = _secondsLeft;
+        }
+      });
+    }
   }
 
   void _nextQuestion() {
@@ -220,6 +222,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     _countdownTimer?.cancel();
     _feedbackTimer?.cancel();
     if (_isFinished) return;
+    _locked = true;
+    _isFinished = true;
 
     final isNewRecord = await PlayerStatsService.instance.recordBlitzFinished(
       _score,
@@ -229,7 +233,6 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
     _secondsLeft = 0;
     _secondsNotifier.value = 0;
     setState(() {
-      _isFinished = true;
       _isNewRecord = isNewRecord;
     });
 
@@ -641,8 +644,10 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                 ),
               ],
               const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                spacing: 16,
+                runSpacing: 10,
                 children: [
                   _BlitzStat(
                     label: Strings.score,
@@ -672,8 +677,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: theme.buttonColor,
-                        side: BorderSide(color: theme.buttonColor, width: 2),
+                        foregroundColor: theme.textColor,
+                        side: BorderSide(color: theme.iconColor, width: 2),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -687,7 +692,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                   Expanded(
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.buttonColor,
+                        backgroundColor: theme.iconColor,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(

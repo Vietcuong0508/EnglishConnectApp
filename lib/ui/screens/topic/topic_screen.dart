@@ -22,7 +22,7 @@ class _TopicScreenState extends State<TopicScreen> {
   @override
   void dispose() {
     _searchController.dispose();
-    _tts.stop();
+    _tts.stop().catchError((_) => null);
     super.dispose();
   }
 
@@ -563,6 +563,7 @@ class _TopicScreenState extends State<TopicScreen> {
                               suffixIcon:
                                   _searchQuery.isNotEmpty
                                       ? IconButton(
+                                        tooltip: Strings.clear,
                                         icon: const Icon(Icons.close_rounded),
                                         onPressed: () {
                                           _searchController.clear();

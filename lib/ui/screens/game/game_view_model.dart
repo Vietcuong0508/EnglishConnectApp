@@ -1,4 +1,3 @@
-import 'package:audioplayers/audioplayers.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/ui.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 final class GameViewModel extends BaseViewModel {
   final FlutterTts tts = FlutterTts();
-  final AudioPlayer audioPlayer = AudioPlayer();
   final RandomWordService _randomService = RandomWordService();
 
   bool _ttsConfigured = false;
@@ -270,35 +268,11 @@ final class GameViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  Future<void> playSoundCorrect() async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await audioPlayer.stop();
-        await audioPlayer.play(AssetSource('sounds/correct.mp3'));
-      } catch (e) {
-        debugPrint('Audio error: $e');
-      }
-    }
-    if (settings.hapticsEnabled) {
-      HapticFeedback.lightImpact();
-    }
-  }
+  Future<void> playSoundCorrect() =>
+      SoundEffectsService.instance.playFeedback(correct: true);
 
-  Future<void> playSoundWrong() async {
-    final settings = GameSettingsService.instance;
-    if (settings.soundEnabled) {
-      try {
-        await audioPlayer.stop();
-        await audioPlayer.play(AssetSource('sounds/wrong.mp3'));
-      } catch (e) {
-        debugPrint('Audio error: $e');
-      }
-    }
-    if (settings.hapticsEnabled) {
-      HapticFeedback.heavyImpact();
-    }
-  }
+  Future<void> playSoundWrong() =>
+      SoundEffectsService.instance.playFeedback(correct: false);
 
   Future<void> speakWord() async {
     final word = currentWord?.word;
@@ -318,8 +292,7 @@ final class GameViewModel extends BaseViewModel {
 
   @override
   void dispose() {
-    tts.stop();
-    audioPlayer.dispose();
+    tts.stop().catchError((_) => null);
     super.dispose();
   }
 }

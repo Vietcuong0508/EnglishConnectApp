@@ -96,18 +96,14 @@ class _HolidayEffectOverlayState extends State<HolidayEffectOverlay>
 
     return IgnorePointer(
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder:
-              (_, __) => CustomPaint(
-                size: Size.infinite,
-                painter: _HolidayEffectPainter(
-                  mode: active,
-                  progress: _controller.value,
-                  particles: _particles,
-                  showTopGarland: widget.showTopGarland,
-                ),
-              ),
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _HolidayEffectPainter(
+            mode: active,
+            animation: _controller,
+            particles: _particles,
+            showTopGarland: widget.showTopGarland,
+          ),
         ),
       ),
     );
@@ -138,16 +134,18 @@ class _HolidayParticle {
 
 class _HolidayEffectPainter extends CustomPainter {
   final HolidayEffectMode mode;
-  final double progress;
+  final Animation<double> animation;
   final List<_HolidayParticle> particles;
   final bool showTopGarland;
 
+  double get progress => animation.value;
+
   const _HolidayEffectPainter({
     required this.mode,
-    required this.progress,
+    required this.animation,
     required this.particles,
     required this.showTopGarland,
-  });
+  }) : super(repaint: animation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -490,7 +488,7 @@ class _HolidayEffectPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HolidayEffectPainter oldDelegate) =>
-      oldDelegate.progress != progress ||
+      oldDelegate.animation != animation ||
       oldDelegate.mode != mode ||
       oldDelegate.showTopGarland != showTopGarland;
 }

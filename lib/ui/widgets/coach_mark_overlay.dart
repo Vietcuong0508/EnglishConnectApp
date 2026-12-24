@@ -169,6 +169,8 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
     final step = widget.steps[_index];
     final isLast = _index == widget.steps.length - 1;
 
+    final tooltipCard = _buildTooltipCard(context, theme, step, isLast);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -178,7 +180,8 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
         type: MaterialType.transparency,
         child: AnimatedBuilder(
           animation: Listenable.merge([_pulseController, _glideController]),
-          builder: (context, _) {
+          child: tooltipCard,
+          builder: (context, cachedTooltip) {
             final targetRect = _interpolatedRect() ?? _measureStep(_index);
             final pulse = Curves.easeInOut.transform(_pulseController.value);
 
@@ -220,12 +223,14 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                         _next();
                       }
                     },
-                    child: CustomPaint(
-                      painter: _SpotlightScrimPainter(
-                        targetRect: targetRect,
-                        isCircle: step.isCircle,
-                        pulseValue: pulse,
-                        haloColor: const Color(0xFFFFD54F),
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: _SpotlightScrimPainter(
+                          targetRect: targetRect,
+                          isCircle: step.isCircle,
+                          pulseValue: pulse,
+                          haloColor: const Color(0xFFFFD54F),
+                        ),
                       ),
                     ),
                   ),
@@ -262,11 +267,9 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                     ),
                   ),
 
-                // Liquid Glass Explanation Bubble
+                // Liquid Glass Explanation Bubble (cached across pulse frames)
                 if (targetRect == null)
-                  Center(
-                    child: _buildTooltipCard(context, theme, step, isLast),
-                  )
+                  Center(child: cachedTooltip)
                 else
                   Positioned(
                     left: 14,
@@ -278,7 +281,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                           placeAbove
                               ? Alignment.bottomCenter
                               : Alignment.topCenter,
-                      child: _buildTooltipCard(context, theme, step, isLast),
+                      child: cachedTooltip,
                     ),
                   ),
               ],
@@ -474,19 +477,20 @@ class _SpotlightScrimPainter extends CustomPainter {
       return;
     }
 
-    final cutout = Path();
+    final combined = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size);
     if (isCircle) {
       final radius = math.max(targetRect!.width, targetRect!.height) / 2;
-      cutout.addOval(
+      combined.addOval(
         Rect.fromCircle(center: targetRect!.center, radius: radius),
       );
     } else {
-      cutout.addRRect(
+      combined.addRRect(
         RRect.fromRectAndRadius(targetRect!, const Radius.circular(24)),
       );
     }
 
-    final combined = Path.combine(PathOperation.difference, full, cutout);
     canvas.drawPath(combined, scrimPaint);
 
     // Pulsing luminous ring highlighting the active button

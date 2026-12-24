@@ -125,7 +125,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     LiquidGlassSurface(
                       padding: const EdgeInsets.all(16),
                       borderRadius: 22,
-                      blurSigma: 14,
+                      enableBackdropBlur: false,
                       child: Row(
                         children: [
                           Expanded(

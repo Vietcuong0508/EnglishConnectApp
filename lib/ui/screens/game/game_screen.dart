@@ -38,6 +38,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   bool _tourRunning = false;
   int? _pointerDownTileIndex;
   Offset? _pointerDownPosition;
+  Size? _lastBodySize;
 
   @override
   void initState() {
@@ -827,11 +828,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             ? () => _showSuggestPopup(
                               viewModel.currentWord!.word,
                               viewModel,
-                              MediaQuery.sizeOf(context),
+                              _lastBodySize ?? MediaQuery.sizeOf(context),
                             )
                             : null,
                   ),
                   IconButton(
+                    tooltip: Strings.onboardingBack,
                     icon: const Icon(Icons.skip_previous),
                     onPressed:
                         viewModel.currentLevel > 0
@@ -842,6 +844,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             : null,
                   ),
                   IconButton(
+                    tooltip: Strings.tryAgain,
                     icon: const Icon(Icons.refresh),
                     onPressed: () {
                       _dragPositionNotifier.value = null;
@@ -849,6 +852,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     },
                   ),
                   IconButton(
+                    tooltip: Strings.nextLevel,
                     icon: const Icon(Icons.skip_next),
                     onPressed:
                         viewModel.currentLevel < viewModel.words.length - 1
@@ -866,6 +870,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     constraints.maxWidth,
                     constraints.maxHeight,
                   );
+                  _lastBodySize = bodySize;
                   final wheelMetrics = _computeCircleMetrics(
                     bodySize,
                     max(1, viewModel.letters.length),

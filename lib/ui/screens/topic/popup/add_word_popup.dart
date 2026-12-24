@@ -247,9 +247,9 @@ class _AddWordPopupState extends State<AddWordPopup> {
           actions: [
             OutlinedButton(
               style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: theme.textColor,
                 side: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: theme.iconColor,
                   width: 1.5,
                 ),
               ),
@@ -257,6 +257,10 @@ class _AddWordPopupState extends State<AddWordPopup> {
               child: Text(Strings.done),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: theme.iconColor,
+                foregroundColor: Colors.white,
+              ),
               onPressed: () async {
                 final word = wordController.text.trim();
                 final pronunciation = pronunciationController.text.trim();
@@ -275,6 +279,7 @@ class _AddWordPopupState extends State<AddWordPopup> {
                     meaning: meaning,
                     difficulty: _selectedDifficulty,
                   );
+                  if (!mounted) return;
 
                   _debounce?.cancel();
                   _isProgrammaticWordUpdate = true;
@@ -292,11 +297,11 @@ class _AddWordPopupState extends State<AddWordPopup> {
                   _userEditedMeaning = false;
                   _userEditedPronunciation = false;
 
-                  if (context.mounted) {
-                    _showMsg(Strings.addVocabularySuccess);
-                  }
+                  _showMsg(Strings.addVocabularySuccess);
                 } catch (_) {
-                  _showMsg(Strings.pleaseEnterFullInformation);
+                  if (mounted) {
+                    _showMsg(Strings.pleaseEnterFullInformation);
+                  }
                 }
               },
               child: Text(

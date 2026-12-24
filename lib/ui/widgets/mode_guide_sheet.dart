@@ -115,7 +115,7 @@ class ModeGuideSheet extends StatelessWidget {
                           alpha: 0.08,
                         ),
                         foregroundColor: theme.textColor,
-                        minimumSize: const Size(36, 36),
+                        minimumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
                       ),
                       icon: const Icon(Icons.close_rounded, size: 19),
@@ -288,6 +288,7 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
                       ),
                     ),
                     IconButton(
+                      tooltip: Strings.close,
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.pop(context),
                     ),

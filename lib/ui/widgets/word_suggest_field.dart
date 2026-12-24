@@ -162,7 +162,7 @@ class _WordSuggestFieldState extends State<WordSuggestField> {
     if (start < text.length) {
       spans.add(TextSpan(text: text.substring(start), style: baseStyle));
     }
-    return RichText(text: TextSpan(children: spans));
+    return Text.rich(TextSpan(children: spans));
   }
 
   void _selectSuggestion(int index) {

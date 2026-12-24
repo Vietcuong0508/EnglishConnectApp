@@ -120,7 +120,17 @@ final class TopicViewModel extends BaseViewModel {
       throw ArgumentError('Invalid topic name or description');
     }
 
+    final normalizedNew = cleanName.toLowerCase();
+    final collidesBuiltIn = BuiltInVocabulary.wordsByTopic.containsKey(
+      normalizedNew,
+    );
     final updatedLocalTopics = await LocalTopicStorage.loadTopics();
+    final collidesLocal = updatedLocalTopics.any(
+      (t) => t.name.trim().toLowerCase() == normalizedNew,
+    );
+    if (collidesBuiltIn || collidesLocal) {
+      throw ArgumentError('Topic name already exists: $cleanName');
+    }
 
     final newTopic = TopicModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),

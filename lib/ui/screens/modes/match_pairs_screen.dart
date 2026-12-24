@@ -62,6 +62,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   int _elapsedSeconds = 0;
   final ValueNotifier<int> _elapsedNotifier = ValueNotifier<int>(0);
   bool _isTransitioningWave = false;
+  Timer? _waveTimer;
 
   @override
   void initState() {
@@ -75,6 +76,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   void dispose() {
     _elapsedTimer?.cancel();
     _mismatchTimer?.cancel();
+    _waveTimer?.cancel();
     _elapsedNotifier.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
@@ -87,6 +89,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   Future<void> _startNewGame() async {
     _elapsedTimer?.cancel();
     _mismatchTimer?.cancel();
+    _waveTimer?.cancel();
     _isTransitioningWave = false;
     _elapsedSeconds = 0;
     _elapsedNotifier.value = 0;
@@ -130,14 +133,17 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
     _prepareWave(1);
     setState(() => _isLoading = false);
 
-    _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted || _isFinished) return;
-      _elapsedSeconds++;
-      _elapsedNotifier.value = _elapsedSeconds;
-    });
+    if (_pool.isNotEmpty) {
+      _elapsedTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted || _isFinished) return;
+        _elapsedSeconds++;
+        _elapsedNotifier.value = _elapsedSeconds;
+      });
+    }
   }
 
   void _prepareWave(int waveNumber) {
+    if (_pool.isEmpty) return;
     final startIdx = ((waveNumber - 1) * _pairsPerWave) % _pool.length;
     final picked = <WordModel>[];
     final usedMeanings = <String>{};
@@ -234,10 +240,13 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
       if (_matchedWordKeys.length >= _leftWords.length) {
         if (_wave < _totalWaves) {
           _isTransitioningWave = true;
-          await Future.delayed(const Duration(milliseconds: 420));
-          if (!mounted) return;
-          _isTransitioningWave = false;
-          _prepareWave(_wave + 1);
+          final nextWave = _wave + 1;
+          _waveTimer?.cancel();
+          _waveTimer = Timer(const Duration(milliseconds: 420), () {
+            if (!mounted) return;
+            _isTransitioningWave = false;
+            _prepareWave(nextWave);
+          });
         } else {
           await _finishGame();
         }

@@ -181,6 +181,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
       }
     }
 
+    if (!mounted) return;
     _advanceTimer?.cancel();
     _advanceTimer = Timer(Duration(milliseconds: isCorrect ? 950 : 1250), () {
       if (!mounted) return;
@@ -200,6 +201,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
     _advanceTimer?.cancel();
     if (_hearts > 0) {
       await PlayerStatsService.instance.recordRoundCompleted();
+      if (!mounted) return;
       _earnedXp += 30;
       _leftConfetti.play();
       _rightConfetti.play();
@@ -354,26 +356,30 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                 ),
                 child: Column(
                   children: [
-                    GestureDetector(
-                      onTap: () => _speakCurrentWord(),
-                      child: Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(
-                          color: theme.buttonColor,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: theme.shadowColor,
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.volume_up_rounded,
-                          color: Colors.white,
-                          size: 42,
+                    Semantics(
+                      button: true,
+                      label: Strings.tapToListen,
+                      child: GestureDetector(
+                        onTap: () => _speakCurrentWord(),
+                        child: Container(
+                          width: 84,
+                          height: 84,
+                          decoration: BoxDecoration(
+                            color: theme.iconColor,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: theme.shadowColor,
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.volume_up_rounded,
+                            color: Colors.white,
+                            size: 42,
+                          ),
                         ),
                       ),
                     ),
@@ -391,8 +397,10 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
@@ -403,7 +411,6 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                           label: Text(Strings.listenAgain),
                           onPressed: () => _speakCurrentWord(),
                         ),
-                        const SizedBox(width: 10),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: theme.iconColor,

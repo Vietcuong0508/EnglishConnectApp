@@ -116,9 +116,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   }
 
   GridCell? _cellFromLocal(Offset localPos, double boardExtent) {
-    final cellExtent = boardExtent / _gridSize;
-    final col = (localPos.dx / cellExtent).floor();
-    final row = (localPos.dy / cellExtent).floor();
+    // Container has 6px padding + 2px border on every side (8px total inset).
+    const inset = 8.0;
+    final innerExtent = boardExtent - inset * 2;
+    if (innerExtent <= 0) return null;
+    final cellExtent = innerExtent / _gridSize;
+    final col = ((localPos.dx - inset) / cellExtent).floor();
+    final row = ((localPos.dy - inset) / cellExtent).floor();
     if (row < 0 || row >= _gridSize || col < 0 || col >= _gridSize) return null;
     return GridCell(row, col);
   }
@@ -153,7 +157,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   Future<void> _checkSelection(List<GridCell> cells) async {
     final puzzle = _puzzle;
-    if (puzzle == null || cells.length < 2) return;
+    if (_isFinished || puzzle == null || cells.length < 2) return;
 
     final forward = cells.map((c) => puzzle.grid[c.row][c.col]).join();
     final backward = forward.split('').reversed.join();
@@ -170,6 +174,20 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     if (matched != null) {
       final color =
           _highlightPalette[_foundWordColors.length % _highlightPalette.length];
+      final completedBoard =
+          _foundWordColors.length + 1 >= puzzle.placedWords.length;
+
+      // Mark found/finished synchronously before async stats writes to block double-XP races.
+      setState(() {
+        _foundWordColors[matched!.normalized] = color;
+        for (final c in cells) {
+          _foundCellColors[c] = color;
+        }
+        if (completedBoard) {
+          _isFinished = true;
+        }
+      });
+
       _playFeedback(true);
       _speakWord(matched.wordModel.word);
       final xp = await PlayerStatsService.instance.recordCorrectWord(
@@ -178,19 +196,14 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       );
       if (!mounted) return;
       setState(() {
-        _foundWordColors[matched!.normalized] = color;
-        for (final c in cells) {
-          _foundCellColors[c] = color;
-        }
         _earnedXp += xp;
       });
 
-      if (_foundWordColors.length >= puzzle.placedWords.length) {
+      if (completedBoard) {
         await PlayerStatsService.instance.recordRoundCompleted();
         if (!mounted) return;
         setState(() {
           _earnedXp += 30;
-          _isFinished = true;
         });
         _leftConfetti.play();
         _rightConfetti.play();

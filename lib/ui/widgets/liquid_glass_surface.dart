@@ -719,23 +719,30 @@ class _OpticalLiquidGlassBoxPainter extends BoxPainter {
     );
     final isDarkGlass = d.baseTint.computeLuminance() < 0.35;
 
-    // 1. Multi-depth elevation shadows (tight contact + deep ambient + caustic spill)
-    final contactShadow = Paint()
-      ..color = Colors.black.withValues(alpha: isDarkGlass ? 0.28 : 0.12)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
-    canvas.drawRRect(rrect.shift(const Offset(0, 2)).deflate(0.8), contactShadow);
+    // 1. Multi-depth elevation shadows (single crisp pass on Web for 60fps scrolling)
+    if (kIsWeb) {
+      final webShadow = Paint()
+        ..color = Colors.black.withValues(alpha: isDarkGlass ? 0.34 : 0.16)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+      canvas.drawRRect(rrect.shift(const Offset(0, 5)).deflate(1.5), webShadow);
+    } else {
+      final contactShadow = Paint()
+        ..color = Colors.black.withValues(alpha: isDarkGlass ? 0.28 : 0.12)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+      canvas.drawRRect(rrect.shift(const Offset(0, 2)).deflate(0.8), contactShadow);
 
-    final ambientShadow = Paint()
-      ..color = Colors.black.withValues(alpha: isDarkGlass ? 0.34 : 0.16)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
-    canvas.drawRRect(rrect.shift(const Offset(0, 8)).deflate(2.5), ambientShadow);
+      final ambientShadow = Paint()
+        ..color = Colors.black.withValues(alpha: isDarkGlass ? 0.34 : 0.16)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
+      canvas.drawRRect(rrect.shift(const Offset(0, 8)).deflate(2.5), ambientShadow);
 
-    final causticGlow = Paint()
-      ..color = (d.borderColor ?? d.baseTint).withValues(
-        alpha: isDarkGlass ? 0.18 : 0.14,
-      )
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-    canvas.drawRRect(rrect.shift(const Offset(0, 4)).deflate(1.5), causticGlow);
+      final causticGlow = Paint()
+        ..color = (d.borderColor ?? d.baseTint).withValues(
+          alpha: isDarkGlass ? 0.18 : 0.14,
+        )
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+      canvas.drawRRect(rrect.shift(const Offset(0, 4)).deflate(1.5), causticGlow);
+    }
 
     // 2. Clipped optical crystal body + curved meniscus + 3D inner bevel + prismatic rim
     canvas.save();

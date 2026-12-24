@@ -35,7 +35,6 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
   final RandomWordService _wordService = RandomWordService();
   final SpeechRecognitionService _speech = SpeechRecognitionService();
   final FlutterTts _tts = FlutterTts();
-  final TextEditingController _typeController = TextEditingController();
 
   late AnimationController _pulseController;
   late ConfettiController _leftConfetti;
@@ -47,6 +46,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
   bool _showWordHint = false;
   bool _micErrorNotice = false;
   bool _roundPassed = false;
+  bool _isEvaluating = false;
 
   List<WordModel> _pool = [];
   List<WordModel> _questions = [];
@@ -93,7 +93,6 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     _speech.dispose();
     _pulseController.dispose();
     _tts.stop().catchError((_) => null);
-    _typeController.dispose();
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
@@ -108,13 +107,13 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
       _isListening = false;
       _showWordHint = false;
       _roundPassed = false;
+      _isEvaluating = false;
       _currentIndex = 0;
       _correctCount = 0;
       _earnedXp = 0;
       _spokenTranscript = '';
       _lastAccuracy = null;
       _micErrorNotice = !_speech.isSupported;
-      _typeController.clear();
     });
 
     // Prefer visual concrete nouns/colors/animals/fruits/food/vehicles/jobs first
@@ -198,6 +197,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     }
 
     await _tts.stop();
+    if (!mounted) return;
     _setListeningState(true);
     setState(() {
       _isListening = true;
@@ -231,7 +231,10 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
         final pending = _spokenTranscript.trim();
         _setListeningState(false);
         setState(() => _isListening = false);
-        if (!_roundPassed && _lastAccuracy == null && pending.isNotEmpty) {
+        if (!_roundPassed &&
+            !_isEvaluating &&
+            _lastAccuracy == null &&
+            pending.isNotEmpty) {
           _evaluateInput(pending, viaVoice: true);
         }
       },
@@ -240,7 +243,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
   Future<void> _evaluateInput(String spoken, {required bool viaVoice}) async {
     final target = _currentWord;
-    if (target == null || _roundPassed) return;
+    if (target == null || _roundPassed || _isEvaluating) return;
 
     final result = evaluateSpokenAnswer(spoken, target.word);
     setState(() {
@@ -249,28 +252,33 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     });
 
     if (result.passed) {
+      _isEvaluating = true;
+      _roundPassed = true;
       _speech.stop();
       _setListeningState(false);
       _playFeedback(true);
-      final xp =
-          viaVoice
-              ? await PlayerStatsService.instance.recordPronunciationCorrect(
-                target.word,
-                difficulty: target.difficulty,
-              )
-              : await PlayerStatsService.instance.recordCorrectWord(
-                target.word,
-                difficulty: target.difficulty,
-              );
-      if (!mounted) return;
-      setState(() {
-        _roundPassed = true;
-        _isListening = false;
-        _correctCount++;
-        _earnedXp += xp;
-      });
-      if (GameSettingsService.instance.autoPronounce) {
-        _speakText('It is called ${target.word}!');
+      try {
+        final xp =
+            viaVoice
+                ? await PlayerStatsService.instance.recordPronunciationCorrect(
+                  target.word,
+                  difficulty: target.difficulty,
+                )
+                : await PlayerStatsService.instance.recordCorrectWord(
+                  target.word,
+                  difficulty: target.difficulty,
+                );
+        if (!mounted) return;
+        setState(() {
+          _isListening = false;
+          _correctCount++;
+          _earnedXp += xp;
+        });
+        if (GameSettingsService.instance.autoPronounce) {
+          _speakText('It is called ${target.word}!');
+        }
+      } finally {
+        _isEvaluating = false;
       }
     } else {
       _playFeedback(false);
@@ -279,7 +287,6 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
   void _nextQuestion() {
     _speech.stop();
-    _typeController.clear();
     if (_currentIndex >= _questions.length - 1) {
       _finishSession();
       return;
@@ -287,6 +294,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     setState(() {
       _currentIndex++;
       _roundPassed = false;
+      _isEvaluating = false;
       _showWordHint = false;
       _spokenTranscript = '';
       _lastAccuracy = null;

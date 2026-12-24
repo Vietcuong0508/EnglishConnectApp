@@ -91,19 +91,15 @@ class CustomPopup extends StatelessWidget {
                   ),
                   if (contentIcon != null)
                     Padding(
-                      padding: const EdgeInsets.only(left: 8.0),
-                      child: InkWell(
-                        onTap: onContentIcon,
-                        borderRadius: BorderRadius.circular(20),
-                        splashColor: theme.primaryColor,
-                        child: Container(
-                          margin: const EdgeInsets.all(6.0),
-                          child: Icon(
-                            contentIcon,
-                            color: theme.iconColor,
-                            size: 24,
-                          ),
+                      padding: const EdgeInsets.only(left: 4.0),
+                      child: IconButton(
+                        tooltip: Strings.pronounce,
+                        onPressed: onContentIcon,
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(44, 44),
+                          foregroundColor: theme.iconColor,
                         ),
+                        icon: Icon(contentIcon, size: 24),
                       ),
                     ),
                 ],
@@ -129,7 +125,7 @@ class CustomPopup extends StatelessWidget {
                   if (textBtnleft != null && onBtnLeft != null)
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.buttonColor,
+                        backgroundColor: theme.iconColor,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),

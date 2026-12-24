@@ -330,7 +330,9 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
       _questions = results[1] as List<PkQuestion>;
 
       setState(() => _phase = _PkPhase.playing);
-      _startRound(0);
+      if (_questions.isNotEmpty) {
+        _startRound(0);
+      }
     } finally {
       _isStartingMatch = false;
     }
@@ -338,6 +340,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
 
   void _startRound(int index) {
     _cancelTimers();
+    if (index < 0 || index >= _questions.length) return;
     _remainingMs = _secondsPerRound * 1000;
     _timeProgressNotifier.value = 1.0;
     setState(() {
@@ -666,53 +669,56 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
             ),
             const SizedBox(height: 10),
 
-            ...List.generate(_tiers.length, (i) {
-              final t = _tiers[i];
-              final selected = i == _selectedTierIndex;
-              return GestureDetector(
-                onTap: () => setState(() => _selectedTierIndex = i),
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.all(14),
-                  decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 18, borderColor: selected ? t.color : Colors.black12, borderWidth: selected ? 2.4 : 1.2),
-                  child: Row(
-                    children: [
-                      Text(t.emoji, style: const TextStyle(fontSize: 30)),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t.leagueKey.tr(),
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: theme.textColor,
-                              ),
+            RadioGroup<int>(
+              groupValue: _selectedTierIndex,
+              onChanged: (v) => setState(() => _selectedTierIndex = v ?? 0),
+              child: Column(
+                children: List.generate(_tiers.length, (i) {
+                  final t = _tiers[i];
+                  final selected = i == _selectedTierIndex;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedTierIndex = i),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 18, borderColor: selected ? t.color : Colors.black12, borderWidth: selected ? 2.4 : 1.2),
+                      child: Row(
+                        children: [
+                          Text(t.emoji, style: const TextStyle(fontSize: 30)),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.leagueKey.tr(),
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: theme.textColor,
+                                  ),
+                                ),
+                                Text(
+                                  '${Strings.pkEntryFee}: ${t.entryCoins == 0 ? Strings.pkFreeEntry : '🪙 ${t.entryCoins}'} • ${Strings.pkRewardLabel}: +🪙 ${t.winRewardCoins}',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    color: theme.textColor.withValues(alpha: 0.72),
+                                  ),
+                                ),
+                              ],
                             ),
-                            Text(
-                              '${Strings.pkEntryFee}: ${t.entryCoins == 0 ? Strings.pkFreeEntry : '🪙 ${t.entryCoins}'} • ${Strings.pkRewardLabel}: +🪙 ${t.winRewardCoins}',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: theme.textColor.withValues(alpha: 0.72),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                          Radio<int>(
+                            value: i,
+                            activeColor: t.color,
+                          ),
+                        ],
                       ),
-                      Radio<int>(
-                        value: i,
-                        groupValue: _selectedTierIndex,
-                        activeColor: t.color,
-                        onChanged:
-                            (v) => setState(() => _selectedTierIndex = v ?? 0),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+                    ),
+                  );
+                }),
+              ),
+            ),
 
             const SizedBox(height: 10),
             ElevatedButton.icon(
@@ -961,6 +967,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
                           ),
                         ),
                         IconButton(
+                          tooltip: Strings.pronounce,
                           icon: Icon(
                             Icons.volume_up_rounded,
                             color: _tier.color,

@@ -25,18 +25,10 @@ extension LetterCircleWidget on GameScreenState {
     final dx = center.dx + radius * cos(angle);
     final dy = center.dy + radius * sin(angle);
 
-    final double circleSize =
-        totalLetters > 8
-            ? baseSize * 0.6
-            : totalLetters > 5
-            ? baseSize * 0.8
-            : baseSize;
-    final double letterSize =
-        totalLetters > 8
-            ? baseLetterSize * 0.6
-            : totalLetters > 5
-            ? baseLetterSize * 0.8
-            : baseLetterSize;
+    // Size is already scaled by letter count in GameScreen._computeCircleMetrics;
+    // clamp to ergonomic minimums so 9+ letter words stay easily tappable (>= 42dp).
+    final double circleSize = max(42.0, baseSize);
+    final double letterSize = max(18.0, baseLetterSize);
 
     // Built once and passed via AnimatedBuilder.child to avoid rebuilding each frame.
     final letterTile = Container(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/holiday_effect_overlay.dart';
+import 'package:english_connect/ui/widgets/release_notes_sheet.dart';
 import 'package:flutter/material.dart';
 
 /// Animated launch splash screen displaying the English Connect icon and title
@@ -259,7 +260,7 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                     const Spacer(flex: 3),
                     Text(
-                      'v1.2.3',
+                      ReleaseNotesSheet.currentVersion,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.65),
                         fontSize: 12,

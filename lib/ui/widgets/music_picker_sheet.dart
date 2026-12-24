@@ -123,7 +123,7 @@ class MusicPickerSheet extends StatelessWidget {
                           alpha: 0.08,
                         ),
                         foregroundColor: theme.textColor,
-                        minimumSize: const Size(38, 38),
+                        minimumSize: const Size(44, 44),
                         padding: EdgeInsets.zero,
                       ),
                       icon: const Icon(Icons.close_rounded, size: 20),

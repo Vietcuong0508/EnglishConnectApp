@@ -177,6 +177,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
       await PlayerStatsService.instance.recordWrongAttempt();
     }
 
+    if (!mounted) return;
     _advanceTimer?.cancel();
     _advanceTimer = Timer(Duration(milliseconds: isCorrect ? 1400 : 1200), () {
       if (!mounted) return;
