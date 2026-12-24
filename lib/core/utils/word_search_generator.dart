@@ -58,17 +58,24 @@ class WordSearchGenerator {
     final rng = random ?? Random();
     final grid = List.generate(size, (_) => List<String>.filled(size, ''));
 
-    // Pick eligible words that fit nicely inside the grid (3..size letters)
-    final candidates =
+    // Pick eligible words that fit nicely inside the grid (3..size letters).
+    final allCandidates =
         pool.where((w) {
           final clean = _cleanWord(w.word);
           return clean.length >= 3 && clean.length <= size;
         }).toList()..shuffle(rng);
 
-    // Try longer words first for higher placement success
-    candidates.sort(
-      (a, b) => _cleanWord(b.word).length.compareTo(_cleanWord(a.word).length),
-    );
+    // Sample a balanced random window first so short/medium words aren't starved
+    // by 8-letter words, then sort that window longest-first for clean packing.
+    final windowSize = min(allCandidates.length, maxWords * 4);
+    final candidates = allCandidates.take(windowSize).toList()
+      ..sort(
+        (a, b) =>
+            _cleanWord(b.word).length.compareTo(_cleanWord(a.word).length),
+      );
+    if (windowSize < allCandidates.length) {
+      candidates.addAll(allCandidates.skip(windowSize));
+    }
 
     final placed = <PlacedSearchWord>[];
     final usedNormalized = <String>{};
@@ -111,6 +118,32 @@ class WordSearchGenerator {
     return raw.toUpperCase().replaceAll(RegExp(r'[^A-Z]'), '');
   }
 
+  static List<GridCell>? _cellsIfFits(
+    List<List<String>> grid,
+    String word,
+    int size,
+    int startR,
+    int startC,
+    int dr,
+    int dc,
+  ) {
+    final endR = startR + dr * (word.length - 1);
+    final endC = startC + dc * (word.length - 1);
+    if (endR < 0 || endR >= size || endC < 0 || endC >= size) return null;
+
+    final cells = <GridCell>[];
+    for (int i = 0; i < word.length; i++) {
+      final r = startR + dr * i;
+      final c = startC + dc * i;
+      final existing = grid[r][c];
+      if (existing.isNotEmpty && existing != word[i]) {
+        return null;
+      }
+      cells.add(GridCell(r, c));
+    }
+    return cells;
+  }
+
   static List<GridCell>? _tryPlaceWord(
     List<List<String>> grid,
     String word,
@@ -120,28 +153,26 @@ class WordSearchGenerator {
     final dirs = List<List<int>>.from(_directions)..shuffle(rng);
     for (int attempt = 0; attempt < 60; attempt++) {
       final dir = dirs[attempt % dirs.length];
-      final dr = dir[0];
-      final dc = dir[1];
-      final startR = rng.nextInt(size);
-      final startC = rng.nextInt(size);
+      final cells = _cellsIfFits(
+        grid,
+        word,
+        size,
+        rng.nextInt(size),
+        rng.nextInt(size),
+        dir[0],
+        dir[1],
+      );
+      if (cells != null) return cells;
+    }
 
-      final endR = startR + dr * (word.length - 1);
-      final endC = startC + dc * (word.length - 1);
-      if (endR < 0 || endR >= size || endC < 0 || endC >= size) continue;
-
-      bool fits = true;
-      final cells = <GridCell>[];
-      for (int i = 0; i < word.length; i++) {
-        final r = startR + dr * i;
-        final c = startC + dc * i;
-        final existing = grid[r][c];
-        if (existing.isNotEmpty && existing != word[i]) {
-          fits = false;
-          break;
+    // Deterministic fallback scan across all valid starts when random probes miss.
+    for (final dir in dirs) {
+      for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+          final cells = _cellsIfFits(grid, word, size, r, c, dir[0], dir[1]);
+          if (cells != null) return cells;
         }
-        cells.add(GridCell(r, c));
       }
-      if (fits) return cells;
     }
     return null;
   }

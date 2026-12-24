@@ -7,6 +7,7 @@ import 'dart:js_interop_unsafe';
 class SpeechRecognitionService {
   JSObject? _recognition;
   bool _isListening = false;
+  int _sessionId = 0;
 
   bool get isSupported {
     try {
@@ -32,6 +33,7 @@ class SpeechRecognitionService {
       return;
     }
 
+    final int session = ++_sessionId;
     try {
       final ctor =
           globalContext.has('SpeechRecognition')
@@ -52,18 +54,27 @@ class SpeechRecognitionService {
       rec.setProperty(
         'onresult'.toJS,
         ((JSObject event) {
+          if (session != _sessionId) return;
           try {
-            final results = event.getProperty<JSObject>('results'.toJS);
-            final length =
-                (results.getProperty<JSNumber>('length'.toJS)).toDartInt;
+            final results = event.getProperty<JSObject?>('results'.toJS);
+            if (results == null) return;
+            final lengthNum = results.getProperty<JSNumber?>('length'.toJS);
+            final length = lengthNum?.toDartInt ?? 0;
             if (length <= 0) return;
-            final lastResult = results.getProperty<JSObject>((length - 1).toJS);
+            final lastResult = results.getProperty<JSObject?>((length - 1).toJS);
+            if (lastResult == null) return;
+            final altLen =
+                lastResult.getProperty<JSNumber?>('length'.toJS)?.toDartInt ?? 0;
+            if (altLen <= 0) return;
             final isFinal =
-                (lastResult.getProperty<JSBoolean>('isFinal'.toJS)).toDart;
-            final firstAlt = lastResult.getProperty<JSObject>(0.toJS);
+                lastResult.getProperty<JSBoolean?>('isFinal'.toJS)?.toDart ??
+                false;
+            final firstAlt = lastResult.getProperty<JSObject?>(0.toJS);
             final transcript =
-                (firstAlt.getProperty<JSString>('transcript'.toJS)).toDart;
-            onResult(transcript, isFinal);
+                firstAlt?.getProperty<JSString?>('transcript'.toJS)?.toDart;
+            if (transcript != null && transcript.isNotEmpty) {
+              onResult(transcript, isFinal);
+            }
           } catch (_) {}
         }).toJS,
       );
@@ -71,10 +82,12 @@ class SpeechRecognitionService {
       rec.setProperty(
         'onerror'.toJS,
         ((JSObject event) {
+          if (session != _sessionId) return;
           _isListening = false;
           String code = 'unknown';
           try {
-            code = (event.getProperty<JSString>('error'.toJS)).toDart;
+            code =
+                event.getProperty<JSString?>('error'.toJS)?.toDart ?? 'unknown';
           } catch (_) {}
           onError(code);
         }).toJS,
@@ -83,28 +96,41 @@ class SpeechRecognitionService {
       rec.setProperty(
         'onend'.toJS,
         (() {
+          if (session != _sessionId) return;
           _isListening = false;
+          _recognition = null;
           onDone();
         }).toJS,
       );
 
       rec.callMethod('start'.toJS);
     } catch (_) {
+      if (session != _sessionId) return;
       _isListening = false;
+      _recognition = null;
       onError('start-failed');
       onDone();
     }
   }
 
-  void stop() {
-    if (_recognition != null) {
-      try {
-        _recognition!.callMethod('stop'.toJS);
-      } catch (_) {}
-      _recognition = null;
-    }
+  void _teardown({required bool abort}) {
+    _sessionId++;
+    final rec = _recognition;
+    _recognition = null;
     _isListening = false;
+    if (rec != null) {
+      try {
+        rec.setProperty('onresult'.toJS, null);
+        rec.setProperty('onerror'.toJS, null);
+        rec.setProperty('onend'.toJS, null);
+      } catch (_) {}
+      try {
+        rec.callMethod((abort ? 'abort' : 'stop').toJS);
+      } catch (_) {}
+    }
   }
 
-  void dispose() => stop();
+  void stop() => _teardown(abort: false);
+
+  void dispose() => _teardown(abort: true);
 }

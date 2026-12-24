@@ -64,6 +64,8 @@ class MonetizationService extends ChangeNotifier {
   /// cards stay hidden so players see a clean ad-free UI.
   static const bool defaultAdsEnabled = false;
 
+  static const int maxBalance = 9999999;
+
   AdNetworkAdapter adAdapter = DemoAdNetworkAdapter();
   BillingAdapter billingAdapter = DemoBillingAdapter();
 
@@ -75,6 +77,7 @@ class MonetizationService extends ChangeNotifier {
   bool _isPro = false;
   String _rewardedAdDate = '';
   int _rewardedAdCountToday = 0;
+  bool _isClaimingAd = false;
 
   bool get adsEnabled => _adsEnabled;
   int get coins => _coins;
@@ -103,13 +106,16 @@ class MonetizationService extends ChangeNotifier {
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _coins = prefs.getInt(_coinsKey) ?? 120;
-      _hintTokens = prefs.getInt(_hintsKey) ?? 3;
-      _streakFreezes = prefs.getInt(_freezesKey) ?? 1;
+      _coins = (prefs.getInt(_coinsKey) ?? 120).clamp(0, maxBalance);
+      _hintTokens = (prefs.getInt(_hintsKey) ?? 3).clamp(0, maxBalance);
+      _streakFreezes = (prefs.getInt(_freezesKey) ?? 1).clamp(0, maxBalance);
       _adsRemoved = prefs.getBool(_adsRemovedKey) ?? false;
       _isPro = prefs.getBool(_isProKey) ?? false;
       _rewardedAdDate = prefs.getString(_rewardedAdDateKey) ?? '';
-      _rewardedAdCountToday = prefs.getInt(_rewardedAdCountKey) ?? 0;
+      _rewardedAdCountToday = (prefs.getInt(_rewardedAdCountKey) ?? 0).clamp(
+        0,
+        maxDailyRewardedAds,
+      );
       notifyListeners();
     } catch (e) {
       debugPrint('Failed to load monetization state: $e');
@@ -135,7 +141,7 @@ class MonetizationService extends ChangeNotifier {
 
   Future<void> addCoins(int amount) async {
     if (amount <= 0) return;
-    _coins += amount;
+    _coins = (_coins + amount).clamp(0, maxBalance);
     notifyListeners();
     await _persist();
   }
@@ -159,7 +165,7 @@ class MonetizationService extends ChangeNotifier {
 
   Future<bool> buyHintPackWithCoins() async {
     if (!await spendCoins(hintPackCostCoins)) return false;
-    _hintTokens += 3;
+    _hintTokens = (_hintTokens + 3).clamp(0, maxBalance);
     notifyListeners();
     await _persist();
     return true;
@@ -167,7 +173,7 @@ class MonetizationService extends ChangeNotifier {
 
   Future<bool> buyStreakFreezeWithCoins() async {
     if (!await spendCoins(streakFreezeCostCoins)) return false;
-    _streakFreezes += 1;
+    _streakFreezes = (_streakFreezes + 1).clamp(0, maxBalance);
     notifyListeners();
     await _persist();
     return true;
@@ -181,28 +187,52 @@ class MonetizationService extends ChangeNotifier {
     return true;
   }
 
-  /// Watches a rewarded ad (with daily anti-abuse cap) and grants coins.
+  /// Watches a rewarded ad (with daily anti-abuse cap & concurrency lock) and grants coins.
   Future<bool> claimRewardedAdCoins() async {
-    if (remainingRewardedAdsToday <= 0) return false;
-    final rewarded = await adAdapter.showRewardedAd(
-      placementId: 'shop_free_coins',
-    );
-    if (!rewarded) return false;
+    if (_isClaimingAd || remainingRewardedAdsToday <= 0) return false;
+    _isClaimingAd = true;
+    try {
+      final rewarded = await adAdapter.showRewardedAd(
+        placementId: 'shop_free_coins',
+      );
+      if (!rewarded) return false;
 
-    final today = formatDateKey(DateTime.now());
-    if (_rewardedAdDate != today) {
-      _rewardedAdDate = today;
-      _rewardedAdCountToday = 0;
+      final today = formatDateKey(DateTime.now());
+      if (_rewardedAdDate != today) {
+        _rewardedAdDate = today;
+        _rewardedAdCountToday = 0;
+      }
+      if (_rewardedAdCountToday >= maxDailyRewardedAds) return false;
+      _rewardedAdCountToday++;
+      _coins = (_coins + rewardedAdCoins).clamp(0, maxBalance);
+      notifyListeners();
+      await _persist();
+      return true;
+    } finally {
+      _isClaimingAd = false;
     }
-    _rewardedAdCountToday++;
-    _coins += rewardedAdCoins;
-    notifyListeners();
-    await _persist();
-    return true;
   }
+
+  static const Set<String> _validProductIds = {
+    StoreProductIds.removeAds,
+    StoreProductIds.proMonthly,
+    StoreProductIds.proLifetime,
+    StoreProductIds.coinsPack500,
+    StoreProductIds.coinsPack1500,
+  };
 
   /// Executes an IAP purchase through [billingAdapter] and unlocks entitlements.
   Future<bool> purchaseProduct(String productId) async {
+    if (!_validProductIds.contains(productId)) return false;
+
+    // Prevent duplicate non-consumable charges or repeated PRO welcome bonuses.
+    if (productId == StoreProductIds.removeAds && adsRemoved) return false;
+    if ((productId == StoreProductIds.proMonthly ||
+            productId == StoreProductIds.proLifetime) &&
+        _isPro) {
+      return false;
+    }
+
     final success = await billingAdapter.purchaseProduct(productId);
     if (!success) return false;
 
@@ -214,14 +244,14 @@ class MonetizationService extends ChangeNotifier {
       case StoreProductIds.proLifetime:
         _isPro = true;
         _adsRemoved = true;
-        _coins += 300;
-        _hintTokens += 10;
+        _coins = (_coins + 300).clamp(0, maxBalance);
+        _hintTokens = (_hintTokens + 10).clamp(0, maxBalance);
         break;
       case StoreProductIds.coinsPack500:
-        _coins += 500;
+        _coins = (_coins + 500).clamp(0, maxBalance);
         break;
       case StoreProductIds.coinsPack1500:
-        _coins += 1500;
+        _coins = (_coins + 1500).clamp(0, maxBalance);
         break;
       default:
         return false;
@@ -241,6 +271,7 @@ class MonetizationService extends ChangeNotifier {
     _isPro = false;
     _rewardedAdDate = '';
     _rewardedAdCountToday = 0;
+    _isClaimingAd = false;
     notifyListeners();
     await _persist();
   }

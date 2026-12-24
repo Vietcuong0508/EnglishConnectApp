@@ -15,18 +15,38 @@ class TopicModel {
     this.listWord,
   });
 
-  factory TopicModel.fromJson(Map<String, dynamic> json) => TopicModel(
-    id: json['id'],
-    name: json['name'],
-    description: json['description'],
-    imageUrl: json['imageUrl'] ?? json['image'],
-    listWord:
-        json['listWord'] != null
-            ? List<UserWordModel>.from(
-              json['listWord'].map((x) => UserWordModel.fromJson(x)),
-            )
-            : null,
-  );
+  factory TopicModel.fromJson(Map<String, dynamic> json) {
+    final rawId = json['id'];
+    final rawName = json['name'];
+    if (rawId == null || rawName is! String || rawName.trim().isEmpty) {
+      throw const FormatException('Invalid TopicModel entry');
+    }
+    final rawDesc = json['description'];
+    final rawImage = json['imageUrl'] ?? json['image'];
+    final rawWords = json['listWord'];
+    List<UserWordModel>? parsedWords;
+    if (rawWords is List) {
+      parsedWords = <UserWordModel>[];
+      for (final item in rawWords) {
+        if (item is Map) {
+          try {
+            parsedWords.add(
+              UserWordModel.fromJson(Map<String, dynamic>.from(item)),
+            );
+          } catch (_) {
+            // Skip individual corrupt word entry without discarding the topic.
+          }
+        }
+      }
+    }
+    return TopicModel(
+      id: rawId.toString(),
+      name: rawName,
+      description: rawDesc is String ? rawDesc : '',
+      imageUrl: rawImage is String ? rawImage : null,
+      listWord: parsedWords,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -57,18 +77,28 @@ class UserWordModel {
   });
 
   factory UserWordModel.fromJson(Map<String, dynamic> json) {
-    final word = json["word"] as String;
+    final rawWord = json["word"];
+    if (rawWord is! String || rawWord.trim().isEmpty) {
+      throw const FormatException('Invalid UserWordModel entry');
+    }
+    final rawId = json["id"];
+    final parsedId =
+        rawId is int
+            ? rawId
+            : (rawId is num ? rawId.toInt() : int.tryParse('$rawId') ?? 0);
     return UserWordModel(
-      id: json["id"],
-      word: word,
-      pronunciation: json["pronunciation"] ?? '',
-      meaning: json["meaning"] ?? '',
-      image: json["image"],
+      id: parsedId,
+      word: rawWord,
+      pronunciation: json["pronunciation"] is String
+          ? json["pronunciation"] as String
+          : '',
+      meaning: json["meaning"] is String ? json["meaning"] as String : '',
+      image: json["image"] is String ? json["image"] as String : null,
       difficulty: WordDifficultyExt.fromKey(
-        json["difficulty"] as String?,
-        fallbackWord: word,
+        json["difficulty"] is String ? json["difficulty"] as String : null,
+        fallbackWord: rawWord,
       ),
-      example: json["example"] as String?,
+      example: json["example"] is String ? json["example"] as String : null,
     );
   }
 

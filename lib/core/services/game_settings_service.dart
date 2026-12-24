@@ -69,28 +69,34 @@ class GameSettingsService extends ChangeNotifier {
     }
   }
 
+  Future<void> _save(Future<void> Function(SharedPreferences prefs) write) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await write(prefs);
+    } catch (e) {
+      debugPrint('Failed to persist game setting: $e');
+    }
+  }
+
   Future<void> setSoundEnabled(bool value) async {
     if (_soundEnabled == value) return;
     _soundEnabled = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_soundKey, value);
+    await _save((p) => p.setBool(_soundKey, value));
   }
 
   Future<void> setHapticsEnabled(bool value) async {
     if (_hapticsEnabled == value) return;
     _hapticsEnabled = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hapticsKey, value);
+    await _save((p) => p.setBool(_hapticsKey, value));
   }
 
   Future<void> setAutoPronounce(bool value) async {
     if (_autoPronounce == value) return;
     _autoPronounce = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_autoPronounceKey, value);
+    await _save((p) => p.setBool(_autoPronounceKey, value));
   }
 
   Future<void> setSpeechRate(double value) async {
@@ -98,32 +104,28 @@ class GameSettingsService extends ChangeNotifier {
     if (_speechRate == clamped) return;
     _speechRate = clamped;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_speechRateKey, clamped);
+    await _save((p) => p.setDouble(_speechRateKey, clamped));
   }
 
   Future<void> setHasSeenOnboarding(bool value) async {
     if (_hasSeenOnboarding == value) return;
     _hasSeenOnboarding = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_onboardingKey, value);
+    await _save((p) => p.setBool(_onboardingKey, value));
   }
 
   Future<void> setMusicEnabled(bool value) async {
     if (_musicEnabled == value) return;
     _musicEnabled = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_musicEnabledKey, value);
+    await _save((p) => p.setBool(_musicEnabledKey, value));
   }
 
   Future<void> setSelectedMusicId(String trackId) async {
     if (_selectedMusicId == trackId) return;
     _selectedMusicId = trackId;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_selectedMusicKey, trackId);
+    await _save((p) => p.setString(_selectedMusicKey, trackId));
   }
 
   Future<void> setMusicVolume(double value) async {
@@ -131,40 +133,35 @@ class GameSettingsService extends ChangeNotifier {
     if ((_musicVolume - clamped).abs() < 0.005) return;
     _musicVolume = clamped;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(_musicVolumeKey, clamped);
+    await _save((p) => p.setDouble(_musicVolumeKey, clamped));
   }
 
   Future<void> setLiquidGlassEnabled(bool value) async {
     if (_liquidGlassEnabled == value) return;
     _liquidGlassEnabled = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_liquidGlassKey, value);
+    await _save((p) => p.setBool(_liquidGlassKey, value));
   }
 
   Future<void> setHolidayEffectMode(HolidayEffectMode mode) async {
     if (_holidayEffectMode == mode) return;
     _holidayEffectMode = mode;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_holidayEffectKey, mode.storageKey);
+    await _save((p) => p.setString(_holidayEffectKey, mode.storageKey));
   }
 
   Future<void> setHasSeenHomeTour(bool value) async {
     if (_hasSeenHomeTour == value) return;
     _hasSeenHomeTour = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_homeTourKey, value);
+    await _save((p) => p.setBool(_homeTourKey, value));
   }
 
   Future<void> setHasSeenGameTour(bool value) async {
     if (_hasSeenGameTour == value) return;
     _hasSeenGameTour = value;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_gameTourKey, value);
+    await _save((p) => p.setBool(_gameTourKey, value));
   }
 
   /// Resets both interactive spotlight tours so the user can replay them anytime.
@@ -172,13 +169,15 @@ class GameSettingsService extends ChangeNotifier {
     _hasSeenHomeTour = false;
     _hasSeenGameTour = false;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await Future.wait([
-      prefs.setBool(_homeTourKey, false),
-      prefs.setBool(_gameTourKey, false),
-    ]);
+    await _save(
+      (p) => Future.wait([
+        p.setBool(_homeTourKey, false),
+        p.setBool(_gameTourKey, false),
+      ]),
+    );
   }
 
+  @visibleForTesting
   Future<void> resetForTest({
     bool hasSeenOnboarding = false,
     bool liquidGlassEnabled = true,

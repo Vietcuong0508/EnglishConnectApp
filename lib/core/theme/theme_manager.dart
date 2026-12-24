@@ -57,57 +57,65 @@ class ThemeManager extends ChangeNotifier {
 
   ThemeColors get currentTheme => _currentTheme;
 
-  // Đặt theme mới và lưu vào local
+  // Đặt theme mới và lưu vào local bằng stable id (an toàn khi minify Web / obfuscate)
   Future<void> setTheme(ThemeColors theme) async {
     _currentTheme = theme;
     notifyListeners();
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_themeKey, theme.runtimeType.toString());
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_themeKey, theme.id);
+    } catch (e) {
+      debugPrint('Failed to persist theme: $e');
+    }
   }
 
   // Load theme từ local khi app khởi động
   Future<void> loadThemeFromPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
-    final savedThemeName = prefs.getString(_themeKey);
-
-    _currentTheme = _getThemeByName(savedThemeName) ?? BlueFreshTheme();
-    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedThemeKey = prefs.getString(_themeKey);
+      _currentTheme = _getThemeByKey(savedThemeKey) ?? BlueFreshTheme();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to load theme: $e');
+    }
   }
 
-  // Xoay vòng themes
-  void switchTheme() {
-    final list = allThemes;
-    final currentIndex = list.indexWhere(
-      (t) => t.runtimeType == _currentTheme.runtimeType,
-    );
-    final next = list[(currentIndex + 1) % list.length];
-    setTheme(next);
-  }
-
-  // Trả về instance tương ứng từ tên class (chuỗi)
-  ThemeColors? _getThemeByName(String? name) {
-    switch (name) {
+  // Trả về instance tương ứng từ stable id hoặc tên class cũ (migration)
+  ThemeColors? _getThemeByKey(String? key) {
+    switch (key) {
+      case 'blue_fresh':
       case 'BlueFreshTheme':
         return BlueFreshTheme();
+      case 'lemon_peach':
       case 'LemonPeachTheme':
         return LemonPeachTheme();
+      case 'coral_breeze':
       case 'CoralBreezeTheme':
         return CoralBreezeTheme();
+      case 'candy_soft':
       case 'CandySoftTheme':
         return CandySoftTheme();
+      case 'nature_calm':
       case 'NatureCalmTheme':
         return NatureCalmTheme();
+      case 'christmas':
       case 'ChristmasTheme':
         return ChristmasTheme();
+      case 'lunar_new_year':
       case 'LunarNewYearTheme':
         return LunarNewYearTheme();
+      case 'new_year':
       case 'NewYearTheme':
         return NewYearTheme();
+      case 'valentine':
       case 'ValentineTheme':
         return ValentineTheme();
+      case 'mid_autumn':
       case 'MidAutumnTheme':
         return MidAutumnTheme();
+      case 'halloween':
       case 'HalloweenTheme':
         return HalloweenTheme();
       default:

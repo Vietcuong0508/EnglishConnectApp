@@ -77,7 +77,10 @@ class WordVisualHelper {
     }
 
     // Deterministic pleasant visual badge for any custom user word
-    final hash = key.codeUnits.fold<int>(0, (acc, c) => acc * 31 + c);
+    final hash = key.codeUnits.fold<int>(
+      0,
+      (acc, c) => (acc * 31 + c) & 0x7fffffff,
+    );
     const fallbacks = [
       WordVisual(
         symbol: '✨',

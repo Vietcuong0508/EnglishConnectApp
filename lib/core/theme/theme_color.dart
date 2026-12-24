@@ -2,6 +2,8 @@ import 'package:english_connect/core/enums/holiday_effect_mode.dart';
 import 'package:flutter/material.dart';
 
 abstract class ThemeColors {
+  /// Stable storage identifier safe under dart2js minification & `--obfuscate`.
+  String get id;
   String get name;
   String get emoji => '🎨';
   bool get isHoliday => false;
@@ -14,11 +16,17 @@ abstract class ThemeColors {
   Color get shadowColor;
   Color get cardColor;
 
+  /// Accessible foreground color (dark [textColor] or crisp white) on [surface].
+  Color onSurfaceColor(Color surface) =>
+      surface.computeLuminance() > 0.42 ? textColor : Colors.white;
+
   RadialGradient get backgroundGradient;
 }
 
 // 🌊 1. Blue Fresh Theme
 class BlueFreshTheme extends ThemeColors {
+  @override
+  String get id => "blue_fresh";
   @override
   String get name => "Blue Fresh";
   @override
@@ -53,6 +61,8 @@ class BlueFreshTheme extends ThemeColors {
 // 🍋 2. Lemon Peach Theme
 class LemonPeachTheme extends ThemeColors {
   @override
+  String get id => "lemon_peach";
+  @override
   String get name => "Lemon Peach";
   @override
   String get emoji => "🍋";
@@ -85,6 +95,8 @@ class LemonPeachTheme extends ThemeColors {
 
 // 🌺 3. Coral Breeze Theme
 class CoralBreezeTheme extends ThemeColors {
+  @override
+  String get id => "coral_breeze";
   @override
   String get name => "Coral Breeze";
   @override
@@ -119,6 +131,8 @@ class CoralBreezeTheme extends ThemeColors {
 // 🍬 4. Candy Soft Theme
 class CandySoftTheme extends ThemeColors {
   @override
+  String get id => "candy_soft";
+  @override
   String get name => "Candy Soft";
   @override
   String get emoji => "🍬";
@@ -152,6 +166,8 @@ class CandySoftTheme extends ThemeColors {
 // 🍃 5. Nature Calm Theme
 class NatureCalmTheme extends ThemeColors {
   @override
+  String get id => "nature_calm";
+  @override
   String get name => "Nature Calm";
   @override
   String get emoji => "🍃";
@@ -184,6 +200,8 @@ class NatureCalmTheme extends ThemeColors {
 
 // 🎄 6. Christmas Noel Theme
 class ChristmasTheme extends ThemeColors {
+  @override
+  String get id => "christmas";
   @override
   String get name => "Noel Giáng Sinh";
   @override
@@ -223,6 +241,8 @@ class ChristmasTheme extends ThemeColors {
 // 🌸 7. Lunar New Year (Tết) Theme
 class LunarNewYearTheme extends ThemeColors {
   @override
+  String get id => "lunar_new_year";
+  @override
   String get name => "Tết Nguyên Đán";
   @override
   String get emoji => "🌸";
@@ -260,6 +280,8 @@ class LunarNewYearTheme extends ThemeColors {
 
 // 🎆 8. New Year Gala Theme
 class NewYearTheme extends ThemeColors {
+  @override
+  String get id => "new_year";
   @override
   String get name => "Pháo Hoa Năm Mới";
   @override
@@ -299,6 +321,8 @@ class NewYearTheme extends ThemeColors {
 // 💖 9. Valentine Rose Theme
 class ValentineTheme extends ThemeColors {
   @override
+  String get id => "valentine";
+  @override
   String get name => "Valentine Ngọt Ngào";
   @override
   String get emoji => "💖";
@@ -337,6 +361,8 @@ class ValentineTheme extends ThemeColors {
 // 🏮 10. Mid-Autumn Moon Theme
 class MidAutumnTheme extends ThemeColors {
   @override
+  String get id => "mid_autumn";
+  @override
   String get name => "Đêm Trăng Trung Thu";
   @override
   String get emoji => "🏮";
@@ -374,6 +400,8 @@ class MidAutumnTheme extends ThemeColors {
 
 // 🎃 11. Halloween Night Theme
 class HalloweenTheme extends ThemeColors {
+  @override
+  String get id => "halloween";
   @override
   String get name => "Đêm Hội Halloween";
   @override

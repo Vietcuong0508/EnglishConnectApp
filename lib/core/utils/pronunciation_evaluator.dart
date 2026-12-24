@@ -38,8 +38,12 @@ PronunciationResult evaluateSpokenAnswer(
       .split(' ')
       .where((t) => t.isNotEmpty)
       .toList();
+  final targetTokens = cleanTarget
+      .split(' ')
+      .where((t) => t.isNotEmpty)
+      .toList();
 
-  // Exact full match or exact word presence inside a natural sentence ("it is an apple")
+  // Exact full match or exact word/phrase presence inside a natural sentence ("it is an apple" / "it is ice cream")
   if (cleanTranscript == cleanTarget || tokens.contains(cleanTarget)) {
     return PronunciationResult(
       scorePercent: 100,
@@ -47,6 +51,20 @@ PronunciationResult evaluateSpokenAnswer(
       normalizedSpoken: cleanTranscript,
       bestMatchedToken: cleanTarget,
     );
+  }
+
+  if (targetTokens.length > 1 && tokens.length >= targetTokens.length) {
+    for (int i = 0; i <= tokens.length - targetTokens.length; i++) {
+      final ngram = tokens.sublist(i, i + targetTokens.length).join(' ');
+      if (ngram == cleanTarget) {
+        return PronunciationResult(
+          scorePercent: 100,
+          passed: true,
+          normalizedSpoken: cleanTranscript,
+          bestMatchedToken: ngram,
+        );
+      }
+    }
   }
 
   // Compare target against each spoken token (and full transcript) to get best match
@@ -58,6 +76,18 @@ PronunciationResult evaluateSpokenAnswer(
     if (s > bestScore) {
       bestScore = s;
       bestToken = token;
+    }
+  }
+
+  // Check multi-word n-grams when the target itself contains multiple words (e.g. "ice cream")
+  if (targetTokens.length > 1 && tokens.length >= targetTokens.length) {
+    for (int i = 0; i <= tokens.length - targetTokens.length; i++) {
+      final ngram = tokens.sublist(i, i + targetTokens.length).join(' ');
+      final s = _similarityPercent(ngram, cleanTarget);
+      if (s > bestScore) {
+        bestScore = s;
+        bestToken = ngram;
+      }
     }
   }
 

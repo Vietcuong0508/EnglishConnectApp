@@ -12,9 +12,13 @@ const UPSTREAM_TIMEOUT_MS = 10000;
 
 const app = express();
 app.disable("x-powered-by");
+// Trust the single Google Front End proxy hop so req.ip cannot be spoofed
+// via client-supplied leftmost X-Forwarded-For values.
+app.set("trust proxy", 1);
 
 // Parse allowed origins from env (comma-separated).
-// Mobile clients do not send an Origin header and remain allowed.
+// Mobile clients do not send an Origin header and remain allowed;
+// browser requests fail closed unless their Origin is explicitly allowlisted.
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
     .split(",")
     .map((o) => o.trim())
@@ -26,7 +30,7 @@ app.use(
         if (!origin) {
           return callback(null, true);
         }
-        if (allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        if (allowedOrigins.length > 0 && allowedOrigins.includes(origin)) {
           return callback(null, true);
         }
         return callback(null, false);
@@ -47,15 +51,11 @@ app.use((req, res, next) => {
 const rateLimitStore = new Map();
 
 /**
- * Extracts a client identifier for rate limiting.
+ * Extracts a client identifier for rate limiting using Express's proxy-aware req.ip.
  * @param {object} req Express request object.
  * @return {string} Client IP string.
  */
 function getClientIp(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  if (typeof forwarded === "string" && forwarded.length > 0) {
-    return forwarded.split(",")[0].trim();
-  }
   return req.ip || "unknown";
 }
 
@@ -110,6 +110,13 @@ function isValidApiToken(provided, expected) {
 
 app.get("/translate", async (req, res) => {
   try {
+    // Enforce rate limiting BEFORE token verification to block key brute-forcing.
+    const clientIp = getClientIp(req);
+    if (!checkRateLimit(clientIp)) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({error: "rate_limit_exceeded"});
+    }
+
     // Optional API token guard if configured on the server.
     const requiredToken = process.env.TRANSLATE_API_TOKEN;
     if (requiredToken) {
@@ -117,12 +124,6 @@ app.get("/translate", async (req, res) => {
       if (!isValidApiToken(providedToken, requiredToken)) {
         return res.status(401).json({error: "unauthorized"});
       }
-    }
-
-    const clientIp = getClientIp(req);
-    if (!checkRateLimit(clientIp)) {
-      res.setHeader("Retry-After", "60");
-      return res.status(429).json({error: "rate_limit_exceeded"});
     }
 
     const googleKey = process.env.GOOGLE_KEY;

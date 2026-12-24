@@ -169,7 +169,8 @@ class BackgroundMusicService extends ChangeNotifier {
   }
 
   AudioPlayer? _player;
-  bool _configured = false;
+  Future<AudioPlayer>? _playerInitFuture;
+  int _syncGen = 0;
   bool _isPlaying = false;
   bool _appPaused = false;
   bool _voiceRecordingActive = false;
@@ -185,13 +186,15 @@ class BackgroundMusicService extends ChangeNotifier {
     for (final track in tracks) {
       if (track.id == id) return track;
     }
+    for (final track in tracks) {
+      if (track.id == 'sunny') return track;
+    }
     return tracks.first;
   }
 
-  Future<AudioPlayer> _ensurePlayer() async {
-    final player = _player ??= AudioPlayer(playerId: 'english_connect_bgm');
-    if (!_configured) {
-      _configured = true;
+  Future<AudioPlayer> _ensurePlayer() {
+    return _playerInitFuture ??= () async {
+      final player = _player ??= AudioPlayer(playerId: 'english_connect_bgm');
       try {
         await player.setReleaseMode(ReleaseMode.loop);
         await player.setAudioContext(
@@ -212,12 +215,13 @@ class BackgroundMusicService extends ChangeNotifier {
       } catch (e) {
         debugPrint('BGM AudioContext init skipped: $e');
       }
-    }
-    return player;
+      return player;
+    }();
   }
 
   /// Synchronizes playback with [GameSettingsService], lifecycle, and mic state.
   Future<void> syncWithSettings({bool forceRestart = false}) async {
+    final int gen = ++_syncGen;
     final settings = GameSettingsService.instance;
     final shouldPlay =
         settings.musicEnabled && !_appPaused && !_voiceRecordingActive;
@@ -228,6 +232,7 @@ class BackgroundMusicService extends ChangeNotifier {
           await _player?.pause();
         } catch (_) {}
       }
+      if (gen != _syncGen) return;
       if (_isPlaying) {
         _isPlaying = false;
         notifyListeners();
@@ -238,19 +243,35 @@ class BackgroundMusicService extends ChangeNotifier {
     final target = currentTrack;
     try {
       final player = await _ensurePlayer();
+      if (gen != _syncGen) return;
       await player.setVolume(settings.musicVolume);
+      if (gen != _syncGen) return;
       if (forceRestart || _loadedTrackId != target.id) {
         await player.stop();
+        if (gen != _syncGen) return;
         await player.play(AssetSource(target.assetPath));
+        if (gen != _syncGen) {
+          // A pause/disable superseded this play() while in flight.
+          if (!GameSettingsService.instance.musicEnabled ||
+              _appPaused ||
+              _voiceRecordingActive) {
+            try {
+              await player.pause();
+            } catch (_) {}
+          }
+          return;
+        }
         _loadedTrackId = target.id;
       } else if (!_isPlaying) {
         await player.resume();
+        if (gen != _syncGen) return;
       }
       if (!_isPlaying) {
         _isPlaying = true;
         notifyListeners();
       }
     } catch (e) {
+      if (gen != _syncGen) return;
       // On Web before the first user gesture, browsers may reject autoplay;
       // [ensurePlayingOnUserInteraction] will smoothly retry on the first tap.
       _isPlaying = false;

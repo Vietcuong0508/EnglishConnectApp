@@ -246,33 +246,42 @@ class PlayerStatsService extends ChangeNotifier {
     ),
   ];
 
+  static int _nonNeg(int? v, {int fallback = 0}) =>
+      (v ?? fallback).clamp(0, 99999999);
+
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      _playerName = prefs.getString(_nameKey) ?? 'Player';
+      final rawName = (prefs.getString(_nameKey) ?? 'Player').trim();
+      _playerName =
+          rawName.isEmpty
+              ? 'Player'
+              : (rawName.length > maxPlayerNameLength
+                  ? rawName.substring(0, maxPlayerNameLength)
+                  : rawName);
       _avatarIndex = (prefs.getInt(_avatarKey) ?? 0).clamp(
         0,
         availableAvatars.length - 1,
       );
-      _totalXp = prefs.getInt(_xpKey) ?? 0;
-      _wordsSolved = prefs.getInt(_solvedKey) ?? 0;
-      _totalAttempts = prefs.getInt(_attemptsKey) ?? 0;
-      _correctAttempts = prefs.getInt(_correctKey) ?? 0;
-      _currentStreak = prefs.getInt(_streakKey) ?? 0;
-      _bestStreak = prefs.getInt(_bestStreakKey) ?? 0;
-      _gamesCompleted = prefs.getInt(_gamesCompletedKey) ?? 0;
-      _customTopicsCreated = prefs.getInt(_customTopicsKey) ?? 0;
-      _customWordsCreated = prefs.getInt(_customWordsKey) ?? 0;
-      _bestBlitzScore = prefs.getInt(_bestBlitzScoreKey) ?? 0;
+      _totalXp = _nonNeg(prefs.getInt(_xpKey));
+      _wordsSolved = _nonNeg(prefs.getInt(_solvedKey));
+      _totalAttempts = _nonNeg(prefs.getInt(_attemptsKey));
+      _correctAttempts = _nonNeg(prefs.getInt(_correctKey));
+      _currentStreak = _nonNeg(prefs.getInt(_streakKey));
+      _bestStreak = _nonNeg(prefs.getInt(_bestStreakKey));
+      _gamesCompleted = _nonNeg(prefs.getInt(_gamesCompletedKey));
+      _customTopicsCreated = _nonNeg(prefs.getInt(_customTopicsKey));
+      _customWordsCreated = _nonNeg(prefs.getInt(_customWordsKey));
+      _bestBlitzScore = _nonNeg(prefs.getInt(_bestBlitzScoreKey));
       _dailyCompletedDate = prefs.getString(_dailyCompletedDateKey) ?? '';
-      _dailyStreak = prefs.getInt(_dailyStreakKey) ?? 0;
-      _pkTrophies = prefs.getInt(_pkTrophiesKey) ?? 100;
-      _pkWins = prefs.getInt(_pkWinsKey) ?? 0;
-      _pkLosses = prefs.getInt(_pkLossesKey) ?? 0;
-      _bestMatchScore = prefs.getInt(_bestMatchScoreKey) ?? 0;
-      _wordsSpokenCount = prefs.getInt(_wordsSpokenKey) ?? 0;
-      _bossClears = prefs.getInt(_bossClearsKey) ?? 0;
-      _bestBossStage = prefs.getInt(_bestBossStageKey) ?? 0;
+      _dailyStreak = _nonNeg(prefs.getInt(_dailyStreakKey));
+      _pkTrophies = _nonNeg(prefs.getInt(_pkTrophiesKey), fallback: 100);
+      _pkWins = _nonNeg(prefs.getInt(_pkWinsKey));
+      _pkLosses = _nonNeg(prefs.getInt(_pkLossesKey));
+      _bestMatchScore = _nonNeg(prefs.getInt(_bestMatchScoreKey));
+      _wordsSpokenCount = _nonNeg(prefs.getInt(_wordsSpokenKey));
+      _bossClears = _nonNeg(prefs.getInt(_bossClearsKey));
+      _bestBossStage = _nonNeg(prefs.getInt(_bestBossStageKey));
       _masteredWords = (prefs.getStringList(_masteredKey) ?? const []).toSet();
       notifyListeners();
     } catch (e) {
@@ -434,12 +443,14 @@ class PlayerStatsService extends ChangeNotifier {
     }
 
     _pkTrophies = (_pkTrophies + trophyDelta).clamp(0, 99999);
-    _totalXp += (xp * MonetizationService.instance.proXpBonusMultiplier).round();
+    final totalXpGain =
+        (xp * MonetizationService.instance.proXpBonusMultiplier).round();
+    _totalXp += totalXpGain;
     await MonetizationService.instance.addCoins(coins);
 
     notifyListeners();
     await _persist();
-    return (trophyDelta: trophyDelta, coinReward: coins, xpReward: xp);
+    return (trophyDelta: trophyDelta, coinReward: coins, xpReward: totalXpGain);
   }
 
   Future<int> recordDailyChallengeCompleted(String word) async {

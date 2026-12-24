@@ -244,7 +244,7 @@ class WordLookupService {
     http.Client client,
   ) async {
     final baseUri = Uri.tryParse(baseUrl);
-    if (baseUri == null || baseUri.scheme != 'https') {
+    if (baseUri == null || baseUri.scheme != 'https' || baseUri.host.isEmpty) {
       return null;
     }
 
@@ -252,7 +252,7 @@ class WordLookupService {
       queryParameters: {...baseUri.queryParameters, 'q': text},
     );
     final headers = <String, String>{};
-    if (_translateApiToken.isNotEmpty) {
+    if (_translateApiToken.isNotEmpty && baseUrl == _customTranslateBaseUrl) {
       headers['X-Api-Key'] = _translateApiToken;
     }
 
@@ -279,9 +279,10 @@ class WordLookupService {
     if (cached != null) return cached;
 
     try {
-      final uri = Uri.https(
-        _dictionaryHost,
-        '/api/v2/entries/en/${Uri.encodeComponent(trimmed)}',
+      final uri = Uri(
+        scheme: 'https',
+        host: _dictionaryHost,
+        pathSegments: ['api', 'v2', 'entries', 'en', trimmed],
       );
       final httpClient = client ?? _client;
       final res = await httpClient
@@ -290,7 +291,7 @@ class WordLookupService {
 
       if (res.statusCode != 200) return null;
 
-      final decoded = jsonDecode(res.body);
+      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
       if (decoded is! List || decoded.isEmpty) return null;
 
       final entry = decoded.first;

@@ -54,8 +54,10 @@ WordModel? selectDailyWord(DateTime date, List<WordModel> pool) {
   if (eligible.isEmpty) return null;
 
   final daySeed = date.year * 10000 + date.month * 100 + date.day;
-  final index = (daySeed * 2654435761) % eligible.length;
-  return eligible[index.abs()];
+  // Keep intermediate product well below JS Number.MAX_SAFE_INTEGER (2^53 - 1)
+  // so Flutter Web and native Android/iOS pick the exact same Daily Wordle word.
+  final hash = (daySeed * 48271) % 2147483647;
+  return eligible[hash.abs() % eligible.length];
 }
 
 String formatDateKey(DateTime date) {

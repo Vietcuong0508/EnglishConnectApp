@@ -17,10 +17,17 @@ class LocalTopicStorage {
       final decoded = jsonDecode(localJson);
       if (decoded is! List) return [];
 
-      return decoded
-          .whereType<Map<String, dynamic>>()
-          .map(TopicModel.fromJson)
-          .toList();
+      final topics = <TopicModel>[];
+      for (final item in decoded) {
+        if (item is Map) {
+          try {
+            topics.add(TopicModel.fromJson(Map<String, dynamic>.from(item)));
+          } catch (e) {
+            debugPrint('Skipping corrupt web topic entry: $e');
+          }
+        }
+      }
+      return topics;
     } catch (e) {
       debugPrint('Error reading web local topics: $e');
       return [];
@@ -28,8 +35,12 @@ class LocalTopicStorage {
   }
 
   static Future<void> saveTopics(List<TopicModel> topics) async {
-    final prefs = await SharedPreferences.getInstance();
-    final jsonString = jsonEncode(topics.map((e) => e.toJson()).toList());
-    await prefs.setString(_storageKey, jsonString);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final jsonString = jsonEncode(topics.map((e) => e.toJson()).toList());
+      await prefs.setString(_storageKey, jsonString);
+    } catch (e) {
+      debugPrint('Error saving web local topics: $e');
+    }
   }
 }

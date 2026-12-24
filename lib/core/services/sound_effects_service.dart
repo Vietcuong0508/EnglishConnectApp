@@ -10,16 +10,38 @@ class SoundEffectsService {
   static final SoundEffectsService instance = SoundEffectsService._internal();
 
   AudioPlayer? _player;
+  Future<AudioPlayer>? _playerInitFuture;
 
-  AudioPlayer _ensurePlayer() {
-    return _player ??= AudioPlayer(playerId: 'english_connect_sfx');
+  Future<AudioPlayer> _ensurePlayer() {
+    return _playerInitFuture ??= () async {
+      final player = _player ??= AudioPlayer(playerId: 'english_connect_sfx');
+      try {
+        await player.setPlayerMode(PlayerMode.lowLatency);
+        await player.setAudioContext(
+          AudioContext(
+            android: const AudioContextAndroid(
+              isSpeakerphoneOn: false,
+              stayAwake: false,
+              contentType: AndroidContentType.sonification,
+              usageType: AndroidUsageType.game,
+              audioFocus: AndroidAudioFocus.none,
+            ),
+            iOS: AudioContextIOS(
+              category: AVAudioSessionCategory.ambient,
+              options: const {AVAudioSessionOptions.mixWithOthers},
+            ),
+          ),
+        );
+      } catch (_) {}
+      return player;
+    }();
   }
 
   Future<void> playFeedback({required bool correct, bool lightWrong = false}) async {
     final settings = GameSettingsService.instance;
     if (settings.soundEnabled) {
       try {
-        final player = _ensurePlayer();
+        final player = await _ensurePlayer();
         await player.stop();
         await player.play(
           AssetSource(correct ? 'sounds/correct.mp3' : 'sounds/wrong.mp3'),

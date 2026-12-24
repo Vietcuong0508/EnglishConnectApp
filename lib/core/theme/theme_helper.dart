@@ -25,8 +25,8 @@ ThemeData createThemeFrom(ThemeColors theme, {bool liquidGlass = true}) {
     iconTheme: IconThemeData(color: theme.iconColor, size: 24),
     textTheme: TextTheme(bodyMedium: TextStyle(color: theme.textColor)),
     appBarTheme: AppBarTheme(
-      backgroundColor: liquidGlass ? Colors.transparent : theme.primaryColor,
-      foregroundColor: liquidGlass ? theme.textColor : theme.buttonColor,
+      backgroundColor: Colors.transparent,
+      foregroundColor: theme.textColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: 56,
@@ -88,6 +88,7 @@ ThemeData createThemeFrom(ThemeColors theme, {bool liquidGlass = true}) {
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: theme.primaryColor,
+      foregroundColor: theme.onSurfaceColor(theme.primaryColor),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
@@ -98,7 +99,7 @@ ThemeData createThemeFrom(ThemeColors theme, {bool liquidGlass = true}) {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: theme.primaryColor,
-        foregroundColor: theme.buttonColor,
+        foregroundColor: theme.onSurfaceColor(theme.primaryColor),
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         shape: RoundedRectangleBorder(
