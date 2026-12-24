@@ -933,5 +933,57 @@ void main() {
       );
       expect(jitter, const [GridCell(3, 3)]);
     });
+
+    test('WordSearchGenerator supports 8-direction reversed placements, 10x10 boards & decoy fillers', () async {
+      expect(WordSearchLevel.easy.gridSize, 8);
+      expect(WordSearchLevel.medium.gridSize, 9);
+      expect(WordSearchLevel.hard.gridSize, 10);
+      expect(WordSearchLevel.hard.maxHints, 1);
+      expect(WordSearchLevel.hard.hideLetterCount, isTrue);
+      expect(WordSearchLevel.medium.allowReverse, isTrue);
+
+      final pool = await RandomWordService().getWordPool();
+      var sawReversed = false;
+      var decoyTargetLetterCount = 0;
+
+      for (int seed = 1; seed <= 8; seed++) {
+        final puzzle = WordSearchGenerator.generate(
+          pool,
+          size: WordSearchLevel.hard.gridSize,
+          maxWords: WordSearchLevel.hard.wordCount,
+          allowReverse: true,
+          preferHardDirections: true,
+          decoyRatio: WordSearchLevel.hard.decoyRatio,
+          random: Random(seed),
+        );
+        expect(puzzle.size, 10);
+        expect(puzzle.grid.length, 10);
+        expect(puzzle.placedWords.length, 7);
+
+        final occupied = <GridCell>{};
+        final firstLetters = <String>{};
+        for (final pw in puzzle.placedWords) {
+          firstLetters.add(pw.normalized[0]);
+          occupied.addAll(pw.cells);
+          final spelled = pw.cells.map((c) => puzzle.grid[c.row][c.col]).join();
+          expect(spelled, pw.normalized);
+          final dr = pw.cells.last.row - pw.cells.first.row;
+          final dc = pw.cells.last.col - pw.cells.first.col;
+          if (dr < 0 || dc < 0) sawReversed = true;
+        }
+
+        for (int r = 0; r < puzzle.size; r++) {
+          for (int c = 0; c < puzzle.size; c++) {
+            if (!occupied.contains(GridCell(r, c)) &&
+                firstLetters.contains(puzzle.grid[r][c])) {
+              decoyTargetLetterCount++;
+            }
+          }
+        }
+      }
+
+      expect(sawReversed, isTrue, reason: 'Hard/Medium boards must include reversed word directions');
+      expect(decoyTargetLetterCount, greaterThan(40), reason: 'Decoy fillers should scatter target starting letters across empty cells');
+    });
   });
 }

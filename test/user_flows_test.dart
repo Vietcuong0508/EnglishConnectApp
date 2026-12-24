@@ -734,6 +734,118 @@ void main() {
       },
     );
 
+    testWidgets(
+      'WordSearchScreen Hard mode enforces 10x10 reversed word drag, limited hint quota & hides letter counts',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        // Deterministic 10x10 board with a reversed right-to-left word "TIGER"
+        // placed at (2,7) -> (2,3) and a reversed upward word "LION" at (8,1) -> (5,1)
+        final grid = List.generate(10, (_) => List.filled(10, 'M'));
+        final tiger = 'TIGER';
+        for (int i = 0; i < tiger.length; i++) {
+          grid[2][7 - i] = tiger[i];
+        }
+        final lion = 'LION';
+        for (int i = 0; i < lion.length; i++) {
+          grid[8 - i][1] = lion[i];
+        }
+
+        final puzzle = WordSearchPuzzle(
+          size: 10,
+          grid: grid,
+          placedWords: [
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 20,
+                word: 'Tiger',
+                pronunciation: '/ˈtaɪɡər/',
+                meaning: 'Con hổ',
+              ),
+              normalized: 'TIGER',
+              cells: const [
+                GridCell(2, 7),
+                GridCell(2, 6),
+                GridCell(2, 5),
+                GridCell(2, 4),
+                GridCell(2, 3),
+              ],
+            ),
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 21,
+                word: 'Lion',
+                pronunciation: '/ˈlaɪən/',
+                meaning: 'Sư tử',
+              ),
+              normalized: 'LION',
+              cells: const [
+                GridCell(8, 1),
+                GridCell(7, 1),
+                GridCell(6, 1),
+                GridCell(5, 1),
+              ],
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: WordSearchScreen(
+              initialPuzzle: puzzle,
+              initialLevel: WordSearchLevel.hard,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Hard mode hides exact letter counts on unfound clue cards
+        expect(find.text('5 letters'), findsNothing);
+        expect(find.text('4 letters'), findsNothing);
+        expect(find.text('Con hổ'), findsOneWidget);
+
+        // Hard mode starts with 1 hint; tapping it consumes the quota to 0
+        expect(find.text('1'), findsWidgets);
+        await tester.tap(find.byKey(WordSearchScreen.hintButtonKey));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(find.text('0'), findsWidgets);
+
+        // Drag reversed right-to-left across 10x10 grid to find TIGER
+        final rect = tester.getRect(find.byKey(WordSearchScreen.boardKey));
+        const inset = 8.0;
+        final cellSize = (rect.width - inset * 2) / 10.0;
+        Offset centerOf(int r, int c) => Offset(
+          rect.left + inset + (c + 0.5) * cellSize,
+          rect.top + inset + (r + 0.5) * cellSize,
+        );
+
+        final g1 = await tester.startGesture(centerOf(2, 7));
+        await tester.pump();
+        await g1.moveTo(centerOf(2, 5));
+        await tester.pump();
+        await g1.moveTo(centerOf(2, 3));
+        await tester.pump();
+        await g1.up();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.text('Tiger ✓'), findsOneWidget);
+
+        // Drag reversed bottom-to-top to find LION and complete the 10x10 board
+        final g2 = await tester.startGesture(centerOf(8, 1));
+        await tester.pump();
+        await g2.moveTo(centerOf(6, 1));
+        await tester.pump();
+        await g2.moveTo(centerOf(5, 1));
+        await tester.pump();
+        await g2.up();
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.text('🔍🏆'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('SentenceBuilderScreen loads masked sentence & responds to option tap', (
       tester,
     ) async {

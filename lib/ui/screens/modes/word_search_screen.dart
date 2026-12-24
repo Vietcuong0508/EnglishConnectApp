@@ -16,12 +16,14 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:provider/provider.dart';
 
 /// Top-charting Store Word Search puzzle:
-/// Ergonomic 8x8 letter grid with eager zero-scroll-hijack drag, 8-way compass
-/// angle snapping, 2-tap start/end selection, layered highlighter capsules,
-/// live selected-word preview, and interactive visual clue hints.
+/// Progressive 8x8 / 9x9 / 10x10 grids with 8-direction reversed words,
+/// false-start decoy letters, limited hint quota, live timer & combo streak,
+/// eager zero-scroll-hijack drag, 8-way compass snapping, and highlighter capsules.
 class WordSearchScreen extends StatefulWidget {
   static const Key boardKey = ValueKey('word_search_board');
-  static const Key selectionPreviewKey = ValueKey('word_search_selection_preview');
+  static const Key selectionPreviewKey = ValueKey(
+    'word_search_selection_preview',
+  );
   static const Key hintButtonKey = ValueKey('word_search_hint_button');
 
   final String? topicName;
@@ -31,11 +33,16 @@ class WordSearchScreen extends StatefulWidget {
   @visibleForTesting
   final WordSearchPuzzle? initialPuzzle;
 
+  /// Optional initial challenge tier used for tests or deep links.
+  @visibleForTesting
+  final WordSearchLevel? initialLevel;
+
   const WordSearchScreen({
     super.key,
     this.topicName,
     this.difficulty,
     this.initialPuzzle,
+    this.initialLevel,
   });
 
   @override
@@ -45,7 +52,6 @@ class WordSearchScreen extends StatefulWidget {
 enum _SelectionFlashState { none, matched, missed }
 
 class _WordSearchScreenState extends State<WordSearchScreen> {
-  static const int _gridSize = 8;
   static const double _boardInset = 8.0; // 6px padding + 2px border
   static const double _dragSlopPx = 10.0;
   static const List<Color> _highlightPalette = [
@@ -54,14 +60,18 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     Color(0xFFF59E0B),
     Color(0xFFEC4899),
     Color(0xFF8B5CF6),
+    Color(0xFF06B6D4),
+    Color(0xFFF97316),
   ];
 
   final Random _random = Random();
   final RandomWordService _wordService = RandomWordService();
   final FlutterTts _tts = FlutterTts();
+  final ValueNotifier<int> _elapsedSeconds = ValueNotifier<int>(0);
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
 
+  late WordSearchLevel _level;
   bool _isLoading = true;
   bool _isFinished = false;
   WordSearchPuzzle? _puzzle;
@@ -74,22 +84,46 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   GridCell? _tapAnchor;
   List<GridCell> _activeSelection = [];
 
+  int _hintsRemaining = 2;
   GridCell? _hintCell;
+  Timer? _hintClearTimer;
+
   List<GridCell> _flashCells = const [];
   String _flashLabel = '';
   _SelectionFlashState _flashState = _SelectionFlashState.none;
   Timer? _feedbackTimer;
+  Timer? _clockTimer;
 
+  int _combo = 0;
+  int _bestCombo = 0;
   int _earnedXp = 0;
+
+  int get _gridSize => _puzzle?.size ?? _level.gridSize;
+
+  WordSearchLevel _resolveInitialLevel() {
+    if (widget.initialLevel != null) return widget.initialLevel!;
+    switch (widget.difficulty) {
+      case WordDifficulty.easy:
+        return WordSearchLevel.easy;
+      case WordDifficulty.hard:
+        return WordSearchLevel.hard;
+      case WordDifficulty.medium:
+      case null:
+        return WordSearchLevel.medium;
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    _level = _resolveInitialLevel();
+    _hintsRemaining = _level.maxHints;
     _leftConfetti = ConfettiController(duration: const Duration(seconds: 2));
     _rightConfetti = ConfettiController(duration: const Duration(seconds: 2));
     if (widget.initialPuzzle != null) {
       _puzzle = widget.initialPuzzle;
       _isLoading = false;
+      _startClock();
     } else {
       _startNewBoard();
     }
@@ -97,15 +131,41 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   @override
   void dispose() {
+    _clockTimer?.cancel();
     _feedbackTimer?.cancel();
+    _hintClearTimer?.cancel();
+    _elapsedSeconds.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
     super.dispose();
   }
 
+  void _startClock() {
+    _clockTimer?.cancel();
+    _elapsedSeconds.value = 0;
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || _isFinished || _isLoading) return;
+      _elapsedSeconds.value += 1;
+    });
+  }
+
+  String _formatElapsed(int totalSeconds) {
+    final mins = (totalSeconds ~/ 60).toString().padLeft(2, '0');
+    final secs = (totalSeconds % 60).toString().padLeft(2, '0');
+    return '$mins:$secs';
+  }
+
+  Future<void> _switchLevel(WordSearchLevel nextLevel) async {
+    if (_level == nextLevel && !_isFinished) return;
+    _level = nextLevel;
+    await _startNewBoard();
+  }
+
   Future<void> _startNewBoard() async {
+    _clockTimer?.cancel();
     _feedbackTimer?.cancel();
+    _hintClearTimer?.cancel();
     setState(() {
       _isLoading = true;
       _isFinished = false;
@@ -116,10 +176,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       _hasDraggedAway = false;
       _tapAnchor = null;
       _activeSelection = [];
+      _hintsRemaining = _level.maxHints;
       _hintCell = null;
       _flashCells = const [];
       _flashLabel = '';
       _flashState = _SelectionFlashState.none;
+      _combo = 0;
+      _bestCombo = 0;
       _earnedXp = 0;
     });
 
@@ -127,14 +190,17 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       topicName: widget.topicName,
       difficulty: widget.difficulty,
     );
-    if (pool.length < 8) {
+    if (pool.length < _level.wordCount + 4) {
       pool = await _wordService.getWordPool();
     }
 
     final puzzle = WordSearchGenerator.generate(
       pool,
-      size: _gridSize,
-      maxWords: 5,
+      size: _level.gridSize,
+      maxWords: _level.wordCount,
+      allowReverse: _level.allowReverse,
+      preferHardDirections: _level.preferHardDirections,
+      decoyRatio: _level.decoyRatio,
       random: _random,
     );
     if (!mounted) return;
@@ -142,6 +208,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       _puzzle = puzzle;
       _isLoading = false;
     });
+    _startClock();
   }
 
   Future<void> _speakWord(String word) async {
@@ -177,23 +244,25 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     double boardExtent, {
     bool clampToEdges = true,
   }) {
+    final size = _gridSize;
     final innerExtent = boardExtent - _boardInset * 2;
-    if (innerExtent <= 0) return null;
-    final cellExtent = innerExtent / _gridSize;
+    if (innerExtent <= 0 || size <= 0) return null;
+    final cellExtent = innerExtent / size;
     var col = ((localPos.dx - _boardInset) / cellExtent).floor();
     var row = ((localPos.dy - _boardInset) / cellExtent).floor();
     if (clampToEdges) {
-      col = col.clamp(0, _gridSize - 1);
-      row = row.clamp(0, _gridSize - 1);
-    } else if (row < 0 || row >= _gridSize || col < 0 || col >= _gridSize) {
+      col = col.clamp(0, size - 1);
+      row = row.clamp(0, size - 1);
+    } else if (row < 0 || row >= size || col < 0 || col >= size) {
       return null;
     }
     return GridCell(row, col);
   }
 
   Offset _cellCenter(GridCell cell, double boardExtent) {
+    final size = _gridSize;
     final innerExtent = boardExtent - _boardInset * 2;
-    final cellExtent = innerExtent / _gridSize;
+    final cellExtent = innerExtent / size;
     return Offset(
       _boardInset + (cell.col + 0.5) * cellExtent,
       _boardInset + (cell.row + 0.5) * cellExtent,
@@ -218,7 +287,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     _dragStart = cell;
     _hasDraggedAway = false;
 
-    // Preserve tap-anchor visual until we know whether this gesture is a drag or 2nd tap.
     if (_tapAnchor == null) {
       _triggerSelectionHaptic();
       setState(() {
@@ -243,9 +311,10 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       return;
     }
 
+    final size = _gridSize;
     final innerExtent = boardSide - _boardInset * 2;
-    if (innerExtent <= 0) return;
-    final cellExtent = innerExtent / _gridSize;
+    if (innerExtent <= 0 || size <= 0) return;
+    final cellExtent = innerExtent / size;
 
     final movedDistance = (localPos - downPos).distance;
     final currentCell = _cellFromLocal(localPos, boardSide, clampToEdges: true);
@@ -266,7 +335,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       start: start,
       dxCells: dxCells,
       dyCells: dyCells,
-      gridSize: _gridSize,
+      gridSize: size,
     );
 
     if (snapped.isNotEmpty && !_sameCellList(_activeSelection, snapped)) {
@@ -294,7 +363,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       return;
     }
 
-    // Short tap without dragging -> ergonomic 2-tap Start -> End workflow.
     _handleTapCell(start);
   }
 
@@ -304,18 +372,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       _dragStart = null;
       _pointerDownLocal = null;
       _hasDraggedAway = false;
-      if (_tapAnchor == null) {
-        _activeSelection = [];
-      } else {
-        _activeSelection = [_tapAnchor!];
-      }
+      _activeSelection = _tapAnchor == null ? [] : [_tapAnchor!];
     });
   }
 
   void _handleTapCell(GridCell cell) {
     if (_isFinished || _puzzle == null) return;
 
-    // 1st tap: set anchor cell
     if (_tapAnchor == null) {
       setState(() {
         _tapAnchor = cell;
@@ -324,7 +387,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       return;
     }
 
-    // Tapping the same anchor cell again cancels it
     if (_tapAnchor == cell) {
       _triggerSelectionHaptic();
       setState(() {
@@ -334,7 +396,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       return;
     }
 
-    // 2nd tap on aligned cell -> evaluate line immediately
     final line = WordSearchGenerator.straightLineCells(_tapAnchor!, cell);
     if (line.length >= 2) {
       setState(() {
@@ -345,7 +406,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       return;
     }
 
-    // 2nd tap on a non-aligned cell -> smoothly relocate anchor to the new cell
     _triggerSelectionHaptic();
     setState(() {
       _tapAnchor = cell;
@@ -361,24 +421,31 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     });
   }
 
-  void _triggerHintForWord([PlacedSearchWord? specific]) {
+  void _useLimitedHint() {
     final puzzle = _puzzle;
-    if (_isFinished || puzzle == null) return;
+    if (_isFinished || puzzle == null || _hintsRemaining <= 0) return;
 
-    PlacedSearchWord? target = specific;
-    if (target == null || _foundWordColors.containsKey(target.normalized)) {
-      for (final pw in puzzle.placedWords) {
-        if (!_foundWordColors.containsKey(pw.normalized)) {
-          target = pw;
-          break;
-        }
+    PlacedSearchWord? target;
+    for (final pw in puzzle.placedWords) {
+      if (!_foundWordColors.containsKey(pw.normalized)) {
+        target = pw;
+        break;
       }
     }
     if (target == null || target.cells.isEmpty) return;
 
+    _hintClearTimer?.cancel();
     _triggerSelectionHaptic();
     setState(() {
+      _hintsRemaining -= 1;
+      _combo = 0; // Using a hint resets accuracy combo
       _hintCell = target!.cells.first;
+    });
+
+    // Clear the golden hint beacon after 4 seconds so the player still scans.
+    _hintClearTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      setState(() => _hintCell = null);
     });
   }
 
@@ -424,6 +491,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
           _highlightPalette[_foundWordColors.length % _highlightPalette.length];
       final completedBoard =
           _foundWordColors.length + 1 >= puzzle.placedWords.length;
+      final nextCombo = _combo + 1;
+      final comboBonus = nextCombo >= 2 ? (nextCombo - 1) * 5 : 0;
+
+      if (completedBoard) {
+        _clockTimer?.cancel();
+        _hintClearTimer?.cancel();
+      }
 
       // Mark found/finished synchronously before async stats writes to block double-XP races.
       setState(() {
@@ -435,6 +509,9 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
             color: color,
           ),
         );
+        _combo = nextCombo;
+        if (nextCombo > _bestCombo) _bestCombo = nextCombo;
+        _earnedXp += comboBonus;
         if (_hintCell != null && matched.cells.contains(_hintCell)) {
           _hintCell = null;
         }
@@ -444,9 +521,10 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       });
 
       if (!completedBoard) {
+        final comboTag = nextCombo >= 2 ? ' · 🔥x$nextCombo' : '';
         _showSelectionFlash(
           cells,
-          '✓ ${matched.wordModel.word}',
+          '✓ ${matched.wordModel.word}$comboTag',
           _SelectionFlashState.matched,
         );
       }
@@ -467,12 +545,13 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
         await PlayerStatsService.instance.recordRoundCompleted();
         if (!mounted) return;
         setState(() {
-          _earnedXp += 30;
+          _earnedXp += _level.completionBonusXp;
         });
         _leftConfetti.play();
         _rightConfetti.play();
       }
     } else {
+      setState(() => _combo = 0);
       _showSelectionFlash(cells, forward, _SelectionFlashState.missed);
       _playFeedback(false);
     }
@@ -480,6 +559,17 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   String _selectionLetters(WordSearchPuzzle puzzle, List<GridCell> cells) {
     return cells.map((c) => puzzle.grid[c.row][c.col]).join(' ');
+  }
+
+  String _levelShortLabel(WordSearchLevel level) {
+    switch (level) {
+      case WordSearchLevel.easy:
+        return '8×8';
+      case WordSearchLevel.medium:
+        return '9×9';
+      case WordSearchLevel.hard:
+        return '10×10';
+    }
   }
 
   @override
@@ -550,7 +640,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     final isShortViewport = ui.height < 560;
     final boardSide = min(
       ui.width - ui.horizontalPadding * 2,
-      min(ui.height * (isShortViewport ? 0.56 : 0.49), 424.0),
+      min(ui.height * (isShortViewport ? 0.56 : 0.48), 424.0),
     ).clamp(268.0, 424.0);
 
     final hud = _buildHud(theme, puzzle);
@@ -559,8 +649,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     final cluesWrap = _buildCluesWrap(theme, puzzle, boardSide);
 
     if (isShortViewport) {
-      // Short landscape fallback: full page scrolls outside the board while
-      // _BoardDragGestureRecognizer still claims every touch inside the board.
       return Column(
         children: [
           Expanded(
@@ -592,9 +680,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
       );
     }
 
-    // Standard portrait/tablet/desktop layout:
-    // Board stays completely stationary (zero accidental scrolling while swiping),
-    // while the 5 visual clues scroll independently below if needed.
     return Column(
       children: [
         Expanded(
@@ -631,32 +716,101 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   Widget _buildHud(ThemeColors theme, WordSearchPuzzle puzzle) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: LiquidGlassSurface.decoration(
         context,
         theme,
         borderRadius: 16,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
-            child: Text(
-              '🔍 ${Strings.wordsFoundLabel}: ${_foundWordColors.length}/${puzzle.placedWords.length}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: theme.textColor,
-              ),
+          // Compact 8x8 / 9x9 / 10x10 difficulty selector
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: theme.textColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children:
+                  WordSearchLevel.values.map((lvl) {
+                    final selected = lvl == _level;
+                    return GestureDetector(
+                      onTap: () => _switchLevel(lvl),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              selected
+                                  ? Colors.blue.shade600
+                                  : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          _levelShortLabel(lvl),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                            color:
+                                selected
+                                    ? Colors.white
+                                    : theme.textColor.withValues(alpha: 0.72),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            '✨ +$_earnedXp XP',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: theme.iconColor,
+          const SizedBox(width: 6),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '🔍 ${_foundWordColors.length}/${puzzle.placedWords.length}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      color: theme.textColor,
+                    ),
+                  ),
+                  if (_combo >= 2) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      '🔥x$_combo',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.deepOrange.shade600,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(width: 8),
+                  ValueListenableBuilder<int>(
+                    valueListenable: _elapsedSeconds,
+                    builder: (_, sec, __) {
+                      return Text(
+                        '⏱ ${_formatElapsed(sec)}',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          color: theme.textColor.withValues(alpha: 0.8),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -672,6 +826,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     final hasActive = _activeSelection.isNotEmpty;
     final isMatchedFlash = _flashState == _SelectionFlashState.matched;
     final isMissedFlash = _flashState == _SelectionFlashState.missed;
+    final canUseHint = _hintsRemaining > 0;
 
     Color pillBg;
     Color pillBorder;
@@ -757,12 +912,15 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
           Tooltip(
             message: Strings.revealLetter,
             child: Material(
-              color: Colors.amber.shade600,
+              color:
+                  canUseHint
+                      ? Colors.amber.shade700
+                      : theme.textColor.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(18),
               child: InkWell(
                 key: WordSearchScreen.hintButtonKey,
                 borderRadius: BorderRadius.circular(18),
-                onTap: () => _triggerHintForWord(),
+                onTap: canUseHint ? _useLimitedHint : null,
                 child: Container(
                   height: 36,
                   padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -770,18 +928,24 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.lightbulb_outline_rounded,
                         size: 17,
-                        color: Colors.white,
+                        color:
+                            canUseHint
+                                ? Colors.white
+                                : theme.textColor.withValues(alpha: 0.45),
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        Strings.hints,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
+                        '$_hintsRemaining',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color:
+                              canUseHint
+                                  ? Colors.white
+                                  : theme.textColor.withValues(alpha: 0.45),
                         ),
                       ),
                     ],
@@ -800,6 +964,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
     WordSearchPuzzle puzzle,
     double boardSide,
   ) {
+    final size = puzzle.size;
     final activeSet = _activeSelection.toSet();
     final flashSet = _flashCells.toSet();
     final activeCapsuleColor =
@@ -811,6 +976,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
             : Colors.blue.shade600;
     final capsuleCells =
         _activeSelection.isNotEmpty ? _activeSelection : _flashCells;
+    final letterFontSize = (boardSide / (size * 2.28)).clamp(13.0, 22.0);
 
     return Semantics(
       label: Strings.modeWordSearchTitle,
@@ -822,100 +988,98 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                   ? SystemMouseCursors.grabbing
                   : SystemMouseCursors.grab,
           child: RawGestureDetector(
-          behavior: HitTestBehavior.opaque,
-          gestures: <Type, GestureRecognizerFactory>{
-            _BoardDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<
-              _BoardDragGestureRecognizer
-            >(() => _BoardDragGestureRecognizer(), (
-              _BoardDragGestureRecognizer instance,
-            ) {
-              instance.onStart =
-                  (localPos) => _handleBoardPointerDown(localPos, boardSide);
-              instance.onUpdate =
-                  (localPos) => _handleBoardPointerMove(localPos, boardSide);
-              instance.onEnd =
-                  (localPos) => _handleBoardPointerUp(localPos, boardSide);
-              instance.onCancel = _handleBoardPointerCancel;
-            }),
-          },
-          child: Container(
-            key: WordSearchScreen.boardKey,
-            width: boardSide,
-            height: boardSide,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: theme.cardColor.withValues(alpha: 0.96),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: theme.borderColor.withValues(alpha: 0.5),
-                width: 2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.shadowColor.withValues(alpha: 0.22),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+            behavior: HitTestBehavior.opaque,
+            gestures: <Type, GestureRecognizerFactory>{
+              _BoardDragGestureRecognizer: GestureRecognizerFactoryWithHandlers<
+                _BoardDragGestureRecognizer
+              >(() => _BoardDragGestureRecognizer(), (
+                _BoardDragGestureRecognizer instance,
+              ) {
+                instance.onStart =
+                    (localPos) => _handleBoardPointerDown(localPos, boardSide);
+                instance.onUpdate =
+                    (localPos) => _handleBoardPointerMove(localPos, boardSide);
+                instance.onEnd =
+                    (localPos) => _handleBoardPointerUp(localPos, boardSide);
+                instance.onCancel = _handleBoardPointerCancel;
+              }),
+            },
+            child: Container(
+              key: WordSearchScreen.boardKey,
+              width: boardSide,
+              height: boardSide,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: theme.cardColor.withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: theme.borderColor.withValues(alpha: 0.5),
+                  width: 2,
                 ),
-              ],
-            ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Smooth translucent highlighter capsules behind letters
-                IgnorePointer(
-                  child: CustomPaint(
-                    painter: _WordSearchHighlightPainter(
-                      gridSize: _gridSize,
-                      foundRibbons: List<_FoundWordRibbon>.unmodifiable(
-                        _foundRibbons,
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.shadowColor.withValues(alpha: 0.22),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  IgnorePointer(
+                    child: CustomPaint(
+                      painter: _WordSearchHighlightPainter(
+                        gridSize: size,
+                        foundRibbons: List<_FoundWordRibbon>.unmodifiable(
+                          _foundRibbons,
+                        ),
+                        activeCells: capsuleCells,
+                        activeColor: activeCapsuleColor,
+                        hintCell: _hintCell,
                       ),
-                      activeCells: capsuleCells,
-                      activeColor: activeCapsuleColor,
-                      hintCell: _hintCell,
                     ),
                   ),
-                ),
-                // Crisp 8x8 letters
-                Column(
-                  children: List.generate(_gridSize, (r) {
-                    return Expanded(
-                      child: Row(
-                        children: List.generate(_gridSize, (c) {
-                          final cell = GridCell(r, c);
-                          final isHighlighted =
-                              activeSet.contains(cell) ||
-                              (flashSet.contains(cell) &&
-                                  _activeSelection.isEmpty);
-                          final isAnchor = _tapAnchor == cell;
+                  Column(
+                    children: List.generate(size, (r) {
+                      return Expanded(
+                        child: Row(
+                          children: List.generate(size, (c) {
+                            final cell = GridCell(r, c);
+                            final isHighlighted =
+                                activeSet.contains(cell) ||
+                                (flashSet.contains(cell) &&
+                                    _activeSelection.isEmpty);
+                            final isAnchor = _tapAnchor == cell;
 
-                          return Expanded(
-                            child: Center(
-                              child: AnimatedScale(
-                                duration: const Duration(milliseconds: 90),
-                                scale: isHighlighted || isAnchor ? 1.14 : 1.0,
-                                child: Text(
-                                  puzzle.grid[r][c],
-                                  style: TextStyle(
-                                    fontSize: boardSide / 18.5,
-                                    fontWeight: FontWeight.w900,
-                                    color:
-                                        isHighlighted
-                                            ? Colors.white
-                                            : theme.textColor,
+                            return Expanded(
+                              child: Center(
+                                child: AnimatedScale(
+                                  duration: const Duration(milliseconds: 90),
+                                  scale: isHighlighted || isAnchor ? 1.14 : 1.0,
+                                  child: Text(
+                                    puzzle.grid[r][c],
+                                    style: TextStyle(
+                                      fontSize: letterFontSize,
+                                      fontWeight: FontWeight.w900,
+                                      color:
+                                          isHighlighted
+                                              ? Colors.white
+                                              : theme.textColor,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        }),
-                      ),
-                    );
-                  }),
-                ),
-              ],
+                            );
+                          }),
+                        ),
+                      );
+                    }),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -934,11 +1098,12 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
           puzzle.placedWords.map((pw) {
             final foundColor = _foundWordColors[pw.normalized];
             final isFound = foundColor != null;
-            final isHinted =
-                !isFound &&
-                _hintCell != null &&
-                pw.cells.isNotEmpty &&
-                pw.cells.first == _hintCell;
+            final subtitleLabel =
+                isFound
+                    ? '${pw.wordModel.word} ✓'
+                    : _level.hideLetterCount
+                    ? '???'
+                    : '${pw.normalized.length} letters';
 
             return ConstrainedBox(
               constraints: BoxConstraints(maxWidth: boardSide),
@@ -946,10 +1111,8 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
-                  onTap:
-                      isFound
-                          ? () => _speakWord(pw.wordModel.word)
-                          : () => _triggerHintForWord(pw),
+                  // Only found words are tappable (to replay TTS); unfound cards never leak spoilers.
+                  onTap: isFound ? () => _speakWord(pw.wordModel.word) : null,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
@@ -959,18 +1122,14 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                       color:
                           isFound
                               ? foundColor.withValues(alpha: 0.16)
-                              : isHinted
-                              ? Colors.amber.withValues(alpha: 0.16)
                               : theme.cardColor.withValues(alpha: 0.94),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color:
                             isFound
                                 ? foundColor
-                                : isHinted
-                                ? Colors.amber.shade700
                                 : theme.borderColor.withValues(alpha: 0.4),
-                        width: isFound || isHinted ? 2 : 1.2,
+                        width: isFound ? 2 : 1.2,
                       ),
                     ),
                     child: Row(
@@ -987,11 +1146,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                isFound
-                                    ? '${pw.wordModel.word} ✓'
-                                    : isHinted
-                                    ? '${pw.normalized[0]}••• (${pw.normalized.length})'
-                                    : '${pw.normalized.length} letters',
+                                subtitleLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -1000,8 +1155,6 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                                   color:
                                       isFound
                                           ? foundColor
-                                          : isHinted
-                                          ? Colors.amber.shade800
                                           : theme.iconColor,
                                 ),
                               ),
@@ -1017,19 +1170,14 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          isFound
-                              ? Icons.volume_up_rounded
-                              : Icons.lightbulb_outline_rounded,
-                          size: 16,
-                          color:
-                              isFound
-                                  ? foundColor
-                                  : isHinted
-                                  ? Colors.amber.shade800
-                                  : theme.textColor.withValues(alpha: 0.45),
-                        ),
+                        if (isFound) ...[
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.volume_up_rounded,
+                            size: 16,
+                            color: foundColor,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -1069,13 +1217,41 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              Text(
-                '✨ +$_earnedXp XP',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
-                  color: theme.iconColor,
-                ),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  Text(
+                    '🧩 ${_levelShortLabel(_level)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: theme.textColor,
+                    ),
+                  ),
+                  Text(
+                    '⏱ ${_formatElapsed(_elapsedSeconds.value)}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: theme.textColor,
+                    ),
+                  ),
+                  if (_bestCombo >= 2)
+                    Text(
+                      '🔥 x$_bestCombo',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Colors.deepOrange.shade600,
+                      ),
+                    ),
+                  Text(
+                    '✨ +$_earnedXp XP',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: theme.iconColor,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               Row(
@@ -1121,7 +1297,7 @@ class _FoundWordRibbon {
 }
 
 /// Paints layered translucent highlighter capsules for found words, the live
-/// active drag selection, and the amber hint halo without rebuilding 64 tiles.
+/// active drag selection, and the amber hint halo without rebuilding tiles.
 class _WordSearchHighlightPainter extends CustomPainter {
   final int gridSize;
   final List<_FoundWordRibbon> foundRibbons;
@@ -1189,7 +1365,6 @@ class _WordSearchHighlightPainter extends CustomPainter {
     final cellExtent = size.width / gridSize;
     final capsuleWidth = cellExtent * 0.74;
 
-    // 1. Found word ribbons (layered so intersections stay visible)
     for (final ribbon in foundRibbons) {
       _drawCapsule(
         canvas,
@@ -1201,7 +1376,6 @@ class _WordSearchHighlightPainter extends CustomPainter {
       );
     }
 
-    // 2. Hinted starting cell halo
     if (hintCell != null) {
       final c = _centerOf(hintCell!, cellExtent);
       final r = cellExtent * 0.42;
@@ -1220,7 +1394,6 @@ class _WordSearchHighlightPainter extends CustomPainter {
       );
     }
 
-    // 3. Live drag / flash selection capsule
     if (activeCells.isNotEmpty) {
       _drawCapsule(
         canvas,
@@ -1235,7 +1408,8 @@ class _WordSearchHighlightPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _WordSearchHighlightPainter oldDelegate) {
-    return oldDelegate.foundRibbons.length != foundRibbons.length ||
+    return oldDelegate.gridSize != gridSize ||
+        oldDelegate.foundRibbons.length != foundRibbons.length ||
         oldDelegate.activeCells != activeCells ||
         oldDelegate.activeColor != activeColor ||
         oldDelegate.hintCell != hintCell;
