@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
+import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -535,6 +536,203 @@ void main() {
       expect(find.byIcon(Icons.help_outline_rounded), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'WordSearchScreen supports vertical drag without scroll hijack, off-axis diagonal drag, 2-tap & hints on 360px phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        // Deterministic 8x8 board with:
+        // - Vertical "CAT" at (0,0)-(2,0)
+        // - Diagonal "DOG" at (0,2)-(2,4)
+        // - Horizontal "SUN" at (5,1)-(5,3)
+        final grid = List.generate(8, (_) => List.filled(8, 'X'));
+        grid[0][0] = 'C';
+        grid[1][0] = 'A';
+        grid[2][0] = 'T';
+        grid[0][2] = 'D';
+        grid[1][3] = 'O';
+        grid[2][4] = 'G';
+        grid[5][1] = 'S';
+        grid[5][2] = 'U';
+        grid[5][3] = 'N';
+
+        final testPuzzle = WordSearchPuzzle(
+          size: 8,
+          grid: grid,
+          placedWords: [
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 1,
+                word: 'Cat',
+                pronunciation: '/kæt/',
+                meaning: 'Con mèo',
+              ),
+              normalized: 'CAT',
+              cells: const [GridCell(0, 0), GridCell(1, 0), GridCell(2, 0)],
+            ),
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 2,
+                word: 'Dog',
+                pronunciation: '/dɒɡ/',
+                meaning: 'Con chó',
+              ),
+              normalized: 'DOG',
+              cells: const [GridCell(0, 2), GridCell(1, 3), GridCell(2, 4)],
+            ),
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 3,
+                word: 'Sun',
+                pronunciation: '/sʌn/',
+                meaning: 'Mặt trời',
+              ),
+              normalized: 'SUN',
+              cells: const [GridCell(5, 1), GridCell(5, 2), GridCell(5, 3)],
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(home: WordSearchScreen(initialPuzzle: testPuzzle)),
+        );
+        await tester.pumpAndSettle();
+
+        final boardFinder = find.byKey(WordSearchScreen.boardKey);
+        expect(boardFinder, findsOneWidget);
+        final rect = tester.getRect(boardFinder);
+        const inset = 8.0;
+        final cellSize = (rect.width - inset * 2) / 8.0;
+        Offset centerOf(int r, int c) => Offset(
+          rect.left + inset + (c + 0.5) * cellSize,
+          rect.top + inset + (r + 0.5) * cellSize,
+        );
+
+        // 1. Vertical drag downward must select & find CAT without scrolling away
+        final g1 = await tester.startGesture(centerOf(0, 0));
+        await tester.pump();
+        await g1.moveTo(centerOf(1, 0));
+        await tester.pump();
+        await g1.moveTo(centerOf(2, 0));
+        await tester.pump();
+        // Live selection preview shows "C A T" while dragging
+        expect(find.byKey(WordSearchScreen.selectionPreviewKey), findsOneWidget);
+        await g1.up();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.text('Cat ✓'), findsOneWidget);
+
+        // 2. Slightly off-axis diagonal drag must still snap & find DOG
+        final g2 = await tester.startGesture(centerOf(0, 2));
+        await tester.pump();
+        await g2.moveTo(centerOf(1, 3) + Offset(cellSize * 0.25, 0));
+        await tester.pump();
+        await g2.moveTo(centerOf(2, 4) + Offset(0, -cellSize * 0.35));
+        await tester.pump();
+        await g2.up();
+        await tester.pump(const Duration(milliseconds: 120));
+        expect(find.text('Dog ✓'), findsOneWidget);
+
+        // 3. Hint button highlights a remaining word's first cell cleanly
+        await tester.tap(find.byKey(WordSearchScreen.hintButtonKey));
+        await tester.pump(const Duration(milliseconds: 100));
+
+        // 4. Two-tap start -> end selects & completes SUN
+        await tester.tapAt(centerOf(5, 1));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.tapAt(centerOf(5, 3));
+        await tester.pump(const Duration(milliseconds: 350));
+
+        // All 3 words found -> transitions to summary cleanly
+        expect(find.text('🔍🏆'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'WordSearchScreen vertical drag still wins over ListView scroll on short 640x480 landscape viewport',
+      (tester) async {
+        tester.view.physicalSize = const Size(640, 480);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final grid = List.generate(8, (_) => List.filled(8, 'Q'));
+        grid[0][4] = 'B';
+        grid[1][4] = 'I';
+        grid[2][4] = 'R';
+        grid[3][4] = 'D';
+        grid[6][0] = 'F';
+        grid[6][1] = 'O';
+        grid[6][2] = 'X';
+
+        final puzzle = WordSearchPuzzle(
+          size: 8,
+          grid: grid,
+          placedWords: [
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 10,
+                word: 'Bird',
+                pronunciation: '/bɜːrd/',
+                meaning: 'Con chim',
+              ),
+              normalized: 'BIRD',
+              cells: const [
+                GridCell(0, 4),
+                GridCell(1, 4),
+                GridCell(2, 4),
+                GridCell(3, 4),
+              ],
+            ),
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 11,
+                word: 'Fox',
+                pronunciation: '/fɒks/',
+                meaning: 'Con cáo',
+              ),
+              normalized: 'FOX',
+              cells: const [GridCell(6, 0), GridCell(6, 1), GridCell(6, 2)],
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: WordSearchScreen(initialPuzzle: puzzle),
+            surfaceSize: const Size(640, 480),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Confirm ListView fallback is active on short landscape viewport
+        expect(find.byType(ListView), findsOneWidget);
+
+        final rect = tester.getRect(find.byKey(WordSearchScreen.boardKey));
+        const inset = 8.0;
+        final cellSize = (rect.width - inset * 2) / 8.0;
+        Offset centerOf(int r, int c) => Offset(
+          rect.left + inset + (c + 0.5) * cellSize,
+          rect.top + inset + (r + 0.5) * cellSize,
+        );
+
+        final g = await tester.startGesture(centerOf(0, 4));
+        await tester.pump();
+        await g.moveTo(centerOf(1, 4));
+        await tester.pump();
+        await g.moveTo(centerOf(2, 4));
+        await tester.pump();
+        await g.moveTo(centerOf(3, 4));
+        await tester.pump();
+        await g.up();
+        await tester.pump(const Duration(milliseconds: 120));
+
+        expect(find.text('Bird ✓'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('SentenceBuilderScreen loads masked sentence & responds to option tap', (
       tester,

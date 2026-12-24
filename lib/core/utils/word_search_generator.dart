@@ -197,4 +197,51 @@ class WordSearchGenerator {
       (i) => GridCell(start.row + stepR * i, start.col + stepC * i),
     );
   }
+
+  /// Projects a continuous drag vector ([dxCells], [dyCells]) in cell units
+  /// from [start] onto the nearest of the 8 compass rays (0°, 45°, 90°, ...),
+  /// clamping cleanly to `[0, gridSize - 1]` so slightly off-axis or past-edge
+  /// swipes still select the intended word effortlessly.
+  static List<GridCell> snappedLineCells({
+    required GridCell start,
+    required double dxCells,
+    required double dyCells,
+    required int gridSize,
+  }) {
+    if (gridSize <= 0) return const [];
+    final distance = sqrt(dxCells * dxCells + dyCells * dyCells);
+    if (distance < 0.35) return [start];
+
+    const compassDirs = <List<int>>[
+      [0, 1], // 0°   right
+      [1, 1], // 45°  down-right
+      [1, 0], // 90°  down
+      [1, -1], // 135° down-left
+      [0, -1], // 180° left
+      [-1, -1], // 225° up-left
+      [-1, 0], // 270° up
+      [-1, 1], // 315° up-right
+    ];
+
+    final angle = atan2(dyCells, dxCells);
+    final rawSector = (angle / (pi / 4)).round();
+    final sector = ((rawSector % 8) + 8) % 8;
+    final dir = compassDirs[sector];
+    final dr = dir[0];
+    final dc = dir[1];
+
+    // Scalar projection in discrete grid steps along (dr, dc).
+    final projectedSteps =
+        ((dxCells * dc + dyCells * dr) / (dc * dc + dr * dr)).round();
+    if (projectedSteps <= 0) return [start];
+
+    final cells = <GridCell>[start];
+    for (int step = 1; step <= projectedSteps; step++) {
+      final r = start.row + dr * step;
+      final c = start.col + dc * step;
+      if (r < 0 || r >= gridSize || c < 0 || c >= gridSize) break;
+      cells.add(GridCell(r, c));
+    }
+    return cells;
+  }
 }

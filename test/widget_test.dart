@@ -865,5 +865,73 @@ void main() {
         expect(themeData.appBarTheme.foregroundColor, t.textColor);
       }
     });
+
+    test('WordSearchGenerator.snappedLineCells snaps off-axis diagonal, horizontal, vertical & out-of-bounds drags', () {
+      // Off-axis diagonal drag (dx=4.0, dy=3.3 -> ~39.5° snaps to 45° diagonal)
+      final diag = WordSearchGenerator.snappedLineCells(
+        start: const GridCell(0, 0),
+        dxCells: 4.0,
+        dyCells: 3.3,
+        gridSize: 8,
+      );
+      expect(diag, const [
+        GridCell(0, 0),
+        GridCell(1, 1),
+        GridCell(2, 2),
+        GridCell(3, 3),
+        GridCell(4, 4),
+      ]);
+
+      // Drifted horizontal drag (dx=4.0, dy=0.6 -> ~8.5° snaps to 0° horizontal)
+      final horiz = WordSearchGenerator.snappedLineCells(
+        start: const GridCell(2, 1),
+        dxCells: 4.0,
+        dyCells: 0.6,
+        gridSize: 8,
+      );
+      expect(horiz, const [
+        GridCell(2, 1),
+        GridCell(2, 2),
+        GridCell(2, 3),
+        GridCell(2, 4),
+        GridCell(2, 5),
+      ]);
+
+      // Drifted vertical drag (dx=-0.4, dy=3.1 -> snaps to 90° vertical)
+      final vert = WordSearchGenerator.snappedLineCells(
+        start: const GridCell(0, 3),
+        dxCells: -0.4,
+        dyCells: 3.1,
+        gridSize: 8,
+      );
+      expect(vert, const [
+        GridCell(0, 3),
+        GridCell(1, 3),
+        GridCell(2, 3),
+        GridCell(3, 3),
+      ]);
+
+      // Dragging past right edge clamps cleanly at col 7
+      final clamped = WordSearchGenerator.snappedLineCells(
+        start: const GridCell(0, 5),
+        dxCells: 6.0,
+        dyCells: 0.0,
+        gridSize: 8,
+      );
+      expect(clamped, const [
+        GridCell(0, 5),
+        GridCell(0, 6),
+        GridCell(0, 7),
+      ]);
+
+      // Tiny jitter stays on starting cell
+      final jitter = WordSearchGenerator.snappedLineCells(
+        start: const GridCell(3, 3),
+        dxCells: 0.15,
+        dyCells: -0.1,
+        gridSize: 8,
+      );
+      expect(jitter, const [GridCell(3, 3)]);
+    });
   });
 }
