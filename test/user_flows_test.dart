@@ -21,7 +21,6 @@ Widget _buildTestApp({
     child: MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: themeManager),
-        ChangeNotifierProvider.value(value: DataShared.instance),
         ChangeNotifierProvider.value(value: GameSettingsService.instance),
         ChangeNotifierProvider.value(value: PlayerStatsService.instance),
         ChangeNotifierProvider.value(value: MonetizationService.instance),
@@ -1083,7 +1082,56 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'SmoothSheetShell preserves child State across overlay dismissal without remounting',
+      (tester) async {
+        int mountCount = 0;
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Scaffold(
+              body: SmoothSheetShell(
+                emoji: '✨',
+                title: 'State Test',
+                builder: (_) => _MountCountingChild(onInit: () => mountCount++),
+              ),
+            ),
+          ),
+        );
+
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pump(const Duration(milliseconds: 280));
+
+        expect(find.text('MOUNTED_ONCE'), findsOneWidget);
+        expect(mountCount, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
+}
+
+class _MountCountingChild extends StatefulWidget {
+  final VoidCallback onInit;
+  const _MountCountingChild({required this.onInit});
+
+  @override
+  State<_MountCountingChild> createState() => _MountCountingChildState();
+}
+
+class _MountCountingChildState extends State<_MountCountingChild> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onInit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(height: 120, child: Center(child: Text('MOUNTED_ONCE')));
+  }
 }
 
 class _DelayedTestScreen extends StatefulWidget {

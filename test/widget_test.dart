@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
@@ -702,12 +703,167 @@ void main() {
         expect(track.isAiComposed, isTrue);
       }
 
-      // Persists and reloads holiday theme via SharedPreferences
+      // Persists and reloads holiday theme via SharedPreferences using stable IDs
       final tm = ThemeManager();
       await tm.setTheme(LunarNewYearTheme());
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('selected_theme'), 'lunar_new_year');
       final reloaded = ThemeManager();
       await reloaded.loadThemeFromPrefs();
       expect(reloaded.currentTheme, isA<LunarNewYearTheme>());
+
+      // Legacy class-name migration still loads cleanly
+      await prefs.setString('selected_theme', 'ChristmasTheme');
+      final legacyReloaded = ThemeManager();
+      await legacyReloaded.loadThemeFromPrefs();
+      expect(legacyReloaded.currentTheme, isA<ChristmasTheme>());
+    });
+  });
+
+  group('v1.2.4 Security, Persistence & Logic Regression Tests', () {
+    test('WordLookupService.fetchPronunciation encodes multi-word path segments once without double-%2520', () async {
+      WordLookupService.instance.clearCache();
+      Uri? capturedUri;
+      final mockClient = MockClient((request) async {
+        capturedUri = request.url;
+        return http.Response(
+          jsonEncode([
+            {
+              'phonetic': '/ˈaɪs ˌkriːm/',
+              'phonetics': [
+                {'text': '/ˈaɪs ˌkriːm/'},
+              ],
+            },
+          ]),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      final ipa = await WordLookupService.instance.fetchPronunciation(
+        'ice cream',
+        client: mockClient,
+      );
+      expect(ipa, '/ˈaɪs ˌkriːm/');
+      expect(capturedUri?.path, '/api/v2/entries/en/ice%20cream');
+      expect(capturedUri.toString().contains('%2520'), isFalse);
+    });
+
+    test('selectDailyWord uses JS-safe integer arithmetic (matches identical index across VM & Web)', () {
+      final pool = List.generate(
+        396,
+        (i) => WordModel(id: i, word: 'Word${i.toString().padLeft(2, '0')}a', pronunciation: '', meaning: 'M$i'),
+      );
+      final date = DateTime(2026, 12, 25);
+      final expectedHash = (20261225 * 48271) % 2147483647;
+      expect(20261225 * 48271, lessThan(9007199254740991)); // < JS MAX_SAFE_INTEGER
+      final picked = selectDailyWord(date, pool);
+      expect(picked, isNotNull);
+      expect(picked!.id, expectedHash % pool.length);
+    });
+
+    test('WordSearchGenerator includes 3-7 letter words instead of starving short/medium vocabulary', () async {
+      final pool = await RandomWordService().getWordPool();
+      var shortOrMediumCount = 0;
+      for (int seed = 0; seed < 10; seed++) {
+        final puzzle = WordSearchGenerator.generate(
+          pool,
+          size: 8,
+          maxWords: 5,
+          random: Random(seed),
+        );
+        expect(puzzle.placedWords.length, 5);
+        for (final pw in puzzle.placedWords) {
+          if (pw.normalized.length <= 7) shortOrMediumCount++;
+        }
+      }
+      expect(shortOrMediumCount, greaterThan(15));
+    });
+
+    test('evaluateSpokenAnswer matches multi-word custom targets inside full sentences', () {
+      final result = evaluateSpokenAnswer('It is called ice cream!', 'ice cream');
+      expect(result.passed, isTrue);
+      expect(result.scorePercent, 100);
+    });
+
+    test('WordVisualHelper.forWord handles very long strings (>250 chars) without hash overflow', () {
+      final visual = WordVisualHelper.forWord('x' * 300);
+      expect(visual.symbol.isNotEmpty, isTrue);
+    });
+
+    test('TopicModel.fromJson skips corrupt word entries and rejects malformed topics safely', () {
+      final topic = TopicModel.fromJson({
+        'id': 42,
+        'name': 'Custom Set',
+        'description': 'Valid description',
+        'listWord': [
+          {'id': 1, 'word': 'Coffee', 'pronunciation': '/ˈkɒf.i/', 'meaning': 'Cà phê'},
+          {'id': 2, 'word': null, 'meaning': 'Broken entry'},
+          'corrupt-string-entry',
+        ],
+      });
+      expect(topic.id, '42');
+      expect(topic.listWord?.length, 1);
+      expect(topic.listWord!.first.word, 'Coffee');
+      expect(() => TopicModel.fromJson({'id': '1', 'name': ''}), throwsFormatException);
+    });
+
+    test('TopicViewModel.addTopic rejects built-in topic name collisions', () async {
+      final vm = TopicViewModel();
+      await expectLater(
+        () => vm.addTopic('Animals', 'Trying to shadow built-in'),
+        throwsArgumentError,
+      );
+      vm.dispose();
+    });
+
+    test('MonetizationService clamps negative prefs, rejects unknown SKUs, and blocks duplicate PRO bonus', () async {
+      SharedPreferences.setMockInitialValues({
+        'econ_coins': -500,
+        'econ_hint_tokens': -10,
+        'ad_rewarded_count': -99,
+      });
+      final econ = MonetizationService.instance;
+      await econ.load();
+      expect(econ.coins, 0);
+      expect(econ.hintTokens, 0);
+      expect(econ.remainingRewardedAdsToday, MonetizationService.maxDailyRewardedAds);
+
+      await econ.resetForTest();
+      expect(await econ.purchaseProduct('unknown_sku'), isFalse);
+      expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isTrue);
+      final coinsAfterFirstPro = econ.coins;
+      // Second PRO purchase must NOT re-grant +300 coins
+      expect(await econ.purchaseProduct(StoreProductIds.proLifetime), isFalse);
+      expect(econ.coins, coinsAfterFirstPro);
+    });
+
+    test('PlayerStatsService returns PRO-multiplied XP from recordPkMatchResult and clamps negative prefs', () async {
+      SharedPreferences.setMockInitialValues({
+        'stats_total_xp': -250,
+        'stats_player_name': '   ',
+      });
+      final stats = PlayerStatsService.instance;
+      await stats.load();
+      expect(stats.totalXp, 0);
+      expect(stats.level, 1);
+      expect(stats.playerName, 'Player');
+
+      await stats.resetStats();
+      final econ = MonetizationService.instance;
+      await econ.resetForTest();
+      await econ.purchaseProduct(StoreProductIds.proMonthly);
+
+      final result = await stats.recordPkMatchResult(1, rewardCoins: 50);
+      expect(result.xpReward, (45 * 1.5).round());
+      expect(stats.totalXp, result.xpReward);
+    });
+
+    test('ThemeHelper AppBar foreground stays high-contrast when Liquid Glass is OFF across all 11 themes', () {
+      for (final t in ThemeManager.allThemes) {
+        final themeData = createThemeFrom(t, liquidGlass: false);
+        expect(themeData.appBarTheme.foregroundColor, t.textColor);
+      }
     });
   });
 }
