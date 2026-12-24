@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "word": "Run",
+    "pronunciation": "/rʌn/",
+    "meaning": "Chạy",
+    "difficulty": "easy",
+    "example": "I run three kilometers every morning."
+  },
+  {
+    "id": 2,
+    "word": "Eat",
+    "pronunciation": "/iːt/",
+    "meaning": "Ăn",
+    "difficulty": "easy",
+    "example": "We eat dinner together at seven."
+  },
+  {
+    "id": 3,
+    "word": "Buy",
+    "pronunciation": "/baɪ/",
+    "meaning": "Mua",
+    "difficulty": "easy",
+    "example": "Let's buy fresh fruit at the market."
+  },
+  {
+    "id": 4,
+    "word": "Pay",
+    "pronunciation": "/peɪ/",
+    "meaning": "Thanh toán / trả tiền",
+    "difficulty": "easy",
+    "example": "You can pay easily by QR code."
+  },
+  {
+    "id": 5,
+    "word": "Fly",
+    "pronunciation": "/flaɪ/",
+    "meaning": "Bay",
+    "difficulty": "easy",
+    "example": "Birds fly south for the winter."
+  },
+  {
+    "id": 6,
+    "word": "Read",
+    "pronunciation": "/riːd/",
+    "meaning": "Đọc",
+    "difficulty": "easy",
+    "example": "She reads English stories before bed."
+  },
+  {
+    "id": 7,
+    "word": "Walk",
+    "pronunciation": "/wɔːk/",
+    "meaning": "Đi bộ",
+    "difficulty": "easy",
+    "example": "We walk to the bookstore after class."
+  },
+  {
+    "id": 8,
+    "word": "Jump",
+    "pronunciation": "/dʒʌmp/",
+    "meaning": "Nhảy lên",
+    "difficulty": "easy",
+    "example": "The athlete jumped over the bar."
+  },
+  {
+    "id": 9,
+    "word": "Swim",
+    "pronunciation": "/swɪm/",
+    "meaning": "Bơi lội",
+    "difficulty": "easy",
+    "example": "Children love to swim in summer."
+  },
+  {
+    "id": 10,
+    "word": "Help",
+    "pronunciation": "/help/",
+    "meaning": "Giúp đỡ",
+    "difficulty": "easy",
+    "example": "Good friends always help each other."
+  },
+  {
+    "id": 11,
+    "word": "Build",
+    "pronunciation": "/bɪld/",
+    "meaning": "Xây dựng",
+    "difficulty": "medium",
+    "example": "Practice helps you build strong vocabulary."
+  },
+  {
+    "id": 12,
+    "word": "Catch",
+    "pronunciation": "/kætʃ/",
+    "meaning": "Bắt lấy / đuổi kịp",
+    "difficulty": "medium",
+    "example": "Hurry up to catch the early train."
+  },
+  {
+    "id": 13,
+    "word": "Clean",
+    "pronunciation": "/kliːn/",
+    "meaning": "Dọn dẹp / làm sạch",
+    "difficulty": "medium",
+    "example": "Please clean your desk after studying."
+  },
+  {
+    "id": 14,
+    "word": "Climb",
+    "pronunciation": "/klaɪm/",
+    "meaning": "Leo trèo",
+    "difficulty": "medium",
+    "example": "They plan to climb Mount Fansipan."
+  },
+  {
+    "id": 15,
+    "word": "Dance",
+    "pronunciation": "/dæns/",
+    "meaning": "Nhảy múa",
+    "difficulty": "medium",
+    "example": "Everyone danced to the upbeat music."
+  },
+  {
+    "id": 16,
+    "word": "Drive",
+    "pronunciation": "/draɪv/",
+    "meaning": "Lái xe",
+    "difficulty": "medium",
+    "example": "Always drive carefully in heavy rain."
+  },
+  {
+    "id": 17,
+    "word": "Enjoy",
+    "pronunciation": "/ɪnˈdʒɔɪ/",
+    "meaning": "Tận hưởng / thích thú",
+    "difficulty": "medium",
+    "example": "Enjoy every small step of learning."
+  },
+  {
+    "id": 18,
+    "word": "Learn",
+    "pronunciation": "/lɜːrn/",
+    "meaning": "Học hỏi",
+    "difficulty": "medium",
+    "example": "We learn faster through fun games."
+  },
+  {
+    "id": 19,
+    "word": "Share",
+    "pronunciation": "/ʃer/",
+    "meaning": "Chia sẻ",
+    "difficulty": "medium",
+    "example": "Share your notes with your study partner."
+  },
+  {
+    "id": 20,
+    "word": "Solve",
+    "pronunciation": "/sɒlv/",
+    "meaning": "Giải quyết / giải đố",
+    "difficulty": "medium",
+    "example": "Can you solve this puzzle in ten seconds?"
+  },
+  {
+    "id": 21,
+    "word": "Achieve",
+    "pronunciation": "/əˈtʃiːv/",
+    "meaning": "Đạt được / chinh phục",
+    "difficulty": "hard",
+    "example": "Daily effort helps you achieve big goals."
+  },
+  {
+    "id": 22,
+    "word": "Adapt",
+    "pronunciation": "/əˈdæpt/",
+    "meaning": "Thích nghi",
+    "difficulty": "hard",
+    "example": "Great travelers adapt smoothly to new cultures."
+  },
+  {
+    "id": 23,
+    "word": "Analyze",
+    "pronunciation": "/ˈæn.ə.laɪz/",
+    "meaning": "Phân tích",
+    "difficulty": "hard",
+    "example": "Analyze the problem before choosing a solution."
+  },
+  {
+    "id": 24,
+    "word": "Balance",
+    "pronunciation": "/ˈbæl.əns/",
+    "meaning": "Cân bằng",
+    "difficulty": "hard",
+    "example": "Balance study time with plenty of rest."
+  },
+  {
+    "id": 25,
+    "word": "Compare",
+    "pronunciation": "/kəmˈper/",
+    "meaning": "So sánh",
+    "difficulty": "hard",
+    "example": "Compare both answers to spot the difference."
+  },
+  {
+    "id": 26,
+    "word": "Connect",
+    "pronunciation": "/kəˈnekt/",
+    "meaning": "Kết nối",
+    "difficulty": "hard",
+    "example": "Connect the letters to reveal the hidden word."
+  },
+  {
+    "id": 27,
+    "word": "Create",
+    "pronunciation": "/kriˈeɪt/",
+    "meaning": "Sáng tạo / tạo ra",
+    "difficulty": "hard",
+    "example": "Create your own topic to practice daily."
+  },
+  {
+    "id": 28,
+    "word": "Explore",
+    "pronunciation": "/ɪkˈsplɔːr/",
+    "meaning": "Khám phá",
+    "difficulty": "hard",
+    "example": "Explore new words across ten topics."
+  },
+  {
+    "id": 29,
+    "word": "Improve",
+    "pronunciation": "/ɪmˈpruːv/",
+    "meaning": "Cải thiện / nâng cao",
+    "difficulty": "hard",
+    "example": "Listening daily will improve your accent."
+  },
+  {
+    "id": 30,
+    "word": "Inspire",
+    "pronunciation": "/ɪnˈspaɪər/",
+    "meaning": "Truyền cảm hứng",
+    "difficulty": "hard",
+    "example": "Great stories inspire people to dream big."
+  }
+]

@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "word": "Red",
+    "pronunciation": "/red/",
+    "meaning": "Màu đỏ",
+    "difficulty": "easy",
+    "example": "She wore a bright red jacket."
+  },
+  {
+    "id": 2,
+    "word": "Blue",
+    "pronunciation": "/bluː/",
+    "meaning": "Màu xanh dương",
+    "difficulty": "easy",
+    "example": "The sky is clear and blue today."
+  },
+  {
+    "id": 3,
+    "word": "Pink",
+    "pronunciation": "/pɪŋk/",
+    "meaning": "Màu hồng",
+    "difficulty": "easy",
+    "example": "Pink blossoms covered the cherry trees."
+  },
+  {
+    "id": 4,
+    "word": "Gold",
+    "pronunciation": "/ɡoʊld/",
+    "meaning": "Màu vàng kim",
+    "difficulty": "easy",
+    "example": "He won a gold medal at the race."
+  },
+  {
+    "id": 5,
+    "word": "Gray",
+    "pronunciation": "/ɡreɪ/",
+    "meaning": "Màu xám",
+    "difficulty": "easy",
+    "example": "Gray clouds signaled an approaching storm."
+  },
+  {
+    "id": 6,
+    "word": "Cyan",
+    "pronunciation": "/ˈsaɪ.æn/",
+    "meaning": "Màu xanh lơ",
+    "difficulty": "easy",
+    "example": "The lagoon glowed a vivid cyan."
+  },
+  {
+    "id": 7,
+    "word": "Navy",
+    "pronunciation": "/ˈneɪ.vi/",
+    "meaning": "Xanh dương đậm",
+    "difficulty": "easy",
+    "example": "He chose a classic navy suit."
+  },
+  {
+    "id": 8,
+    "word": "Teal",
+    "pronunciation": "/tiːl/",
+    "meaning": "Xanh mòng két",
+    "difficulty": "easy",
+    "example": "They painted the accent wall teal."
+  },
+  {
+    "id": 9,
+    "word": "Jade",
+    "pronunciation": "/dʒeɪd/",
+    "meaning": "Xanh ngọc bích",
+    "difficulty": "easy",
+    "example": "The bracelet was carved from jade stone."
+  },
+  {
+    "id": 10,
+    "word": "Mint",
+    "pronunciation": "/mɪnt/",
+    "meaning": "Xanh bạc hà",
+    "difficulty": "easy",
+    "example": "Mint green looks fresh in summer."
+  },
+  {
+    "id": 11,
+    "word": "Green",
+    "pronunciation": "/ɡriːn/",
+    "meaning": "Màu xanh lá",
+    "difficulty": "medium",
+    "example": "Fresh green grass grew after the rain."
+  },
+  {
+    "id": 12,
+    "word": "White",
+    "pronunciation": "/waɪt/",
+    "meaning": "Màu trắng",
+    "difficulty": "medium",
+    "example": "Snow turned the valley pure white."
+  },
+  {
+    "id": 13,
+    "word": "Black",
+    "pronunciation": "/blæk/",
+    "meaning": "Màu đen",
+    "difficulty": "medium",
+    "example": "She sketched with a fine black pen."
+  },
+  {
+    "id": 14,
+    "word": "Brown",
+    "pronunciation": "/braʊn/",
+    "meaning": "Màu nâu",
+    "difficulty": "medium",
+    "example": "Autumn leaves turned crisp and brown."
+  },
+  {
+    "id": 15,
+    "word": "Cream",
+    "pronunciation": "/kriːm/",
+    "meaning": "Màu kem",
+    "difficulty": "medium",
+    "example": "The living room has warm cream curtains."
+  },
+  {
+    "id": 16,
+    "word": "Coral",
+    "pronunciation": "/ˈkɒr.əl/",
+    "meaning": "Màu san hô",
+    "difficulty": "medium",
+    "example": "Sunset painted the horizon soft coral."
+  },
+  {
+    "id": 17,
+    "word": "Beige",
+    "pronunciation": "/beɪʒ/",
+    "meaning": "Màu be",
+    "difficulty": "medium",
+    "example": "A beige coat matches almost every outfit."
+  },
+  {
+    "id": 18,
+    "word": "Ivory",
+    "pronunciation": "/ˈaɪ.vər.i/",
+    "meaning": "Màu trắng ngà",
+    "difficulty": "medium",
+    "example": "The invitation was printed on ivory paper."
+  },
+  {
+    "id": 19,
+    "word": "Amber",
+    "pronunciation": "/ˈæm.bər/",
+    "meaning": "Màu hổ phách",
+    "difficulty": "medium",
+    "example": "Streetlights cast an amber glow at dusk."
+  },
+  {
+    "id": 20,
+    "word": "Silver",
+    "pronunciation": "/ˈsɪl.vər/",
+    "meaning": "Màu bạc",
+    "difficulty": "medium",
+    "example": "Moonlight reflected off the silver lake."
+  },
+  {
+    "id": 21,
+    "word": "Yellow",
+    "pronunciation": "/ˈjel.oʊ/",
+    "meaning": "Màu vàng",
+    "difficulty": "hard",
+    "example": "Sunflowers bloomed in radiant yellow."
+  },
+  {
+    "id": 22,
+    "word": "Orange",
+    "pronunciation": "/ˈɒr.ɪndʒ/",
+    "meaning": "Màu cam",
+    "difficulty": "hard",
+    "example": "Autumn pumpkins glow bright orange."
+  },
+  {
+    "id": 23,
+    "word": "Purple",
+    "pronunciation": "/ˈpɜːr.pəl/",
+    "meaning": "Màu tím",
+    "difficulty": "hard",
+    "example": "Lavender fields stretched in deep purple."
+  },
+  {
+    "id": 24,
+    "word": "Violet",
+    "pronunciation": "/ˈvaɪə.lət/",
+    "meaning": "Màu tím hoa cà",
+    "difficulty": "hard",
+    "example": "The evening sky faded into violet."
+  },
+  {
+    "id": 25,
+    "word": "Maroon",
+    "pronunciation": "/məˈruːn/",
+    "meaning": "Màu đỏ sẫm",
+    "difficulty": "hard",
+    "example": "The university scarf is maroon and white."
+  },
+  {
+    "id": 26,
+    "word": "Indigo",
+    "pronunciation": "/ˈɪn.dɪ.ɡoʊ/",
+    "meaning": "Màu chàm",
+    "difficulty": "hard",
+    "example": "Traditional denim is dyed with indigo."
+  },
+  {
+    "id": 27,
+    "word": "Crimson",
+    "pronunciation": "/ˈkrɪm.zən/",
+    "meaning": "Màu đỏ thẫm",
+    "difficulty": "hard",
+    "example": "Her cheeks flushed crimson in the cold."
+  },
+  {
+    "id": 28,
+    "word": "Scarlet",
+    "pronunciation": "/ˈskɑːr.lət/",
+    "meaning": "Màu đỏ tươi",
+    "difficulty": "hard",
+    "example": "A scarlet ribbon tied the gift box."
+  },
+  {
+    "id": 29,
+    "word": "Emerald",
+    "pronunciation": "/ˈem.ər.əld/",
+    "meaning": "Xanh ngọc lục bảo",
+    "difficulty": "hard",
+    "example": "The hills looked emerald after the monsoon."
+  },
+  {
+    "id": 30,
+    "word": "Turquoise",
+    "pronunciation": "/ˈtɜːr.kwɔɪz/",
+    "meaning": "Màu xanh ngọc lam",
+    "difficulty": "hard",
+    "example": "We swam in crystal-clear turquoise water."
+  }
+]

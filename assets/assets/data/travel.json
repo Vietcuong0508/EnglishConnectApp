@@ -1,0 +1,242 @@
+[
+  {
+    "id": 1,
+    "word": "Map",
+    "pronunciation": "/mæp/",
+    "meaning": "Bản đồ",
+    "difficulty": "easy",
+    "example": "Check the map before starting the hike."
+  },
+  {
+    "id": 2,
+    "word": "Zoo",
+    "pronunciation": "/zuː/",
+    "meaning": "Sở thú",
+    "difficulty": "easy",
+    "example": "The children spent Sunday at the zoo."
+  },
+  {
+    "id": 3,
+    "word": "Gym",
+    "pronunciation": "/dʒɪm/",
+    "meaning": "Phòng tập thể dục",
+    "difficulty": "easy",
+    "example": "Our hotel has a modern gym."
+  },
+  {
+    "id": 4,
+    "word": "Mall",
+    "pronunciation": "/mɔːl/",
+    "meaning": "Trung tâm thương mại",
+    "difficulty": "easy",
+    "example": "We met for lunch at the shopping mall."
+  },
+  {
+    "id": 5,
+    "word": "Park",
+    "pronunciation": "/pɑːrk/",
+    "meaning": "Công viên",
+    "difficulty": "easy",
+    "example": "Locals jog around the park every morning."
+  },
+  {
+    "id": 6,
+    "word": "Port",
+    "pronunciation": "/pɔːrt/",
+    "meaning": "Cảng biển",
+    "difficulty": "easy",
+    "example": "Fishing boats returned to the busy port."
+  },
+  {
+    "id": 7,
+    "word": "Road",
+    "pronunciation": "/roʊd/",
+    "meaning": "Con đường",
+    "difficulty": "easy",
+    "example": "The coastal road offers breathtaking views."
+  },
+  {
+    "id": 8,
+    "word": "Town",
+    "pronunciation": "/taʊn/",
+    "meaning": "Thị trấn",
+    "difficulty": "easy",
+    "example": "Hoi An is a charming ancient town."
+  },
+  {
+    "id": 9,
+    "word": "City",
+    "pronunciation": "/ˈsɪt.i/",
+    "meaning": "Thành phố",
+    "difficulty": "easy",
+    "example": "The city skyline lights up at night."
+  },
+  {
+    "id": 10,
+    "word": "Lake",
+    "pronunciation": "/leɪk/",
+    "meaning": "Hồ nước",
+    "difficulty": "easy",
+    "example": "Hoan Kiem Lake sits in the heart of Hanoi."
+  },
+  {
+    "id": 11,
+    "word": "Hotel",
+    "pronunciation": "/hoʊˈtel/",
+    "meaning": "Khách sạn",
+    "difficulty": "medium",
+    "example": "We booked a quiet hotel near the beach."
+  },
+  {
+    "id": 12,
+    "word": "Beach",
+    "pronunciation": "/biːtʃ/",
+    "meaning": "Bãi biển",
+    "difficulty": "medium",
+    "example": "Golden sand stretched along the beach."
+  },
+  {
+    "id": 13,
+    "word": "Tower",
+    "pronunciation": "/ˈtaʊ.ər/",
+    "meaning": "Tòa tháp",
+    "difficulty": "medium",
+    "example": "Tourists climbed the historic bell tower."
+  },
+  {
+    "id": 14,
+    "word": "Coast",
+    "pronunciation": "/koʊst/",
+    "meaning": "Bờ biển",
+    "difficulty": "medium",
+    "example": "Small villages dot the southern coast."
+  },
+  {
+    "id": 15,
+    "word": "Plaza",
+    "pronunciation": "/ˈplɑː.zə/",
+    "meaning": "Quảng trường",
+    "difficulty": "medium",
+    "example": "Street musicians performed in the plaza."
+  },
+  {
+    "id": 16,
+    "word": "Trail",
+    "pronunciation": "/treɪl/",
+    "meaning": "Đường mòn leo núi",
+    "difficulty": "medium",
+    "example": "Follow the marked mountain trail carefully."
+  },
+  {
+    "id": 17,
+    "word": "Cabin",
+    "pronunciation": "/ˈkæb.ɪn/",
+    "meaning": "Nhà gỗ nhỏ",
+    "difficulty": "medium",
+    "example": "We stayed in a cozy pinewood cabin."
+  },
+  {
+    "id": 18,
+    "word": "Guide",
+    "pronunciation": "/ɡaɪd/",
+    "meaning": "Hướng dẫn viên",
+    "difficulty": "medium",
+    "example": "Our local guide shared fascinating legends."
+  },
+  {
+    "id": 19,
+    "word": "Ticket",
+    "pronunciation": "/ˈtɪk.ɪt/",
+    "meaning": "Vé tàu / máy bay",
+    "difficulty": "medium",
+    "example": "Keep your boarding ticket handy."
+  },
+  {
+    "id": 20,
+    "word": "Island",
+    "pronunciation": "/ˈaɪ.lənd/",
+    "meaning": "Hòn đảo",
+    "difficulty": "medium",
+    "example": "Phu Quoc is a tropical pearl island."
+  },
+  {
+    "id": 21,
+    "word": "Airport",
+    "pronunciation": "/ˈer.pɔːrt/",
+    "meaning": "Sân bay",
+    "difficulty": "hard",
+    "example": "Arrive at the airport two hours early."
+  },
+  {
+    "id": 22,
+    "word": "Station",
+    "pronunciation": "/ˈsteɪ.ʃən/",
+    "meaning": "Nhà ga",
+    "difficulty": "hard",
+    "example": "The central train station was bustling."
+  },
+  {
+    "id": 23,
+    "word": "Harbour",
+    "pronunciation": "/ˈhɑːr.bər/",
+    "meaning": "Bến cảng",
+    "difficulty": "hard",
+    "example": "Lanterns glowed along the harbour."
+  },
+  {
+    "id": 24,
+    "word": "Stadium",
+    "pronunciation": "/ˈsteɪ.di.əm/",
+    "meaning": "Sân vận động",
+    "difficulty": "hard",
+    "example": "Fans cheered loudly inside the stadium."
+  },
+  {
+    "id": 25,
+    "word": "Museum",
+    "pronunciation": "/mjuːˈziː.əm/",
+    "meaning": "Bảo tàng",
+    "difficulty": "hard",
+    "example": "The museum displays centuries-old ceramics."
+  },
+  {
+    "id": 26,
+    "word": "Embassy",
+    "pronunciation": "/ˈem.bə.si/",
+    "meaning": "Đại sứ quán",
+    "difficulty": "hard",
+    "example": "Contact your embassy if you lose documents."
+  },
+  {
+    "id": 27,
+    "word": "Compass",
+    "pronunciation": "/ˈkʌm.pəs/",
+    "meaning": "La bàn",
+    "difficulty": "hard",
+    "example": "A compass always points toward magnetic north."
+  },
+  {
+    "id": 28,
+    "word": "Passport",
+    "pronunciation": "/ˈpæs.pɔːrt/",
+    "meaning": "Hộ chiếu",
+    "difficulty": "hard",
+    "example": "Make sure your passport is valid for six months."
+  },
+  {
+    "id": 29,
+    "word": "Luggage",
+    "pronunciation": "/ˈlʌɡ.ɪdʒ/",
+    "meaning": "Hành lý",
+    "difficulty": "hard",
+    "example": "Pack light luggage for easier transit."
+  },
+  {
+    "id": 30,
+    "word": "Horizon",
+    "pronunciation": "/həˈraɪ.zən/",
+    "meaning": "Đường chân trời",
+    "difficulty": "hard",
+    "example": "The sun dipped slowly below the horizon."
+  }
+]
