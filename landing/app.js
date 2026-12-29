@@ -22,18 +22,18 @@
   const I18N = {
     vi: {
       skip_to_content: 'Bỏ qua đến nội dung chính',
-      nav_modes: '10 Chế độ',
+      nav_modes: '11 Chế độ',
       nav_features: 'Điểm nổi bật',
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.5',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.6',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
-        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, thử thách luyện nói “What is this called?” cùng thẻ hình ảnh sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
+        'Kết hợp 11 chế độ chơi gây nghiện từ Nối chữ, Chuỗi Từ Khóa, Truy Tìm Từ đa trục đè chữ, thử thách luyện nói “What is this called?”, Đấu PK 1v1 đến Leo Tháp Boss — hướng dẫn Spotlight 11 màu riêng, 480+ từ CEFR A1–C1, Kính Lỏng Quang Học 3D & 13 nhạc AI ngày lễ.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.5)',
-      cta_download_apk_full: 'Tải APK v1.2.5 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.6)',
+      cta_download_apk_full: 'Tải APK v1.2.6 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -49,9 +49,9 @@
       mini_status_wrong: 'Chưa đúng, thử lại nhé!',
       mini_reset: 'Xóa chọn',
       modes_kicker: 'KHÁM PHÁ HỆ SINH THÁI TRÒ CHƠI',
-      modes_title: '10 chế độ chơi — không bao giờ nhàm chán',
+      modes_title: '11 chế độ chơi — không bao giờ nhàm chán',
       modes_desc:
-        'Từ nối chữ thư giãn, tìm từ 3 cấp độ (8×8–10×10), thử thách luyện nói “What is this called?” bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
+        'Từ nối chữ thư giãn, Chuỗi Từ Khóa, Truy Tìm Từ đa trục đè chữ (8×8–10×10), thử thách luyện nói “What is this called?” đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
       mode_try_cta: 'Mở bản Web chơi chế độ này →',
       pillars_kicker: 'CHĂM CHÚT TỪNG KHUNG HÌNH',
       pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
@@ -60,9 +60,9 @@
       p1_title: 'Kính Lỏng Quang Học 3D & 6 Theme Ngày Lễ',
       p1_desc:
         'Hiệu ứng Liquid Glass 7 lớp có chiều sâu 3D thật (vòm cong khúc xạ, viền vát tán sắc lăng kính, bóng đổ đa tầng) kết hợp 6 Theme màu lễ hội và màn chắn Loading 3 pha mượt mà.',
-      p2_title: 'Hướng dẫn động Spotlight & Minh họa AI sát nghĩa',
+      p2_title: 'Hướng dẫn động Spotlight 11 màu & Minh họa AI sát nghĩa',
       p2_desc:
-        'Người chơi mới được dẫn dắt từng bước bằng đèn chiếu soi trực tiếp từng nút thật, hoạt ảnh ngón tay nối chữ và bộ ảnh minh họa AI 3D sắc nét chuẩn từng từ vựng.',
+        'Mỗi chế độ chơi đều có hướng dẫn động Spotlight mang màu sắc và demo hoạt hình 60fps riêng không trùng lặp, kèm bộ ảnh minh họa AI 3D sắc nét chuẩn từng từ vựng.',
       p3_title: '480+ từ vựng CEFR A1–C1 & 16 chủ đề',
       p3_desc:
         'Kho 480 từ chuẩn nghĩa qua 16 chủ đề thiết yếu (Thiên nhiên, Nhà cửa, Trường học, Sức khỏe, Thể thao, Trang phục…), kèm phiên âm IPA, câu ví dụ thực tế và phát âm bản xứ.',
@@ -84,22 +84,24 @@
       dl_web_title: 'Bản Web trực tuyến',
       dl_web_desc:
         'Mở trực tiếp trên Safari (iPhone/iPad), Chrome (Android) hoặc máy tính mà không cần tải file cài đặt.',
-      dl_web_s1: 'Đầy đủ 10 chế độ chơi, 480+ từ CEFR & 13 bản nhạc AI ngày lễ',
+      dl_web_s1: 'Đầy đủ 11 chế độ chơi, Spotlight 11 màu riêng, 480+ từ CEFR & 13 nhạc AI',
       dl_web_s2: 'Tối ưu mở link từ Messenger, Zalo & trình duyệt di động',
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.5+13',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.6+14',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
-      dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 480 từ, 6 Theme & 13 nhạc AI offline',
+      dl_apk_s1: 'Bản phát hành ARM64 mượt mà · 11 chế độ, 480 từ & 13 nhạc AI offline',
       dl_apk_s2: 'Kính Lỏng Quang Học 7 lớp full-blur & nền động Big Ben Rive',
       dl_apk_s3: 'Phát âm giọng đọc mượt mà, lưu dữ liệu cục bộ 100%',
       dl_apk_note:
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_126:
+        'Hướng dẫn động Spotlight 11 màu riêng không trùng lặp + demo 60fps cho cả 11 chế độ, ra mắt chế độ mới Chuỗi Từ Khóa & nâng cấp Truy Tìm Từ đa trục đè chữ.',
       rel_125:
         'Chuẩn phát hành Store Giai đoạn 1: nhận diện giọng nói native Android/iOS, Chính sách quyền riêng tư, bắt lỗi toàn cục, CI/CD & nâng cấp Truy tìm từ 3 cấp độ.',
       rel_124:
@@ -111,7 +113,7 @@
       rel_121:
         'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps & kéo nối chữ mượt trên Landing.',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.5',
+      footer_apk: 'Tải APK v1.2.6',
       footer_privacy: 'Quyền riêng tư',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
@@ -119,18 +121,18 @@
     },
     en: {
       skip_to_content: 'Skip to main content',
-      nav_modes: '10 Modes',
+      nav_modes: '11 Modes',
       nav_features: 'Highlights',
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.5',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.6',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
-        'Ten handcrafted game modes — Classic Word Connect, the “What is this called?” voice challenge with vivid visual cues, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
+        'Eleven handcrafted game modes — Classic Word Connect, Keyword Chain, multi-axis overlapping Word Search, the “What is this called?” voice challenge, 1v1 PK Arena & Boss Rush — plus 11-color animated Spotlight guides, 480+ CEFR words, 3D Liquid Glass & 13 Holiday AI tracks.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.5)',
-      cta_download_apk_full: 'Download APK v1.2.5 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.6)',
+      cta_download_apk_full: 'Download APK v1.2.6 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -146,9 +148,9 @@
       mini_status_wrong: 'Not quite — try again!',
       mini_reset: 'Clear',
       modes_kicker: 'EXPLORE THE GAME SUITE',
-      modes_title: '10 distinct modes — zero repetition',
+      modes_title: '11 distinct modes — zero repetition',
       modes_desc:
-        'Switch effortlessly between relaxing word wheels, 3-tier Word Search (8×8–10×10), the “What is this called?” voice challenge, 10-stage Boss Rush, and 1v1 PK duels.',
+        'Switch effortlessly between relaxing word wheels, Keyword Chain, multi-axis overlapping Word Search (8×8–10×10), the “What is this called?” voice challenge, 10-stage Boss Rush, and 1v1 PK duels.',
       mode_try_cta: 'Play this mode on Web →',
       pillars_kicker: 'ENGINEERED FOR DELIGHT',
       pillars_title: 'Crafted like a flagship store title',
@@ -157,9 +159,9 @@
       p1_title: '3D Optical Liquid Glass & 6 Holiday Themes',
       p1_desc:
         'True 7-layer optical Liquid Glass (vibrance refraction, curved meniscus dome, prismatic beveled rims & deep elevation shadows) paired with 6 Holiday Themes and 3-phase loading curtains.',
-      p2_title: 'Animated Spotlight Tour & Meaning-Accurate AI Art',
+      p2_title: '11-Color Animated Spotlights & Meaning-Accurate AI Art',
       p2_desc:
-        'New players are guided step by step with live spotlight pointers, animated finger guides, and custom 3D studio AI flashcard illustrations matched tightly to each word.',
+        'Every single game mode features its own non-duplicate Spotlight accent/halo color with a bespoke 60fps animated demo, paired with vivid 3D studio AI flashcard art.',
       p3_title: '480+ CEFR A1–C1 Words across 16 Topics',
       p3_desc:
         'Curated vocabulary covering Nature, Home, School, Health, Sports, Clothes, Travel & more — complete with IPA, natural example sentences, and adjustable native TTS.',
@@ -181,22 +183,24 @@
       dl_web_title: 'Web Version (Browser)',
       dl_web_desc:
         'Runs directly in Safari (iOS), Chrome (Android), and desktop browsers with zero installation required.',
-      dl_web_s1: 'All 10 game modes, 480+ CEFR words & 13 Holiday AI tracks',
+      dl_web_s1: 'All 11 game modes, 11-color Spotlights, 480+ CEFR words & 13 Holiday AI tracks',
       dl_web_s2: 'Tested cleanly inside Messenger, Zalo & mobile browsers',
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.5+13',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.6+14',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
-      dl_apk_s1: 'Native ARM64 release · 480 words, 6 Holiday Themes & 13 AI tracks offline',
+      dl_apk_s1: 'Native ARM64 release · 11 modes, 480 words & 13 AI tracks offline',
       dl_apk_s2: '7-layer optical Liquid Glass full-blur & animated Big Ben Rive stage',
       dl_apk_s3: 'Fast native TTS speech & 100% local privacy-first storage',
       dl_apk_note:
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_126:
+        'Custom 11-color non-duplicate animated Spotlight guides + 60fps demos for every mode, brand-new Keyword Chain mode & multi-axis overlapping Word Search.',
       rel_125:
         'Phase 1 Store Readiness: native Android/iOS voice recognition, public & in-app Privacy Policy, global error boundary, CI/CD & 3-tier Word Search overhaul.',
       rel_124:
@@ -208,7 +212,7 @@
       rel_121:
         'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects & touch drag-connect on Landing.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.5',
+      footer_apk: 'Download APK v1.2.6',
       footer_privacy: 'Privacy',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
@@ -554,6 +558,39 @@
       caption: {
         vi: 'Nhẹ nhàng, trực quan — hoàn hảo để ôn tập nhanh 5 phút.',
         en: 'Tactile and brisk — ideal for 5-minute vocabulary refreshers.',
+      },
+    },
+    {
+      id: 'keyword_chain',
+      emoji: '🔑',
+      short: { vi: 'Chuỗi Từ Khóa', en: 'Keyword Chain' },
+      tag: { vi: 'MỚI v1.2.6', en: 'NEW v1.2.6' },
+      cefr: 'A1 – C1',
+      title: { vi: 'Chuỗi Từ Khóa (Cột Dọc Hoàng Kim)', en: 'Keyword Chain (Vertical Cipher)' },
+      desc: {
+        vi: 'Giải dải chuỗi nhiều từ vựng hàng ngang xếp lệch nhau để hé lộ từng chữ cái của cột Từ Khóa dọc màu vàng kim — có thể bấm Đoán Từ Khóa sớm để nhận thưởng lớn!',
+        en: 'Solve staggered horizontal vocabulary clues intersecting a glowing golden vertical Keyword column — guess the full Keyword early for a massive bonus!',
+      },
+      points: {
+        vi: [
+          '3 cấp độ từ 4–8 chữ cái tương ứng 4 đến 8 hàng ngang giao cắt chuẩn xác',
+          'Bàn phím QWERTY tích hợp gọn gàng kèm nút Gợi ý từng hàng',
+          'Đoán sớm cột Từ Khóa dọc ngay khi đủ dữ kiện để nhận điểm thưởng vượt cấp',
+        ],
+        en: [
+          '3 progressive tiers (4–8 letters) with staggered intersecting horizontal rows',
+          'Built-in QWERTY keyboard with instant per-row letter hint support',
+          'Early vertical Keyword guess bonus when you crack the hidden column fast',
+        ],
+      },
+      chips: [
+        { text: '🔑 Vertical Key', cls: 'accent' },
+        { text: '3 Tiers (4–8)', cls: '' },
+        { text: '⚡ Early Bonus', cls: 'teal' },
+      ],
+      caption: {
+        vi: 'Tư duy xâu chuỗi từ vựng cực cuốn — càng đoán sớm cột từ khóa càng nhiều thưởng.',
+        en: 'Strategic word-chain deduction — crack the vertical column early to win big.',
       },
     },
   ];
