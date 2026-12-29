@@ -2,6 +2,17 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.5] — 2026-12-29 (Phase 1 — Store Release Readiness)
+
+### 🚀 Store Compliance, Native Speech, Crash Reporting & CI/CD
+- **IAP & Store Policy Safety Gate (`MonetizationService` / `ShopScreen`)**: Added `MonetizationService.defaultStoreBillingEnabled = false` so real-money IAP cards are safely hidden and demo unlocks are blocked until Google Play Billing / StoreKit is attached; added Apple Guideline 3.1.1 **Restore Purchases** button (`restorePurchases()`) automatically shown once Store Billing is enabled.
+- **Native Android & iOS Voice Recognition (`speech_to_text`)**: Implemented [`speech_recognition_io.dart`](lib/core/services/speech_recognition_io.dart) with monotonic session guards for real microphone pronunciation evaluation on Android/iOS (`What is this?` mode), plus Android `RECORD_AUDIO` + `RecognitionService` query intent and iOS `NSMicrophoneUsageDescription` / `NSSpeechRecognitionUsageDescription`.
+- **Privacy Policy, Terms & iOS Privacy Manifest**: Added public bilingual [`landing/privacy.html`](landing/privacy.html) linked from the Landing Page footer, offline-capable in-app `PrivacyPolicySheet` in `SettingsScreen`, and Apple-required `ios/Runner/PrivacyInfo.xcprivacy` (`UserDefaults` `CA92.1` & `FileTimestamp` `C617.1`).
+- **Global Error Boundary & Observability (`ErrorReportingService`)**: Wired `FlutterError.onError`, `PlatformDispatcher.instance.onError`, bounded 50-entry error ring buffer, pluggable Crashlytics/Sentry `ErrorReporterAdapter`, and branded release `ErrorWidget` fallback in `main.dart`.
+- **Strict Play Store Release Signing & CI/CD**: Added `-PrequireReleaseSigning=true` fast-fail guard in `android/app/build.gradle.kts`, safe `android/key.properties.example` template, GitHub Actions CI (`.github/workflows/ci.yml`), and full production `README.md` with `.aab` signing and rollback runbooks.
+
+---
+
 ## [v1.2.4] — 2026-12-24 (Full-Stack Security Hardening, 60fps GPU/Audio Tuning, WCAG 2.2 AA & Asset Slimming)
 
 ### 🛡️ Security, Persistence & Cross-Platform Correctness
