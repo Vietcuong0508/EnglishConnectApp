@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Interactive 3-step First-Time Onboarding flow introducing new players
 /// to English Connect's 10 modes, visual & voice pronunciation learning,
@@ -105,9 +106,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final ui = ResponsiveUi.of(context);
     final langCode = _currentLangCode(context);
 
-    return PopScope(
-      canPop: widget.isReplay,
-      child: Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: PopScope(
+        canPop: widget.isReplay,
+        child: Scaffold(
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -313,6 +322,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

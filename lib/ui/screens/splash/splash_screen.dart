@@ -5,6 +5,7 @@ import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/holiday_effect_overlay.dart';
 import 'package:english_connect/ui/widgets/release_notes_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Animated launch splash screen displaying the English Connect icon and title
 /// before seamlessly replacing itself with [HomeScreen] at the root of the stack.
@@ -104,175 +105,192 @@ class _SplashScreenState extends State<SplashScreen>
     final ui = ResponsiveUi.of(context);
     final double iconSize = ui.isCompactPhone ? 116 : 136;
 
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        body: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: _goNext,
-          child: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF07245C),
-                  Color(0xFF0E4D92),
-                  Color(0xFF00B4A6),
-                ],
-                stops: [0.0, 0.52, 1.0],
-              ),
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: HolidayEffectOverlay(
-                    mode: GameSettingsService.instance.holidayEffectMode,
-                    showTopGarland: false,
-                  ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: PopScope(
+        canPop: false,
+        child: Scaffold(
+          body: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _goNext,
+            child: Container(
+              width: double.infinity,
+              height: double.infinity,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF07245C),
+                    Color(0xFF0E4D92),
+                    Color(0xFF00B4A6),
+                  ],
+                  stops: [0.0, 0.52, 1.0],
                 ),
-                SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: ui.horizontalPadding + 8,
-                      vertical: 24,
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    child: HolidayEffectOverlay(
+                      mode: GameSettingsService.instance.holidayEffectMode,
+                      showTopGarland: false,
                     ),
-                child: Column(
-                  children: [
-                    const Spacer(flex: 3),
-                    FadeTransition(
-                      opacity: _contentFade,
-                      child: ScaleTransition(
-                        scale: _logoScale,
-                        child: Container(
-                          width: iconSize,
-                          height: iconSize,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF041230)
-                                    .withValues(alpha: 0.45),
-                                blurRadius: 32,
-                                offset: const Offset(0, 14),
-                              ),
-                              BoxShadow(
-                                color: const Color(0xFFFFD54F)
-                                    .withValues(alpha: 0.22),
-                                blurRadius: 24,
-                                spreadRadius: 1,
-                              ),
-                            ],
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.30),
-                              width: 2.5,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(25.5),
-                            child: Image.asset(
-                              'assets/icons/app_icon.png',
-                              width: iconSize,
-                              height: iconSize,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: const Color(0xFF0E4D92),
-                                alignment: Alignment.center,
-                                child: const Icon(
-                                  Icons.school_rounded,
-                                  color: Colors.white,
-                                  size: 56,
-                                ),
-                              ),
-                            ),
-                          ),
+                  ),
+                  SafeArea(
+                    child: SizedBox.expand(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ui.horizontalPadding + 8,
+                          vertical: 24,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    FadeTransition(
-                      opacity: _contentFade,
-                      child: SlideTransition(
-                        position: _textSlide,
                         child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text(
-                              Strings.appName,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: ui.isCompactPhone ? 28 : 32,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.5,
-                                shadows: const [
-                                  Shadow(
-                                    color: Color(0x45000000),
-                                    blurRadius: 10,
-                                    offset: Offset(0, 3),
+                            const Spacer(flex: 3),
+                            FadeTransition(
+                              opacity: _contentFade,
+                              child: ScaleTransition(
+                                scale: _logoScale,
+                                child: Container(
+                                  width: iconSize,
+                                  height: iconSize,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(28),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF041230)
+                                            .withValues(alpha: 0.45),
+                                        blurRadius: 32,
+                                        offset: const Offset(0, 14),
+                                      ),
+                                      BoxShadow(
+                                        color: const Color(0xFFFFD54F)
+                                            .withValues(alpha: 0.22),
+                                        blurRadius: 24,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                    border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.30),
+                                      width: 2.5,
+                                    ),
                                   ),
-                                ],
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(25.5),
+                                    child: Image.asset(
+                                      'assets/icons/app_icon.png',
+                                      width: iconSize,
+                                      height: iconSize,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        color: const Color(0xFF0E4D92),
+                                        alignment: Alignment.center,
+                                        child: const Icon(
+                                          Icons.school_rounded,
+                                          color: Colors.white,
+                                          size: 56,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 300),
-                              child: Text(
-                                Strings.welcomeSubtitle,
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                  fontSize: 14,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w500,
+                            const SizedBox(height: 24),
+                            FadeTransition(
+                              opacity: _contentFade,
+                              child: SlideTransition(
+                                position: _textSlide,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      Strings.appName,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: ui.isCompactPhone ? 28 : 32,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.5,
+                                        shadows: const [
+                                          Shadow(
+                                            color: Color(0x45000000),
+                                            blurRadius: 10,
+                                            offset: Offset(0, 3),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    ConstrainedBox(
+                                      constraints:
+                                          const BoxConstraints(maxWidth: 300),
+                                      child: Text(
+                                        Strings.welcomeSubtitle,
+                                        textAlign: TextAlign.center,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.88),
+                                          fontSize: 14,
+                                          height: 1.35,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                            SizedBox(
+                              width: 184,
+                              child: AnimatedBuilder(
+                                animation: _controller,
+                                builder: (context, _) {
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.circular(999),
+                                    child: LinearProgressIndicator(
+                                      value: _controller.value.clamp(0.08, 1.0),
+                                      minHeight: 6,
+                                      backgroundColor: Colors.white.withValues(
+                                        alpha: 0.22,
+                                      ),
+                                      valueColor:
+                                          const AlwaysStoppedAnimation<Color>(
+                                        Color(0xFFFFD54F),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const Spacer(flex: 3),
+                            Text(
+                              ReleaseNotesSheet.currentVersion,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.65),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.8,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 32),
-                    SizedBox(
-                      width: 184,
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) {
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(999),
-                            child: LinearProgressIndicator(
-                              value: _controller.value.clamp(0.08, 1.0),
-                              minHeight: 6,
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.22,
-                              ),
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                Color(0xFFFFD54F),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const Spacer(flex: 3),
-                    Text(
-                      ReleaseNotesSheet.currentVersion,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.65),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

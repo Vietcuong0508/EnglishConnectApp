@@ -1,6 +1,7 @@
 // theme_helper.dart
 import 'package:english_connect/core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Builds a responsive, ergonomic Material theme with guaranteed >= 48dp touch
 /// targets across phones, tablets, and desktop screens, supporting both
@@ -27,6 +28,11 @@ ThemeData createThemeFrom(ThemeColors theme, {bool liquidGlass = true}) {
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       foregroundColor: theme.textColor,
+      systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
       elevation: 0,
       scrolledUnderElevation: 0,
       toolbarHeight: 56,

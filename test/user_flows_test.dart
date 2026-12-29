@@ -201,6 +201,95 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'SplashScreen centers logo, title, progress bar & version across phone and desktop and sets light status bar',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        for (final size in const [Size(1280, 800), Size(412, 915)]) {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1.0;
+
+          await tester.pumpWidget(
+            _buildTestApp(
+              surfaceSize: size,
+              home: const SplashScreen(
+                displayDuration: Duration(milliseconds: 1450),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 500));
+
+          final expectedCenterX = size.width / 2;
+          final titleCenterX = tester.getCenter(find.text(Strings.appName)).dx;
+          final progressCenterX =
+              tester.getCenter(find.byType(LinearProgressIndicator)).dx;
+          final versionCenterX =
+              tester.getCenter(find.text(ReleaseNotesSheet.currentVersion)).dx;
+
+          expect(
+            (titleCenterX - expectedCenterX).abs(),
+            lessThanOrEqualTo(1.0),
+            reason: 'Splash title must be horizontally centered at $size',
+          );
+          expect(
+            (progressCenterX - expectedCenterX).abs(),
+            lessThanOrEqualTo(1.0),
+            reason: 'Splash progress bar must be horizontally centered at $size',
+          );
+          expect(
+            (versionCenterX - expectedCenterX).abs(),
+            lessThanOrEqualTo(1.0),
+            reason: 'Splash version must be horizontally centered at $size',
+          );
+
+          final splashRegions =
+              tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+            find.descendant(
+              of: find.byType(SplashScreen),
+              matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+            ),
+          );
+          expect(
+            splashRegions.any(
+              (r) => r.value.statusBarIconBrightness == Brightness.light,
+            ),
+            isTrue,
+            reason: 'SplashScreen must set light status bar icons on dark gradient',
+          );
+
+          // Dispose timers cleanly before switching viewport
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+        }
+
+        // OnboardingScreen also uses the dark navy gradient and needs light status bar icons.
+        tester.view.physicalSize = const Size(412, 915);
+        tester.view.devicePixelRatio = 1.0;
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(412, 915),
+            home: const OnboardingScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final onboardingRegions =
+            tester.widgetList<AnnotatedRegion<SystemUiOverlayStyle>>(
+          find.descendant(
+            of: find.byType(OnboardingScreen),
+            matching: find.byType(AnnotatedRegion<SystemUiOverlayStyle>),
+          ),
+        );
+        expect(
+          onboardingRegions.any(
+            (r) => r.value.statusBarIconBrightness == Brightness.light,
+          ),
+          isTrue,
+          reason:
+              'OnboardingScreen must set light status bar icons on dark gradient',
+        );
+      },
+    );
+
     testWidgets('OnboardingScreen Skip button finishes immediately and marks seen', (
       tester,
     ) async {
