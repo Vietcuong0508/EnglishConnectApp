@@ -395,5 +395,10 @@
     "holiday_themes_section": "🎉 Seasonal Holiday Themes",
     "classic_themes_section": "🎨 Classic Themes",
     "apply_holiday_pack": "✨ Sync Matching Holiday Theme & AI Music",
-    "holiday_pack_applied": "Applied matching Holiday Theme + Effects + AI Soundtrack!"
+    "holiday_pack_applied": "Applied matching Holiday Theme + Effects + AI Soundtrack!",
+    "privacy_policy_title": "Privacy Policy & Terms",
+    "privacy_policy_desc": "Local-first data safety, dictionary lookups & microphone permissions",
+    "restore_purchases": "Restore Purchases",
+    "restore_purchases_success": "Previous purchases restored successfully!",
+    "restore_purchases_none": "No previous store purchases found."
 }

@@ -395,5 +395,10 @@
     "holiday_themes_section": "🎉 Chủ đề Ngày Lễ",
     "classic_themes_section": "🎨 Chủ đề Cổ điển",
     "apply_holiday_pack": "✨ Đồng bộ Theme & Nhạc AI theo lễ",
-    "holiday_pack_applied": "Đã áp dụng trọn bộ Theme + Hiệu ứng + Nhạc AI ngày lễ!"
+    "holiday_pack_applied": "Đã áp dụng trọn bộ Theme + Hiệu ứng + Nhạc AI ngày lễ!",
+    "privacy_policy_title": "Chính sách quyền riêng tư & Điều khoản",
+    "privacy_policy_desc": "Lưu dữ liệu cục bộ, tra từ điển HTTPS & quyền micro tùy chọn",
+    "restore_purchases": "Khôi phục giao dịch",
+    "restore_purchases_success": "Đã khôi phục thành công giao dịch trước đó!",
+    "restore_purchases_none": "Không tìm thấy giao dịch nào trên cửa hàng."
 }

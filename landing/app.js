@@ -27,13 +27,13 @@
       nav_music: 'Nhạc nền',
       nav_download: 'Tải ứng dụng',
       nav_play_web: 'Chơi trên Web',
-      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.4',
+      hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.5',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
         'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
       cta_web_play: 'Chơi bản Web ngay',
-      cta_download_apk: 'Tải App Android (APK v1.2.4)',
-      cta_download_apk_full: 'Tải APK v1.2.4 (ARM64)',
+      cta_download_apk: 'Tải App Android (APK v1.2.5)',
+      cta_download_apk_full: 'Tải APK v1.2.5 (ARM64)',
       cta_copy_link: 'Sao chép link',
       cta_github: 'Mã nguồn GitHub',
       hero_web_note:
@@ -89,7 +89,7 @@
       dl_web_s3: 'Lưu tiến độ học tự động ngay trên trình duyệt của bạn',
       dl_web_caveat:
         '⚠️ Lưu ý trải nghiệm Web: Hiệu ứng kính mờ được tối giản nhẹ cho GPU trình duyệt, chưa hỗ trợ rung phản hồi (haptics), micro/giọng đọc phụ thuộc từng trình duyệt và cần kết nối mạng. Để mượt 60fps trọn vẹn & chơi offline, hãy dùng App Android.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.4+12',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.5+13',
       dl_apk_title: 'Ứng dụng Android (APK ARM64)',
       dl_apk_desc:
         'Bản đóng gói native tối ưu cho điện thoại Android hiện đại — mượt 60fps, phản hồi rung xúc giác (haptics), giọng đọc ổn định và chơi offline mọi lúc.',
@@ -100,6 +100,8 @@
         'Hướng dẫn cài đặt nhanh: Tải file APK → Mở file → Chọn “Cho phép cài đặt ứng dụng từ nguồn này” → Cài đặt & trải nghiệm.',
       rel_heading: 'Nhật ký cập nhật mới nhất',
       rel_view_all: 'Xem đầy đủ Changelog →',
+      rel_125:
+        'Chuẩn phát hành Store Giai đoạn 1: nhận diện giọng nói native Android/iOS, Chính sách quyền riêng tư, bắt lỗi toàn cục, CI/CD & nâng cấp Truy tìm từ 3 cấp độ.',
       rel_124:
         'Rà soát toàn diện bảo mật, hiệu năng 60fps Web/Mobile, độ tương phản WCAG AA, ổn định lưu Theme & tối ưu dung lượng ảnh/APK.',
       rel_123:
@@ -109,7 +111,8 @@
       rel_121:
         'Khôi phục nền động Big Ben, ra mắt bộ Hiệu ứng Ngày Lễ 60fps & kéo nối chữ mượt trên Landing.',
       footer_web: 'Bản Web',
-      footer_apk: 'Tải APK v1.2.4',
+      footer_apk: 'Tải APK v1.2.5',
+      footer_privacy: 'Quyền riêng tư',
       footer_copy:
         '© 2026 English Connect · Xây dựng bằng Flutter · Miễn phí trải nghiệm trên Web & Android.',
       toast_copied: 'Đã sao chép link bản Web — sẵn sàng chia sẻ!',
@@ -121,13 +124,13 @@
       nav_music: 'Soundtrack',
       nav_download: 'Download',
       nav_play_web: 'Play on Web',
-      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.4',
+      hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.5',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
         'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
       cta_web_play: 'Play Web Version',
-      cta_download_apk: 'Download Android APK (v1.2.4)',
-      cta_download_apk_full: 'Download APK v1.2.4 (ARM64)',
+      cta_download_apk: 'Download Android APK (v1.2.5)',
+      cta_download_apk_full: 'Download APK v1.2.5 (ARM64)',
       cta_copy_link: 'Copy Web Link',
       cta_github: 'View on GitHub',
       hero_web_note:
@@ -183,7 +186,7 @@
       dl_web_s3: 'Saves your XP, coins & streak automatically in browser storage',
       dl_web_caveat:
         '⚠️ Web Experience Note: Liquid Glass blur is lighter for browser GPUs, haptic vibration isn’t available, microphone/TTS depends on browser permissions, and an internet connection is required. For full 60fps smoothness & offline play, install the Android App.',
-      dl_apk_tag: 'ANDROID RELEASE · v1.2.4+12',
+      dl_apk_tag: 'ANDROID RELEASE · v1.2.5+13',
       dl_apk_title: 'Android Native App (ARM64 APK)',
       dl_apk_desc:
         'Release-signed native Android build tuned for silky 60fps visuals, crisp haptic feedback, reliable TTS speech, and offline play anywhere.',
@@ -194,6 +197,8 @@
         'Quick install: Download APK → Open file → Enable “Install from this source” → Install & play.',
       rel_heading: 'Latest Release Highlights',
       rel_view_all: 'Read Full Changelog →',
+      rel_125:
+        'Phase 1 Store Readiness: native Android/iOS voice recognition, public & in-app Privacy Policy, global error boundary, CI/CD & 3-tier Word Search overhaul.',
       rel_124:
         'Full-stack security hardening, Web/Mobile 60fps GPU & audio fixes, WCAG 2.2 AA contrast & keyboard polish, minified theme persistence & leaner Web/APK assets.',
       rel_123:
@@ -203,7 +208,8 @@
       rel_121:
         'Restored Big Ben animated Home stage, added 60fps Seasonal Holiday Effects & touch drag-connect on Landing.',
       footer_web: 'Web App',
-      footer_apk: 'Download APK v1.2.4',
+      footer_apk: 'Download APK v1.2.5',
+      footer_privacy: 'Privacy',
       footer_copy:
         '© 2026 English Connect · Built with Flutter · Free to play on Web & Android.',
       toast_copied: 'Web link copied — ready to share!',
