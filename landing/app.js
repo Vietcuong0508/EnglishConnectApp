@@ -30,7 +30,7 @@
       hero_eyebrow: 'ENGLISH CONNECT · PHIÊN BẢN v1.2.5',
       hero_title: 'Chơi chữ cực cuốn. Bứt phá tiếng Anh mỗi ngày.',
       hero_subtitle:
-        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, bắt trend TikTok “What is this called?” cùng ảnh minh họa AI sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
+        'Kết hợp 10 chế độ chơi gây nghiện từ Nối chữ, thử thách luyện nói “What is this called?” cùng thẻ hình ảnh sát nghĩa, Đấu PK 1v1 đến Leo Tháp Boss — 480+ từ vựng CEFR A1–C1, Kính Lỏng Quang Học 3D, 6 Theme & 13 nhạc AI ngày lễ.',
       cta_web_play: 'Chơi bản Web ngay',
       cta_download_apk: 'Tải App Android (APK v1.2.5)',
       cta_download_apk_full: 'Tải APK v1.2.5 (ARM64)',
@@ -51,7 +51,7 @@
       modes_kicker: 'KHÁM PHÁ HỆ SINH THÁI TRÒ CHƠI',
       modes_title: '10 chế độ chơi — không bao giờ nhàm chán',
       modes_desc:
-        'Từ nối chữ thư giãn, tìm từ 8×8 chuẩn Top Store, bắt trend TikTok “What is this called?” bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
+        'Từ nối chữ thư giãn, tìm từ 3 cấp độ (8×8–10×10), thử thách luyện nói “What is this called?” bằng micro đến leo Tháp Boss 10 ải và đấu PK 1v1 kịch tính.',
       mode_try_cta: 'Mở bản Web chơi chế độ này →',
       pillars_kicker: 'CHĂM CHÚT TỪNG KHUNG HÌNH',
       pillars_title: 'Thiết kế chuẩn sản phẩm thương mại',
@@ -127,7 +127,7 @@
       hero_eyebrow: 'ENGLISH CONNECT · RELEASE v1.2.5',
       hero_title: 'Addictive word play. Faster English mastery.',
       hero_subtitle:
-        'Ten handcrafted game modes — Classic Word Connect, viral TikTok “What is this called?” with AI flashcards, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
+        'Ten handcrafted game modes — Classic Word Connect, the “What is this called?” voice challenge with vivid visual cues, 1v1 PK Arena & Boss Rush — plus 480+ CEFR words, 3D Optical Liquid Glass, 6 Seasonal Themes & 13 Holiday AI Soundtracks.',
       cta_web_play: 'Play Web Version',
       cta_download_apk: 'Download Android APK (v1.2.5)',
       cta_download_apk_full: 'Download APK v1.2.5 (ARM64)',
@@ -148,7 +148,7 @@
       modes_kicker: 'EXPLORE THE GAME SUITE',
       modes_title: '10 distinct modes — zero repetition',
       modes_desc:
-        'Switch effortlessly between relaxing word wheels, top-store 8×8 Word Search, the viral TikTok “What is this called?” voice challenge, 10-stage Boss Rush, and 1v1 PK duels.',
+        'Switch effortlessly between relaxing word wheels, 3-tier Word Search (8×8–10×10), the “What is this called?” voice challenge, 10-stage Boss Rush, and 1v1 PK duels.',
       mode_try_cta: 'Play this mode on Web →',
       pillars_kicker: 'ENGINEERED FOR DELIGHT',
       pillars_title: 'Crafted like a flagship store title',
@@ -259,15 +259,15 @@
       id: 'speak',
       emoji: '🎙️',
       short: { vi: 'What is this called?', en: 'What is this called?' },
-      tag: { vi: '🔥 TREND TIKTOK', en: '🔥 TIKTOK TREND' },
+      tag: { vi: '🔥 LUYỆN NÓI HOT', en: '🔥 VOICE CHALLENGE' },
       cefr: 'A1 – C1',
       title: {
-        vi: 'What is this called? · Trend TikTok',
-        en: 'What is this called? · TikTok Trend',
+        vi: 'What is this called? · Luyện Nói',
+        en: 'What is this called? · Voice Challenge',
       },
       desc: {
-        vi: 'Bắt trend tiếng Anh gây sốt TikTok: nhìn ảnh minh họa AI sắc nét sát nghĩa, nghe câu hỏi “What is this called?” và nói nhanh câu trả lời bằng micro để chấm điểm phát âm tức thì.',
-        en: 'Ride the viral TikTok English trend: view crisp meaning-accurate AI art, hear “What is this called?”, and speak your answer aloud for instant pronunciation accuracy scoring.',
+        vi: 'Thử thách phản xạ tiếng Anh cực cuốn: nhìn thẻ hình ảnh sát nghĩa, nghe câu hỏi “What is this called?” và nói nhanh câu trả lời bằng micro để chấm điểm phát âm tức thì.',
+        en: 'Fast-paced spoken English challenge: view vivid visual cues, hear “What is this called?”, and speak your answer aloud for instant pronunciation accuracy scoring.',
       },
       points: {
         vi: [
