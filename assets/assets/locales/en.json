@@ -416,5 +416,7 @@
     "guide_keyword_chain_s1": "Tap any horizontal row — the clue card displays its visual illustration, Vietnamese meaning, and letter count.",
     "guide_keyword_chain_s2": "Type the matching English word on the keyboard. Each solved row illuminates 1 golden letter in the vertical Keyword column!",
     "guide_keyword_chain_s3": "Spotted the vertical Keyword early? Tap 'Guess Keyword' to unlock the whole board for an early-solve XP bonus!",
-    "guide_keyword_chain_tip": "Golden-bordered cells align vertically to spell the secret Keyword. Use Hint 💡 to reveal a letter whenever stuck."
+    "guide_keyword_chain_tip": "Golden-bordered cells align vertically to spell the secret Keyword. Use Hint 💡 to reveal a letter whenever stuck.",
+    "spotlight_step_play": "Interactive Controls",
+    "spotlight_step_master": "Scoring & Bonus Tips"
 }
