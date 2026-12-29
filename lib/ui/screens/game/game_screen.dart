@@ -73,8 +73,11 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
     _tourRunning = true;
     try {
+      final palette = ModeSpotlightTheme.of(GameModeType.classic);
       await CoachMarkOverlay.show(
         context,
+        accentColor: palette.accentColor,
+        haloColor: palette.haloColor,
         steps: [
           CoachMarkStep(
             targetKey: _promptCardKey,

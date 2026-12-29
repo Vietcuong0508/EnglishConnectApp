@@ -5,6 +5,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -78,7 +79,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         emoji: '🎙️',
         title: Strings.modeSpeakTitle,
         description: Strings.modeSpeakDesc,
-        accentColor: Colors.pink.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.speakPicture).accentColor,
         badgeText: '🔥 Hot Voice • Speaking',
         theme: theme,
         onHelp:
@@ -95,7 +96,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         emoji: '⚔️',
         title: Strings.modePkTitle,
         description: Strings.modePkDesc,
-        accentColor: Colors.purple.shade700,
+        accentColor: ModeSpotlightTheme.of(GameModeType.pkArena).accentColor,
         badgeText: '🏆 ${stats.pkTrophies} • 1v1',
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.pkArena),
@@ -111,7 +112,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         emoji: '🔍',
         title: Strings.modeWordSearchTitle,
         description: Strings.modeWordSearchDesc,
-        accentColor: Colors.blue.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.wordSearch).accentColor,
         badgeText: '⭐ ${Strings.topStoreBadge}',
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.wordSearch),
@@ -127,7 +128,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
         emoji: '🔑',
         title: Strings.modeKeywordChainTitle,
         description: Strings.modeKeywordChainDesc,
-        accentColor: Colors.amber.shade700,
+        accentColor: ModeSpotlightTheme.of(GameModeType.keywordChain).accentColor,
         badgeText: '✨ NEW • ${Strings.keywordColumnLabel}',
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.keywordChain),
@@ -138,12 +139,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 4. Sentence Context Builder (Top Store)
+      // 5. Sentence Context Builder (Top Store)
       _ModeCard(
         emoji: '✍️',
         title: Strings.modeSentenceTitle,
         description: Strings.modeSentenceDesc,
-        accentColor: Colors.amber.shade800,
+        accentColor: ModeSpotlightTheme.of(GameModeType.sentenceBuilder).accentColor,
         badgeText: '⭐ ${Strings.topStoreBadge}',
         theme: theme,
         onHelp:
@@ -155,12 +156,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 5. Match Pairs Madness
+      // 6. Match Pairs Madness
       _ModeCard(
         emoji: '🃏',
         title: Strings.modeMatchTitle,
         description: Strings.modeMatchDesc,
-        accentColor: Colors.teal.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.matchPairs).accentColor,
         badgeText:
             stats.bestMatchScore > 0
                 ? '🏆 ${Strings.bestScore}: ${stats.bestMatchScore}'
@@ -174,12 +175,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 6. Daily Wordle Challenge
+      // 7. Daily Wordle Challenge
       _ModeCard(
         emoji: '🧩',
         title: Strings.modeWordleTitle,
         description: Strings.modeWordleDesc,
-        accentColor: Colors.green.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.wordle).accentColor,
         badgeText:
             stats.isDailyCompletedToday
                 ? '✓ ${Strings.dailyDoneBadge}'
@@ -199,12 +200,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
         },
       ),
 
-      // 7. 60s Speed Blitz
+      // 8. 60s Speed Blitz
       _ModeCard(
         emoji: '⚡',
         title: Strings.modeBlitzTitle,
         description: Strings.modeBlitzDesc,
-        accentColor: Colors.deepOrange.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.speedBlitz).accentColor,
         badgeText:
             stats.bestBlitzScore > 0
                 ? '🏆 ${Strings.bestScore}: ${stats.bestBlitzScore}'
@@ -218,12 +219,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 8. Listening Quiz (3 Hearts)
+      // 9. Listening Quiz (3 Hearts)
       _ModeCard(
         emoji: '🎧',
         title: Strings.modeListeningTitle,
         description: Strings.modeListeningDesc,
-        accentColor: Colors.indigo.shade600,
+        accentColor: ModeSpotlightTheme.of(GameModeType.listening).accentColor,
         badgeText: '❤️❤️❤️ Audio + 🐢',
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.listening),
@@ -234,12 +235,12 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 9. Classic Word Connect
+      // 10. Classic Word Connect
       _ModeCard(
         emoji: '🎯',
         title: Strings.modeClassicTitle,
         description: Strings.modeClassicDesc,
-        accentColor: theme.iconColor,
+        accentColor: ModeSpotlightTheme.of(GameModeType.classic).accentColor,
         badgeText: _selectedDifficulty?.cefrLabel ?? 'A1–C1',
         theme: theme,
         onHelp: () => ModeGuideSheet.show(context, GameModeType.classic),

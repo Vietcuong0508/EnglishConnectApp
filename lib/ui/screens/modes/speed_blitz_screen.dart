@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -22,7 +23,8 @@ class SpeedBlitzScreen extends StatefulWidget {
   State<SpeedBlitzScreen> createState() => _SpeedBlitzScreenState();
 }
 
-class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
+class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
+    with ModeSpotlightMixin<SpeedBlitzScreen> {
   static const int _initialSeconds = 60;
 
   final Random _random = Random();
@@ -266,6 +268,8 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
                     () => ModeGuideSheet.show(
                       context,
                       GameModeType.speedBlitz,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.speedBlitz),
                     ),
               ),
               IconButton(
@@ -306,6 +310,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
   }
 
   Widget _buildGameplayView(ThemeColors theme) {
+    scheduleModeSpotlightOnce(GameModeType.speedBlitz);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -315,6 +320,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
             children: [
               // Timer & Score HUD (timer updates scoped via ValueListenableBuilder)
               Container(
+                key: spotlightStep3Key,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
@@ -428,6 +434,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
               Expanded(
                 flex: 4,
                 child: Container(
+                  key: spotlightStep1Key,
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
@@ -512,6 +519,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen> {
               Expanded(
                 flex: 5,
                 child: Column(
+                  key: spotlightStep2Key,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: List.generate(_options.length, (index) {
                     final option = _options[index];

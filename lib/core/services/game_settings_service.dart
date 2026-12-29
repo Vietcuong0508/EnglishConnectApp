@@ -18,6 +18,7 @@ class GameSettingsService extends ChangeNotifier {
   static const String _liquidGlassKey = 'settings_liquid_glass_enabled';
   static const String _homeTourKey = 'settings_has_seen_home_tour';
   static const String _gameTourKey = 'settings_has_seen_game_tour';
+  static const String _seenModeToursKey = 'settings_seen_mode_tours';
   static const String _holidayEffectKey = 'settings_holiday_effect_mode';
 
   bool _soundEnabled = true;
@@ -31,6 +32,8 @@ class GameSettingsService extends ChangeNotifier {
   bool _liquidGlassEnabled = true;
   bool _hasSeenHomeTour = false;
   bool _hasSeenGameTour = false;
+  Set<String> _seenModeTours = {};
+  bool _suppressAutoModeToursForTest = false;
   HolidayEffectMode _holidayEffectMode = HolidayEffectMode.auto;
 
   bool get soundEnabled => _soundEnabled;
@@ -46,6 +49,15 @@ class GameSettingsService extends ChangeNotifier {
   bool get hasSeenGameTour => _hasSeenGameTour;
   HolidayEffectMode get holidayEffectMode => _holidayEffectMode;
 
+  /// Returns true if the player has already completed the spotlight tour for [modeId].
+  bool hasSeenModeTour(String modeId) {
+    if (_suppressAutoModeToursForTest && !_seenModeTours.contains('!force_$modeId')) {
+      return true;
+    }
+    if (modeId == 'classic' && _hasSeenGameTour) return true;
+    return _seenModeTours.contains(modeId);
+  }
+
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -60,6 +72,8 @@ class GameSettingsService extends ChangeNotifier {
       _liquidGlassEnabled = prefs.getBool(_liquidGlassKey) ?? true;
       _hasSeenHomeTour = prefs.getBool(_homeTourKey) ?? false;
       _hasSeenGameTour = prefs.getBool(_gameTourKey) ?? false;
+      _seenModeTours = (prefs.getStringList(_seenModeToursKey) ?? const []).toSet();
+      _suppressAutoModeToursForTest = false;
       _holidayEffectMode = HolidayEffectMode.fromStorageKey(
         prefs.getString(_holidayEffectKey),
       );
@@ -160,19 +174,50 @@ class GameSettingsService extends ChangeNotifier {
   Future<void> setHasSeenGameTour(bool value) async {
     if (_hasSeenGameTour == value) return;
     _hasSeenGameTour = value;
+    if (value) {
+      _seenModeTours.add('classic');
+    } else {
+      _seenModeTours.remove('classic');
+    }
     notifyListeners();
-    await _save((p) => p.setBool(_gameTourKey, value));
+    await _save(
+      (p) => Future.wait([
+        p.setBool(_gameTourKey, value),
+        p.setStringList(_seenModeToursKey, _seenModeTours.toList()),
+      ]),
+    );
   }
 
-  /// Resets both interactive spotlight tours so the user can replay them anytime.
+  Future<void> setModeTourSeen(String modeId, [bool seen = true]) async {
+    if (modeId == 'classic') {
+      await setHasSeenGameTour(seen);
+      return;
+    }
+    final changed =
+        seen ? _seenModeTours.add(modeId) : _seenModeTours.remove(modeId);
+    _seenModeTours.remove('!force_$modeId');
+    if (!changed) return;
+    notifyListeners();
+    await _save(
+      (p) => p.setStringList(
+        _seenModeToursKey,
+        _seenModeTours.where((e) => !e.startsWith('!force_')).toList(),
+      ),
+    );
+  }
+
+  /// Resets all interactive spotlight tours (Home + all 11 game modes) so the user can replay them anytime.
   Future<void> resetInteractiveTours() async {
     _hasSeenHomeTour = false;
     _hasSeenGameTour = false;
+    _seenModeTours.clear();
+    _suppressAutoModeToursForTest = false;
     notifyListeners();
     await _save(
       (p) => Future.wait([
         p.setBool(_homeTourKey, false),
         p.setBool(_gameTourKey, false),
+        p.setStringList(_seenModeToursKey, const []),
       ]),
     );
   }
@@ -183,6 +228,7 @@ class GameSettingsService extends ChangeNotifier {
     bool liquidGlassEnabled = true,
     bool hasSeenHomeTour = true,
     bool hasSeenGameTour = true,
+    bool allModeToursSeen = true,
     HolidayEffectMode holidayEffectMode = HolidayEffectMode.auto,
   }) async {
     _soundEnabled = true;
@@ -196,6 +242,8 @@ class GameSettingsService extends ChangeNotifier {
     _liquidGlassEnabled = liquidGlassEnabled;
     _hasSeenHomeTour = hasSeenHomeTour;
     _hasSeenGameTour = hasSeenGameTour;
+    _seenModeTours = {};
+    _suppressAutoModeToursForTest = allModeToursSeen;
     _holidayEffectMode = holidayEffectMode;
     notifyListeners();
   }

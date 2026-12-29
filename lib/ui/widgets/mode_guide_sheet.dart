@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/coach_mark_overlay.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -183,32 +184,8 @@ class ModeGuideSheet extends StatelessWidget {
     );
   }
 
-  static Color _accentFor(GameModeType mode, ThemeColors theme) {
-    switch (mode) {
-      case GameModeType.classic:
-        return theme.iconColor;
-      case GameModeType.speedBlitz:
-        return Colors.deepOrange.shade600;
-      case GameModeType.listening:
-        return Colors.indigo.shade600;
-      case GameModeType.wordle:
-        return Colors.green.shade600;
-      case GameModeType.matchPairs:
-        return Colors.teal.shade600;
-      case GameModeType.pkArena:
-        return Colors.purple.shade700;
-      case GameModeType.speakPicture:
-        return Colors.pink.shade600;
-      case GameModeType.wordSearch:
-        return Colors.blue.shade600;
-      case GameModeType.keywordChain:
-        return Colors.amber.shade700;
-      case GameModeType.sentenceBuilder:
-        return Colors.amber.shade800;
-      case GameModeType.bossRush:
-        return Colors.red.shade700;
-    }
-  }
+  static Color _accentFor(GameModeType mode, ThemeColors theme) =>
+      ModeSpotlightTheme.of(mode).accentColor;
 }
 
 class _AllModesGuideSheet extends StatefulWidget {
@@ -359,6 +336,7 @@ class _ModeGuideContent extends StatelessWidget {
     Color accent,
   })
   _meta() {
+    final accent = ModeSpotlightTheme.of(mode).accentColor;
     switch (mode) {
       case GameModeType.classic:
         return (
@@ -370,7 +348,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_classic_s3'.tr(),
           ],
           tip: 'guide_classic_tip'.tr(),
-          accent: theme.iconColor,
+          accent: accent,
         );
       case GameModeType.speedBlitz:
         return (
@@ -382,7 +360,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_blitz_s3'.tr(),
           ],
           tip: 'guide_blitz_tip'.tr(),
-          accent: Colors.deepOrange.shade600,
+          accent: accent,
         );
       case GameModeType.listening:
         return (
@@ -394,7 +372,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_listening_s3'.tr(),
           ],
           tip: 'guide_listening_tip'.tr(),
-          accent: Colors.indigo.shade600,
+          accent: accent,
         );
       case GameModeType.wordle:
         return (
@@ -406,7 +384,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_wordle_s3'.tr(),
           ],
           tip: 'guide_wordle_tip'.tr(),
-          accent: Colors.green.shade600,
+          accent: accent,
         );
       case GameModeType.matchPairs:
         return (
@@ -418,7 +396,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_match_s3'.tr(),
           ],
           tip: 'guide_match_tip'.tr(),
-          accent: Colors.teal.shade600,
+          accent: accent,
         );
       case GameModeType.pkArena:
         return (
@@ -430,7 +408,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_pk_s3'.tr(),
           ],
           tip: 'guide_pk_tip'.tr(),
-          accent: Colors.purple.shade700,
+          accent: accent,
         );
       case GameModeType.speakPicture:
         return (
@@ -442,7 +420,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_speak_s3'.tr(),
           ],
           tip: 'guide_speak_tip'.tr(),
-          accent: Colors.pink.shade600,
+          accent: accent,
         );
       case GameModeType.wordSearch:
         return (
@@ -454,7 +432,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_word_search_s3'.tr(),
           ],
           tip: 'guide_word_search_tip'.tr(),
-          accent: Colors.blue.shade600,
+          accent: accent,
         );
       case GameModeType.keywordChain:
         return (
@@ -466,7 +444,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_keyword_chain_s3'.tr(),
           ],
           tip: 'guide_keyword_chain_tip'.tr(),
-          accent: Colors.amber.shade700,
+          accent: accent,
         );
       case GameModeType.sentenceBuilder:
         return (
@@ -478,7 +456,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_sentence_s3'.tr(),
           ],
           tip: 'guide_sentence_tip'.tr(),
-          accent: Colors.amber.shade800,
+          accent: accent,
         );
       case GameModeType.bossRush:
         return (
@@ -490,7 +468,7 @@ class _ModeGuideContent extends StatelessWidget {
             'guide_boss_s3'.tr(),
           ],
           tip: 'guide_boss_tip'.tr(),
-          accent: Colors.red.shade700,
+          accent: accent,
         );
     }
   }

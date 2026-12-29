@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/gestures.dart';
@@ -52,7 +53,8 @@ class WordSearchScreen extends StatefulWidget {
 
 enum _SelectionFlashState { none, matched, missed }
 
-class _WordSearchScreenState extends State<WordSearchScreen> {
+class _WordSearchScreenState extends State<WordSearchScreen>
+    with ModeSpotlightMixin<WordSearchScreen> {
   static const double _boardInset = 8.0; // 6px padding + 2px border
   static const double _dragSlopPx = 10.0;
   static const List<Color> _highlightPalette = [
@@ -612,6 +614,8 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                     () => ModeGuideSheet.show(
                       context,
                       GameModeType.wordSearch,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.wordSearch),
                     ),
               ),
               IconButton(
@@ -653,16 +657,26 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
 
   Widget _buildPlayLayout(ThemeColors theme, ResponsiveUi ui) {
     final puzzle = _puzzle!;
+    scheduleModeSpotlightOnce(GameModeType.wordSearch);
     final isShortViewport = ui.height < 560;
     final boardSide = min(
       ui.width - ui.horizontalPadding * 2,
       min(ui.height * (isShortViewport ? 0.56 : 0.48), 424.0),
     ).clamp(268.0, 424.0);
 
-    final hud = _buildHud(theme, puzzle);
+    final hud = KeyedSubtree(
+      key: spotlightStep1Key,
+      child: _buildHud(theme, puzzle),
+    );
     final previewBar = _buildSelectionPreviewBar(theme, puzzle, boardSide);
-    final gridWidget = _buildInteractiveGrid(theme, puzzle, boardSide);
-    final cluesWrap = _buildCluesWrap(theme, puzzle, boardSide);
+    final gridWidget = KeyedSubtree(
+      key: spotlightStep2Key,
+      child: _buildInteractiveGrid(theme, puzzle, boardSide),
+    );
+    final cluesWrap = KeyedSubtree(
+      key: spotlightStep3Key,
+      child: _buildCluesWrap(theme, puzzle, boardSide),
+    );
 
     if (isShortViewport) {
       return Column(

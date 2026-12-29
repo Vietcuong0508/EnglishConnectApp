@@ -7,6 +7,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,7 +30,8 @@ class WordGuessScreen extends StatefulWidget {
   State<WordGuessScreen> createState() => _WordGuessScreenState();
 }
 
-class _WordGuessScreenState extends State<WordGuessScreen> {
+class _WordGuessScreenState extends State<WordGuessScreen>
+    with ModeSpotlightMixin<WordGuessScreen> {
   static const int _maxAttempts = 5;
   static const List<String> _keyboardRows = [
     'QWERTYUIOP',
@@ -280,6 +282,8 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                       () => ModeGuideSheet.show(
                         context,
                         GameModeType.wordle,
+                        onStartInteractiveTour:
+                            () => launchModeSpotlight(GameModeType.wordle),
                       ),
                 ),
                 IconButton(
@@ -301,106 +305,124 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                         emoji: '🧩',
                         title: Strings.modeWordleTitle,
                       )
-                      : Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 560),
-                          child: Column(
-                            children: [
-                              // Mode toggle (Daily vs Unlimited)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 4,
-                                ),
-                                child: SegmentedButton<bool>(
-                                  segments: [
-                                    ButtonSegment(
-                                      value: true,
-                                      label: Text(
-                                        stats.isDailyCompletedToday
-                                            ? '${Strings.dailyChallenge} ✓'
-                                            : Strings.dailyChallenge,
-                                      ),
+                      : Builder(
+                        builder: (_) {
+                          scheduleModeSpotlightOnce(GameModeType.wordle);
+                          return Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 560),
+                              child: Column(
+                                children: [
+                                  // Mode toggle (Daily vs Unlimited)
+                                  Padding(
+                                    key: spotlightStep3Key,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 4,
                                     ),
-                                    ButtonSegment(
-                                      value: false,
-                                      label: Text(Strings.practiceUnlimited),
+                                    child: SegmentedButton<bool>(
+                                      segments: [
+                                        ButtonSegment(
+                                          value: true,
+                                          label: Text(
+                                            stats.isDailyCompletedToday
+                                                ? '${Strings.dailyChallenge} ✓'
+                                                : Strings.dailyChallenge,
+                                          ),
+                                        ),
+                                        ButtonSegment(
+                                          value: false,
+                                          label: Text(
+                                            Strings.practiceUnlimited,
+                                          ),
+                                        ),
+                                      ],
+                                      selected: {_isDaily},
+                                      onSelectionChanged: (sel) {
+                                        _startWord(daily: sel.first);
+                                      },
                                     ),
-                                  ],
-                                  selected: {_isDaily},
-                                  onSelectionChanged: (sel) {
-                                    _startWord(daily: sel.first);
-                                  },
-                                ),
-                              ),
+                                  ),
 
-                              // Meaning hint banner
-                              Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 10,
-                                ),
-                                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 14),
-                                child: Row(
-                                  children: [
-                                    if (_targetModel != null)
-                                      WordVisualCard(
-                                        word: _targetModel!.word,
-                                        meaning: _targetModel!.meaning,
-                                        size: WordVisualSize.compact,
-                                      )
-                                    else
-                                      Icon(
-                                        Icons.lightbulb_rounded,
-                                        color: Colors.amber.shade700,
-                                        size: 22,
-                                      ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        '${Strings.wordleMeaningHint}: ${_targetModel?.meaning ?? ''}',
-                                        style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: theme.textColor,
+                                  // Meaning hint banner
+                                  Container(
+                                    key: spotlightStep1Key,
+                                    margin: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 10,
+                                    ),
+                                    decoration: LiquidGlassSurface.decoration(
+                                      context,
+                                      theme,
+                                      borderRadius: 14,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        if (_targetModel != null)
+                                          WordVisualCard(
+                                            word: _targetModel!.word,
+                                            meaning: _targetModel!.meaning,
+                                            size: WordVisualSize.compact,
+                                          )
+                                        else
+                                          Icon(
+                                            Icons.lightbulb_rounded,
+                                            color: Colors.amber.shade700,
+                                            size: 22,
+                                          ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            '${Strings.wordleMeaningHint}: ${_targetModel?.meaning ?? ''}',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15,
+                                              color: theme.textColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  // 5-row Wordle Grid
+                                  Expanded(
+                                    child: Center(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        child: Column(
+                                          key: spotlightStep2Key,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: List.generate(
+                                            _maxAttempts,
+                                            (rowIndex) {
+                                              return _buildGridRow(
+                                                rowIndex,
+                                                theme,
+                                              );
+                                            },
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-
-                              // 5-row Wordle Grid
-                              Expanded(
-                                child: Center(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: List.generate(_maxAttempts, (
-                                        rowIndex,
-                                      ) {
-                                        return _buildGridRow(rowIndex, theme);
-                                      }),
-                                    ),
                                   ),
-                                ),
+
+                                  // Result Banner when finished
+                                  if (_isFinished) _buildResultCard(theme),
+
+                                  // On-screen QWERTY Keyboard
+                                  if (!_isFinished) _buildKeyboard(theme),
+                                ],
                               ),
-
-                              // Result Banner when finished
-                              if (_isFinished) _buildResultCard(theme),
-
-                              // On-screen QWERTY Keyboard
-                              if (!_isFinished) _buildKeyboard(theme),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        },
                       ),
             ),
           ),

@@ -9,6 +9,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -28,7 +29,7 @@ class SpeakPictureScreen extends StatefulWidget {
 }
 
 class _SpeakPictureScreenState extends State<SpeakPictureScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, ModeSpotlightMixin<SpeakPictureScreen> {
   static const int _totalQuestions = 8;
 
   final Random _random = Random();
@@ -338,6 +339,8 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                     () => ModeGuideSheet.show(
                       context,
                       GameModeType.speakPicture,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.speakPicture),
                     ),
               ),
               IconButton(
@@ -380,6 +383,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
   Widget _buildGameplay(ThemeColors theme, ResponsiveUi ui) {
     final target = _currentWord;
     if (target == null) return const SizedBox.shrink();
+    scheduleModeSpotlightOnce(GameModeType.speakPicture);
 
     return Column(
       children: [
@@ -440,6 +444,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
                   // Hero Visual Card + "What is this?" prompt
                   Container(
+                    key: spotlightStep1Key,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       color: theme.cardColor.withValues(alpha: 0.96),
@@ -623,6 +628,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
                         // Ergonomic Audio & Hint Controls (>= 48dp touch targets)
                         Wrap(
+                          key: spotlightStep3Key,
                           alignment: WrapAlignment.center,
                           spacing: 8,
                           runSpacing: 8,
@@ -676,6 +682,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
                   // Big Glowing Microphone Area + Accuracy Feedback
                   Container(
+                    key: spotlightStep2Key,
                     padding: const EdgeInsets.all(18),
                     decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22),
                     child: Column(

@@ -9,6 +9,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -27,7 +28,8 @@ class SentenceBuilderScreen extends StatefulWidget {
   State<SentenceBuilderScreen> createState() => _SentenceBuilderScreenState();
 }
 
-class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
+class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
+    with ModeSpotlightMixin<SentenceBuilderScreen> {
   static const int _totalQuestions = 8;
 
   final Random _random = Random();
@@ -227,6 +229,10 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                     () => ModeGuideSheet.show(
                       context,
                       GameModeType.sentenceBuilder,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(
+                            GameModeType.sentenceBuilder,
+                          ),
                     ),
               ),
               IconButton(
@@ -269,6 +275,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
   Widget _buildGameplay(ThemeColors theme, ResponsiveUi ui) {
     final target = _currentWord;
     if (target == null) return const SizedBox.shrink();
+    scheduleModeSpotlightOnce(GameModeType.sentenceBuilder);
 
     final displaySentence =
         _locked && (target.example ?? '').isNotEmpty
@@ -292,6 +299,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                   children: [
                     // Progress bar
                     Container(
+                      key: spotlightStep3Key,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 10,
@@ -335,6 +343,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
 
                     // Sentence Context Card with Visual Cue
                     Container(
+                      key: spotlightStep1Key,
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.amber.shade600.withValues(alpha: 0.55), borderWidth: 2),
@@ -423,6 +432,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen> {
                     // 4 Ergonomic Word Choice Buttons
                     Expanded(
                       child: ListView.separated(
+                        key: spotlightStep2Key,
                         itemCount: _options.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (_, idx) {

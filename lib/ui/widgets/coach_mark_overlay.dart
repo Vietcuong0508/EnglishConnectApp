@@ -15,6 +15,8 @@ class CoachMarkStep {
   final bool isCircle;
   final double spotlightPadding;
   final Widget? visualDemo;
+  final Color? accentColor;
+  final Color? haloColor;
 
   const CoachMarkStep({
     required this.targetKey,
@@ -24,6 +26,8 @@ class CoachMarkStep {
     this.isCircle = false,
     this.spotlightPadding = 8,
     this.visualDemo,
+    this.accentColor,
+    this.haloColor,
   });
 }
 
@@ -33,17 +37,23 @@ class CoachMarkStep {
 class CoachMarkOverlay extends StatefulWidget {
   final List<CoachMarkStep> steps;
   final VoidCallback? onComplete;
+  final Color? accentColor;
+  final Color? haloColor;
 
   const CoachMarkOverlay({
     super.key,
     required this.steps,
     this.onComplete,
+    this.accentColor,
+    this.haloColor,
   });
 
   static Future<void> show(
     BuildContext context, {
     required List<CoachMarkStep> steps,
     VoidCallback? onComplete,
+    Color? accentColor,
+    Color? haloColor,
   }) async {
     if (steps.isEmpty) return;
     await showGeneralDialog<void>(
@@ -53,7 +63,12 @@ class CoachMarkOverlay extends StatefulWidget {
       barrierColor: Colors.transparent,
       transitionDuration: const Duration(milliseconds: 220),
       pageBuilder: (dialogContext, _, __) {
-        return CoachMarkOverlay(steps: steps, onComplete: onComplete);
+        return CoachMarkOverlay(
+          steps: steps,
+          onComplete: onComplete,
+          accentColor: accentColor,
+          haloColor: haloColor,
+        );
       },
       transitionBuilder: (_, animation, __, child) {
         return FadeTransition(opacity: animation, child: child);
@@ -168,8 +183,18 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
     final screenSize = media.size;
     final step = widget.steps[_index];
     final isLast = _index == widget.steps.length - 1;
+    final effectiveAccent =
+        step.accentColor ?? widget.accentColor ?? theme.iconColor;
+    final effectiveHalo =
+        step.haloColor ?? widget.haloColor ?? const Color(0xFFFFD54F);
 
-    final tooltipCard = _buildTooltipCard(context, theme, step, isLast);
+    final tooltipCard = _buildTooltipCard(
+      context,
+      theme,
+      step,
+      isLast,
+      effectiveAccent,
+    );
 
     return PopScope(
       canPop: false,
@@ -229,7 +254,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                           targetRect: targetRect,
                           isCircle: step.isCircle,
                           pulseValue: pulse,
-                          haloColor: const Color(0xFFFFD54F),
+                          haloColor: effectiveHalo,
                         ),
                       ),
                     ),
@@ -258,7 +283,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                         placeAbove
                             ? Icons.keyboard_arrow_down_rounded
                             : Icons.keyboard_arrow_up_rounded,
-                        color: const Color(0xFFFFD54F),
+                        color: effectiveHalo,
                         size: 32,
                         shadows: const [
                           Shadow(color: Colors.black54, blurRadius: 8),
@@ -297,8 +322,9 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
     ThemeColors theme,
     CoachMarkStep step,
     bool isLast,
+    Color accentColor,
   ) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.46;
+    final maxHeight = MediaQuery.sizeOf(context).height * 0.48;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 420, maxHeight: maxHeight),
@@ -312,6 +338,20 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Signature mode-colored accent bar
+              Container(
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      accentColor,
+                      accentColor.withValues(alpha: 0.45),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
               // Step badge + Skip
               Row(
                 children: [
@@ -321,15 +361,18 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: theme.iconColor.withValues(alpha: 0.16),
+                      color: accentColor.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: accentColor.withValues(alpha: 0.42),
+                      ),
                     ),
                     child: Text(
                       '${_index + 1}/${widget.steps.length}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
-                        color: theme.iconColor,
+                        color: accentColor,
                       ),
                     ),
                   ),
@@ -389,7 +432,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                         style: OutlinedButton.styleFrom(
                           foregroundColor: theme.textColor,
                           side: BorderSide(
-                            color: theme.borderColor.withValues(alpha: 0.55),
+                            color: accentColor.withValues(alpha: 0.45),
                           ),
                           minimumSize: const Size(64, 44),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -411,7 +454,7 @@ class _CoachMarkOverlayState extends State<CoachMarkOverlay>
                     child: ElevatedButton(
                       onPressed: _next,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: theme.iconColor,
+                        backgroundColor: accentColor,
                         foregroundColor: Colors.white,
                         minimumSize: const Size(double.infinity, 44),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -493,18 +536,28 @@ class _SpotlightScrimPainter extends CustomPainter {
 
     canvas.drawPath(combined, scrimPaint);
 
-    // Pulsing luminous ring highlighting the active button
+    // Outer soft luminous aura + inner crisp pulsing ring in mode's custom halo color
+    final auraPaint =
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 6.0 + pulseValue * 3.0
+          ..color = haloColor.withValues(alpha: 0.22 + pulseValue * 0.14);
     final haloPaint =
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.6 + pulseValue * 1.4
-          ..color = haloColor.withValues(alpha: 0.72 + pulseValue * 0.25);
+          ..color = haloColor.withValues(alpha: 0.78 + pulseValue * 0.22);
 
     final inflated = targetRect!.inflate(2 + pulseValue * 4);
     if (isCircle) {
       final r = math.max(inflated.width, inflated.height) / 2;
+      canvas.drawCircle(inflated.center, r + 2, auraPaint);
       canvas.drawCircle(inflated.center, r, haloPaint);
     } else {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(inflated.inflate(2), const Radius.circular(28)),
+        auraPaint,
+      );
       canvas.drawRRect(
         RRect.fromRectAndRadius(inflated, const Radius.circular(26)),
         haloPaint,
@@ -516,7 +569,8 @@ class _SpotlightScrimPainter extends CustomPainter {
   bool shouldRepaint(covariant _SpotlightScrimPainter oldDelegate) {
     return oldDelegate.targetRect != targetRect ||
         oldDelegate.isCircle != isCircle ||
-        oldDelegate.pulseValue != pulseValue;
+        oldDelegate.pulseValue != pulseValue ||
+        oldDelegate.haloColor != haloColor;
   }
 }
 

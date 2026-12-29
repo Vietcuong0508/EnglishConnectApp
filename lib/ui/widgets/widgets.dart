@@ -6,6 +6,7 @@ export 'firework_effect.dart';
 export 'holiday_effect_overlay.dart';
 export 'liquid_glass_surface.dart';
 export 'mode_guide_sheet.dart';
+export 'mode_spotlight_demos.dart';
 export 'music_picker_sheet.dart';
 export 'path_painter.dart';
 export 'privacy_policy_sheet.dart';

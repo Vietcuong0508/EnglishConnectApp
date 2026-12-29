@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -22,7 +23,8 @@ class ListeningQuizScreen extends StatefulWidget {
   State<ListeningQuizScreen> createState() => _ListeningQuizScreenState();
 }
 
-class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
+class _ListeningQuizScreenState extends State<ListeningQuizScreen>
+    with ModeSpotlightMixin<ListeningQuizScreen> {
   static const int _totalQuestions = 10;
   static const int _maxHearts = 3;
 
@@ -234,6 +236,8 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
                     () => ModeGuideSheet.show(
                       context,
                       GameModeType.listening,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.listening),
                     ),
               ),
               IconButton(
@@ -274,6 +278,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
   }
 
   Widget _buildQuizBody(ThemeColors theme) {
+    scheduleModeSpotlightOnce(GameModeType.listening);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 640),
@@ -283,6 +288,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
             children: [
               // Progress & Hearts Bar
               Container(
+                key: spotlightStep3Key,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 10,
@@ -334,6 +340,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
 
               // Audio Player Card
               Container(
+                key: spotlightStep1Key,
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 20,
@@ -430,6 +437,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen> {
               // 4 Word + Meaning Options
               Expanded(
                 child: Column(
+                  key: spotlightStep2Key,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: List.generate(_options.length, (index) {
                     final option = _options[index];

@@ -9,6 +9,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -26,7 +27,8 @@ class MatchPairsScreen extends StatefulWidget {
   State<MatchPairsScreen> createState() => _MatchPairsScreenState();
 }
 
-class _MatchPairsScreenState extends State<MatchPairsScreen> {
+class _MatchPairsScreenState extends State<MatchPairsScreen>
+    with ModeSpotlightMixin<MatchPairsScreen> {
   static const int _totalWaves = 3;
   static const int _pairsPerWave = 6;
 
@@ -316,7 +318,12 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                 tooltip: Strings.howToPlay,
                 icon: const Icon(Icons.help_outline_rounded),
                 onPressed:
-                    () => ModeGuideSheet.show(context, GameModeType.matchPairs),
+                    () => ModeGuideSheet.show(
+                      context,
+                      GameModeType.matchPairs,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.matchPairs),
+                    ),
               ),
               IconButton(
                 tooltip: Strings.playAgain,
@@ -356,6 +363,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
   }
 
   Widget _buildBoard(ThemeColors theme) {
+    scheduleModeSpotlightOnce(GameModeType.matchPairs);
     final pairsLeft = (_leftWords.length - _matchedWordKeys.length).clamp(0, _pairsPerWave);
 
     return Column(
@@ -370,6 +378,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                   children: [
                     // HUD Bar (Wrap prevents overflow on narrow screens / long translations)
                     Container(
+                      key: spotlightStep3Key,
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -423,6 +432,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                         children: [
                           Expanded(
                             child: ListView.separated(
+                              key: spotlightStep1Key,
                               itemCount: _leftWords.length,
                               separatorBuilder: (_, __) => const SizedBox(height: 10),
                               itemBuilder: (_, index) {
@@ -434,6 +444,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen> {
                           const SizedBox(width: 10),
                           Expanded(
                             child: ListView.separated(
+                              key: spotlightStep2Key,
                               itemCount: _rightMeanings.length,
                               separatorBuilder: (_, __) => const SizedBox(height: 10),
                               itemBuilder: (_, index) {

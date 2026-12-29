@@ -1759,6 +1759,140 @@ void main() {
       },
     );
   });
+
+  group('Per-Mode Custom Spotlight Tours & Animated Demos', () {
+    testWidgets(
+      'All 11 ModeSpotlightTheme animated demos render smoothly on 360px phone with zero overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        for (final mode in GameModeType.values) {
+          await tester.pumpWidget(
+            _buildTestApp(
+              surfaceSize: const Size(360, 740),
+              home: Scaffold(
+                body: Center(
+                  child: SizedBox(
+                    width: 300,
+                    child: ModeSpotlightTheme.demoFor(mode),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 250));
+          await tester.pump(const Duration(milliseconds: 700));
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Animated demo for $mode threw an exception',
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'WordSearchScreen auto-launches custom-colored 3-step spotlight on first visit and persists completion',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        GameSettingsService.instance.resetForTest(
+          hasSeenHomeTour: true,
+          hasSeenGameTour: true,
+          allModeToursSeen: false,
+        );
+
+        final grid = List.generate(8, (_) => List.filled(8, 'X'));
+        grid[0][0] = 'C';
+        grid[0][1] = 'A';
+        grid[0][2] = 'T';
+        final puzzle = WordSearchPuzzle(
+          size: 8,
+          grid: grid,
+          placedWords: [
+            PlacedSearchWord(
+              wordModel: WordModel(
+                id: 1,
+                word: 'Cat',
+                pronunciation: '/kæt/',
+                meaning: 'Con mèo',
+              ),
+              normalized: 'CAT',
+              cells: const [GridCell(0, 0), GridCell(0, 1), GridCell(0, 2)],
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(360, 740),
+            home: WordSearchScreen(initialPuzzle: puzzle),
+          ),
+        );
+        // Let initial post-frame + 550ms auto-launch delay fire
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 650));
+        await tester.pump(const Duration(milliseconds: 350));
+
+        final overlayFinder = find.byType(CoachMarkOverlay);
+        expect(overlayFinder, findsOneWidget);
+
+        final overlay = tester.widget<CoachMarkOverlay>(overlayFinder);
+        final expectedTheme = ModeSpotlightTheme.of(GameModeType.wordSearch);
+        expect(overlay.accentColor, expectedTheme.accentColor);
+        expect(overlay.haloColor, expectedTheme.haloColor);
+        expect(find.text('1/3'), findsOneWidget);
+
+        // Step 1 -> Step 2 (shows AnimatedWordSearchDemo)
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.text('2/3'), findsOneWidget);
+        expect(find.byType(AnimatedWordSearchDemo), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Step 2 -> Step 3
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.text('3/3'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // Finish tour -> marks word_search seen & dismisses overlay
+        await tester.tap(find.byType(ElevatedButton).last);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 350));
+        expect(find.byType(CoachMarkOverlay), findsNothing);
+        expect(
+          GameSettingsService.instance.hasSeenModeTour(
+            expectedTheme.storageKey,
+          ),
+          isTrue,
+        );
+        expect(tester.takeException(), isNull);
+
+        // Replay via "?" ModeGuideSheet button launches spotlight again on demand
+        await tester.tap(find.byIcon(Icons.help_outline_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
+        await tester.pump(const Duration(milliseconds: 240));
+        expect(find.byType(ModeGuideSheet), findsOneWidget);
+        final replayBtn = find.byIcon(Icons.auto_fix_high_rounded);
+        await tester.ensureVisible(replayBtn);
+        await tester.pump(const Duration(milliseconds: 100));
+        await tester.tap(replayBtn);
+        await tester.pump(const Duration(milliseconds: 450));
+        expect(find.byType(CoachMarkOverlay), findsOneWidget);
+        expect(find.text('1/3'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 }
 
 class _MountCountingChild extends StatefulWidget {

@@ -7,6 +7,7 @@ import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
@@ -49,7 +50,8 @@ class KeywordChainScreen extends StatefulWidget {
   State<KeywordChainScreen> createState() => _KeywordChainScreenState();
 }
 
-class _KeywordChainScreenState extends State<KeywordChainScreen> {
+class _KeywordChainScreenState extends State<KeywordChainScreen>
+    with ModeSpotlightMixin<KeywordChainScreen> {
   static const List<List<String>> _qwertyRows = [
     ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
     ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
@@ -573,6 +575,9 @@ class _KeywordChainScreenState extends State<KeywordChainScreen> {
                       () => ModeGuideSheet.show(
                         context,
                         GameModeType.keywordChain,
+                        onStartInteractiveTour:
+                            () =>
+                                launchModeSpotlight(GameModeType.keywordChain),
                       ),
                 ),
                 IconButton(
@@ -616,6 +621,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen> {
 
   Widget _buildPlayLayout(ThemeColors theme, ResponsiveUi ui, bool isVi) {
     final puzzle = _puzzle!;
+    scheduleModeSpotlightOnce(GameModeType.keywordChain);
     final maxW = min(ui.width - ui.horizontalPadding * 2, 540.0);
 
     return Column(
@@ -636,12 +642,22 @@ class _KeywordChainScreenState extends State<KeywordChainScreen> {
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Column(
                           children: [
-                            _buildCrosswordChainBoard(theme, puzzle, maxW),
+                            KeyedSubtree(
+                              key: spotlightStep2Key,
+                              child: _buildCrosswordChainBoard(
+                                theme,
+                                puzzle,
+                                maxW,
+                              ),
+                            ),
                             const SizedBox(height: 10),
-                            if (_isGuessingKeyword)
-                              _buildKeywordGuessPanel(theme, puzzle)
-                            else
-                              _buildActiveClueCard(theme, puzzle),
+                            KeyedSubtree(
+                              key: spotlightStep1Key,
+                              child:
+                                  _isGuessingKeyword
+                                      ? _buildKeywordGuessPanel(theme, puzzle)
+                                      : _buildActiveClueCard(theme, puzzle),
+                            ),
                             if (_feedbackMessage.isNotEmpty) ...[
                               const SizedBox(height: 6),
                               _buildFeedbackBanner(),
@@ -651,7 +667,10 @@ class _KeywordChainScreenState extends State<KeywordChainScreen> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    _buildQwertyKeyboard(theme, maxW),
+                    KeyedSubtree(
+                      key: spotlightStep3Key,
+                      child: _buildQwertyKeyboard(theme, maxW),
+                    ),
                     const SizedBox(height: 6),
                   ],
                 ),

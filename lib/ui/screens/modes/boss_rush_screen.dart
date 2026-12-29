@@ -9,6 +9,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -41,7 +42,8 @@ class BossRushScreen extends StatefulWidget {
   State<BossRushScreen> createState() => _BossRushScreenState();
 }
 
-class _BossRushScreenState extends State<BossRushScreen> {
+class _BossRushScreenState extends State<BossRushScreen>
+    with ModeSpotlightMixin<BossRushScreen> {
   static const int _totalStages = 10;
   static const int _maxHearts = 3;
 
@@ -420,7 +422,12 @@ class _BossRushScreenState extends State<BossRushScreen> {
                 tooltip: Strings.howToPlay,
                 icon: const Icon(Icons.help_outline_rounded),
                 onPressed:
-                    () => ModeGuideSheet.show(context, GameModeType.bossRush),
+                    () => ModeGuideSheet.show(
+                      context,
+                      GameModeType.bossRush,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.bossRush),
+                    ),
               ),
               IconButton(
                 tooltip: Strings.playAgain,
@@ -462,6 +469,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
   Widget _buildBattle(ThemeColors theme, ResponsiveUi ui) {
     final stage = _currentStage;
     if (stage == null) return const SizedBox.shrink();
+    scheduleModeSpotlightOnce(GameModeType.bossRush);
     final boss = _currentBossMeta;
     final hpFraction = (_bossHp / (_totalStages * 100)).clamp(0.0, 1.0);
     final isMeaningOptions = stage.skill == _BossSkillType.blitz;
@@ -483,6 +491,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
                   children: [
                     // Boss HUD Card
                     Container(
+                      key: spotlightStep1Key,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -629,6 +638,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
 
                     // Dynamic Hybrid Challenge Prompt Card
                     Container(
+                      key: spotlightStep3Key,
                       width: double.infinity,
                       padding: const EdgeInsets.all(16),
                       decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22, borderColor: boss.color.withValues(alpha: 0.45), borderWidth: 1.8),
@@ -662,6 +672,7 @@ class _BossRushScreenState extends State<BossRushScreen> {
                     // 4 Ergonomic Options
                     Expanded(
                       child: ListView.separated(
+                        key: spotlightStep2Key,
                         itemCount: stage.options.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (_, idx) {

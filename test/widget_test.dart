@@ -1182,6 +1182,94 @@ void main() {
       },
     );
   });
+
+  group('Mode Spotlight Theme & Persistence Tests', () {
+    test(
+      'ModeSpotlightTheme defines strictly unique, hue-separated colors for all 11 game modes',
+      () {
+        expect(ModeSpotlightTheme.all.length, GameModeType.values.length);
+        expect(GameModeType.values.length, 11);
+
+        final storageKeys = <String>{};
+        final accentValues = <int>{};
+        final haloValues = <int>{};
+        final hues = <GameModeType, double>{};
+
+        for (final mode in GameModeType.values) {
+          final theme = ModeSpotlightTheme.of(mode);
+          expect(
+            storageKeys.add(theme.storageKey),
+            isTrue,
+            reason: 'Duplicate storageKey for $mode',
+          );
+          expect(
+            accentValues.add(theme.accentColor.toARGB32()),
+            isTrue,
+            reason: 'Duplicate accentColor for $mode',
+          );
+          expect(
+            haloValues.add(theme.haloColor.toARGB32()),
+            isTrue,
+            reason: 'Duplicate haloColor for $mode',
+          );
+          expect(
+            theme.accentColor.toARGB32(),
+            isNot(theme.haloColor.toARGB32()),
+          );
+          hues[mode] = HSLColor.fromColor(theme.accentColor).hue;
+        }
+
+        // Verify every pair of modes has distinct circular hue separation (>= 18°)
+        final modes = GameModeType.values;
+        for (int i = 0; i < modes.length; i++) {
+          for (int j = i + 1; j < modes.length; j++) {
+            final diff = (hues[modes[i]]! - hues[modes[j]]!).abs();
+            final circularDiff = diff > 180 ? 360 - diff : diff;
+            expect(
+              circularDiff,
+              greaterThanOrEqualTo(18.0),
+              reason:
+                  'Modes ${modes[i]} and ${modes[j]} have too similar hues (${hues[modes[i]]!.toStringAsFixed(1)}° vs ${hues[modes[j]]!.toStringAsFixed(1)}°)',
+            );
+          }
+        }
+      },
+    );
+
+    test(
+      'GameSettingsService persists per-mode spotlight tours and clears them on resetInteractiveTours',
+      () async {
+        final settings = GameSettingsService.instance;
+        settings.resetForTest(
+          hasSeenHomeTour: false,
+          hasSeenGameTour: false,
+          allModeToursSeen: false,
+        );
+
+        expect(settings.hasSeenModeTour('word_search'), isFalse);
+        expect(settings.hasSeenModeTour('keyword_chain'), isFalse);
+
+        await settings.setModeTourSeen('word_search');
+        await settings.setModeTourSeen('keyword_chain');
+        expect(settings.hasSeenModeTour('word_search'), isTrue);
+        expect(settings.hasSeenModeTour('keyword_chain'), isTrue);
+        expect(settings.hasSeenModeTour('boss_rush'), isFalse);
+
+        // Reload from SharedPreferences to verify disk persistence
+        await settings.load();
+        expect(settings.hasSeenModeTour('word_search'), isTrue);
+        expect(settings.hasSeenModeTour('keyword_chain'), isTrue);
+        expect(settings.hasSeenModeTour('boss_rush'), isFalse);
+
+        // Resetting interactive tours clears Home, Classic, and all per-mode tours
+        await settings.resetInteractiveTours();
+        expect(settings.hasSeenModeTour('word_search'), isFalse);
+        expect(settings.hasSeenModeTour('keyword_chain'), isFalse);
+        expect(settings.hasSeenHomeTour, isFalse);
+        expect(settings.hasSeenGameTour, isFalse);
+      },
+    );
+  });
 }
 
 class _TestErrorAdapter implements ErrorReporterAdapter {

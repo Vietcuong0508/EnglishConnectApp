@@ -10,6 +10,7 @@ import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
+import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -162,7 +163,8 @@ class PkArenaScreen extends StatefulWidget {
   State<PkArenaScreen> createState() => _PkArenaScreenState();
 }
 
-class _PkArenaScreenState extends State<PkArenaScreen> {
+class _PkArenaScreenState extends State<PkArenaScreen>
+    with ModeSpotlightMixin<PkArenaScreen> {
   static const int _totalRounds = 7;
   static const int _secondsPerRound = 10;
 
@@ -511,7 +513,12 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
                 tooltip: Strings.howToPlay,
                 icon: const Icon(Icons.help_outline_rounded),
                 onPressed:
-                    () => ModeGuideSheet.show(context, GameModeType.pkArena),
+                    () => ModeGuideSheet.show(
+                      context,
+                      GameModeType.pkArena,
+                      onStartInteractiveTour:
+                          () => launchModeSpotlight(GameModeType.pkArena),
+                    ),
               ),
               IconButton(
                 tooltip: Strings.leaderboard,
@@ -553,6 +560,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
     PlayerStatsService stats,
     MonetizationService econ,
   ) {
+    scheduleModeSpotlightOnce(GameModeType.pkArena);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
@@ -561,6 +569,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
           children: [
             // Online-Ready Player Arena Header
             Container(
+              key: spotlightStep3Key,
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -670,6 +679,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
             const SizedBox(height: 10),
 
             RadioGroup<int>(
+              key: spotlightStep1Key,
               groupValue: _selectedTierIndex,
               onChanged: (v) => setState(() => _selectedTierIndex = v ?? 0),
               child: Column(
@@ -722,6 +732,7 @@ class _PkArenaScreenState extends State<PkArenaScreen> {
 
             const SizedBox(height: 10),
             ElevatedButton.icon(
+              key: spotlightStep2Key,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _tier.color,
                 foregroundColor: Colors.white,
