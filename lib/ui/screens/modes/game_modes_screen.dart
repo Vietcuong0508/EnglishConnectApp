@@ -73,13 +73,13 @@ class _GameModesScreenState extends State<GameModesScreen> {
     final ui = ResponsiveUi.of(context);
 
     final modeCards = <Widget>[
-      // 1. What is this called? Viral TikTok Pronunciation Mode
+      // 1. What is this called? Viral Voice Pronunciation Challenge
       _ModeCard(
         emoji: '🎙️',
         title: Strings.modeSpeakTitle,
         description: Strings.modeSpeakDesc,
         accentColor: Colors.pink.shade600,
-        badgeText: '🔥 Trend TikTok • Voice',
+        badgeText: '🔥 Hot Voice • Speaking',
         theme: theme,
         onHelp:
             () => ModeGuideSheet.show(context, GameModeType.speakPicture),

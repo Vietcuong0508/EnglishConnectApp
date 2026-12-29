@@ -476,7 +476,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Text(
-                            '🔥 TREND TIKTOK',
+                            '🔥 VOICE CHALLENGE',
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w900,

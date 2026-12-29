@@ -10,6 +10,7 @@ All notable features, UI upgrades, audio additions, performance improvements, an
 - **Privacy Policy, Terms & iOS Privacy Manifest**: Added public bilingual [`landing/privacy.html`](landing/privacy.html) linked from the Landing Page footer, offline-capable in-app `PrivacyPolicySheet` in `SettingsScreen`, and Apple-required `ios/Runner/PrivacyInfo.xcprivacy` (`UserDefaults` `CA92.1` & `FileTimestamp` `C617.1`).
 - **Global Error Boundary & Observability (`ErrorReportingService`)**: Wired `FlutterError.onError`, `PlatformDispatcher.instance.onError`, bounded 50-entry error ring buffer, pluggable Crashlytics/Sentry `ErrorReporterAdapter`, and branded release `ErrorWidget` fallback in `main.dart`.
 - **Strict Play Store Release Signing & CI/CD**: Added `-PrequireReleaseSigning=true` fast-fail guard in `android/app/build.gradle.kts`, safe `android/key.properties.example` template, GitHub Actions CI (`.github/workflows/ci.yml`), and full production `README.md` with `.aab` signing and rollback runbooks.
+- **App Store & Play Store Review Polish**: Updated iOS Bundle Identifier to `com.tvc.englishConnect` (removing `com.example.*`), registered `PrivacyInfo.xcprivacy` in Xcode `project.pbxproj` Resources build phase, raised iOS deployment target & `AppFrameworkInfo.plist` to `14.0`, added `ITSAppUsesNonExemptEncryption=false`, removed third-party `"TikTok"` trademark references across all locales/UI/Landing Page, added `com.csdcorp.speech_to_text` R8/ProGuard keep rules, and generated 5-density Android Adaptive Icons (`mipmap-anydpi-v26`).
 
 ---
 

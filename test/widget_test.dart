@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:english_connect/app_route.dart';
@@ -1035,6 +1036,40 @@ void main() {
       expect(reporter.recentErrors.last.message, contains('err-64'));
       expect(forwarded.length, 65);
       reporter.resetForTest();
+    });
+
+    test('Store submission artifacts satisfy Apple App Store & Google Play compliance invariants', () {
+      // 1. iOS Xcode project: valid bundle ID, PrivacyInfo registered, iOS 14.0 target
+      final pbxproj = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+      expect(pbxproj.contains('com.example.'), isFalse);
+      expect(pbxproj.contains('PRODUCT_BUNDLE_IDENTIFIER = com.tvc.englishConnect;'), isTrue);
+      expect(pbxproj.contains('PrivacyInfo.xcprivacy in Resources'), isTrue);
+      expect(pbxproj.contains('IPHONEOS_DEPLOYMENT_TARGET = 14.0;'), isTrue);
+      expect(pbxproj.contains('IPHONEOS_DEPLOYMENT_TARGET = 12.0;'), isFalse);
+
+      // 2. iOS Info.plist & PrivacyInfo.xcprivacy
+      final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
+      expect(infoPlist.contains('NSMicrophoneUsageDescription'), isTrue);
+      expect(infoPlist.contains('NSSpeechRecognitionUsageDescription'), isTrue);
+      expect(infoPlist.contains('ITSAppUsesNonExemptEncryption'), isTrue);
+      expect(File('ios/Runner/PrivacyInfo.xcprivacy').existsSync(), isTrue);
+
+      // 3. Android ProGuard keeps speech_to_text & Adaptive Icon exists
+      final proguard = File('android/app/proguard-rules.pro').readAsStringSync();
+      expect(proguard.contains('com.csdcorp.speech_to_text'), isTrue);
+      expect(
+        File('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml').existsSync(),
+        isTrue,
+      );
+
+      // 4. Locales: 100% EN/VI key parity & zero third-party TikTok trademarks
+      final enRaw = File('assets/locales/en.json').readAsStringSync();
+      final viRaw = File('assets/locales/vi.json').readAsStringSync();
+      expect(enRaw.toLowerCase().contains('tiktok'), isFalse);
+      expect(viRaw.toLowerCase().contains('tiktok'), isFalse);
+      final enKeys = (jsonDecode(enRaw) as Map<String, dynamic>).keys.toSet();
+      final viKeys = (jsonDecode(viRaw) as Map<String, dynamic>).keys.toSet();
+      expect(enKeys, viKeys);
     });
   });
 }

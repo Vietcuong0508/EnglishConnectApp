@@ -8,6 +8,8 @@
 -keep class app.rive.** { *; }
 -keep class xyz.luan.audioplayers.** { *; }
 -keep class com.tundralabs.fluttertts.** { *; }
+-keep class com.csdcorp.speech_to_text.** { *; }
 -keep class com.tvc.english_connect.** { *; }
 -dontwarn io.flutter.embedding.**
 -dontwarn app.rive.**
+-dontwarn com.csdcorp.speech_to_text.**
