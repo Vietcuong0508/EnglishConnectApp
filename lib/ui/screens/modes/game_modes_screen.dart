@@ -106,7 +106,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
             ),
       ),
 
-      // 3. Word Search 8x8 (Top Store)
+      // 3. Word Search 8x8..10x10 (Top Store)
       _ModeCard(
         emoji: '🔍',
         title: Strings.modeWordSearchTitle,
@@ -118,6 +118,22 @@ class _GameModesScreenState extends State<GameModesScreen> {
         onTap:
             () => _openRoute(
               RouteNames.wordSearchView,
+              arguments: _navArgs,
+            ),
+      ),
+
+      // 4. Keyword Chain Crossword (Multi-phrase -> Vertical Keyword Column)
+      _ModeCard(
+        emoji: '🔑',
+        title: Strings.modeKeywordChainTitle,
+        description: Strings.modeKeywordChainDesc,
+        accentColor: Colors.amber.shade700,
+        badgeText: '✨ NEW • ${Strings.keywordColumnLabel}',
+        theme: theme,
+        onHelp: () => ModeGuideSheet.show(context, GameModeType.keywordChain),
+        onTap:
+            () => _openRoute(
+              RouteNames.keywordChainView,
               arguments: _navArgs,
             ),
       ),

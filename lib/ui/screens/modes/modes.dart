@@ -1,5 +1,6 @@
 export 'boss_rush_screen.dart';
 export 'game_modes_screen.dart';
+export 'keyword_chain_screen.dart';
 export 'listening_quiz_screen.dart';
 export 'match_pairs_screen.dart';
 export 'pk_arena_screen.dart';

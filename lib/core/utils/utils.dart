@@ -1,4 +1,5 @@
 export 'global_keys.dart';
+export 'keyword_chain_generator.dart';
 export 'pronunciation_evaluator.dart';
 export 'random_word.dart';
 export 'responsive_ui.dart';

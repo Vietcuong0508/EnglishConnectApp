@@ -1072,6 +1072,116 @@ void main() {
       expect(enKeys, viKeys);
     });
   });
+
+  group('Word Search Crossing Overlaps & Keyword Chain Mode Tests', () {
+    test(
+      'WordSearchGenerator balances horizontal/vertical/diagonal axes and creates cross-axis letter overlaps',
+      () async {
+        final pool = await RandomWordService().getWordPool();
+
+        int totalIntersections = 0;
+        int boardsWithDiagonal = 0;
+        int boardsWithThreeAxes = 0;
+
+        for (int seed = 1; seed <= 20; seed++) {
+          final level =
+              seed.isOdd ? WordSearchLevel.medium : WordSearchLevel.hard;
+          final puzzle = WordSearchGenerator.generate(
+            pool,
+            size: level.gridSize,
+            maxWords: level.wordCount,
+            allowReverse: level.allowReverse,
+            preferHardDirections: level.preferHardDirections,
+            decoyRatio: level.decoyRatio,
+            random: Random(seed * 73),
+          );
+
+          expect(puzzle.placedWords.length, level.wordCount);
+          for (final pw in puzzle.placedWords) {
+            final spelled =
+                pw.cells.map((c) => puzzle.grid[c.row][c.col]).join();
+            expect(spelled, pw.normalized);
+          }
+
+          final axes = puzzle.orientationAxes;
+          if (axes.contains(WordSearchAxis.diagonalDown) ||
+              axes.contains(WordSearchAxis.diagonalUp)) {
+            boardsWithDiagonal++;
+          }
+          if (axes.length >= 3) {
+            boardsWithThreeAxes++;
+          }
+          totalIntersections += puzzle.intersectionCount;
+        }
+
+        expect(
+          boardsWithDiagonal,
+          20,
+          reason: 'Every 9x9/10x10 board must contain diagonal words',
+        );
+        expect(
+          boardsWithThreeAxes,
+          greaterThanOrEqualTo(18),
+          reason:
+              'Boards must mix horizontal, vertical, and diagonal axes (never mostly horizontal)',
+        );
+        expect(
+          totalIntersections,
+          greaterThanOrEqualTo(35),
+          reason:
+              'Words should actively intersect and share letters across axes',
+        );
+      },
+    );
+
+    test(
+      'KeywordChainGenerator produces valid compact staggered chains across all 3 tiers & resolves route',
+      () async {
+        final pool = await RandomWordService().getWordPool();
+
+        for (final level in KeywordChainLevel.values) {
+          for (int seed = 1; seed <= 6; seed++) {
+            final puzzle = KeywordChainGenerator.generate(
+              pool,
+              level: level,
+              random: Random(seed * 131 + level.index),
+            );
+            expect(puzzle, isNotNull);
+            expect(puzzle!.isValid, isTrue);
+            expect(
+              puzzle.keyword.length,
+              inInclusiveRange(level.minKeywordLength, level.maxKeywordLength),
+            );
+            expect(puzzle.rows.length, puzzle.keyword.length);
+
+            // Verify vertical keyword column spells exact keyword & no duplicate words
+            final seenWords = <String>{puzzle.keyword};
+            final verticalBuf = StringBuffer();
+            for (int r = 0; r < puzzle.rows.length; r++) {
+              final row = puzzle.rows[r];
+              expect(seenWords.add(row.normalized), isTrue);
+              final startCol = puzzle.rowStartCol(r);
+              expect(startCol, greaterThanOrEqualTo(0));
+              expect(
+                startCol + row.normalized.length,
+                lessThanOrEqualTo(puzzle.totalColumns),
+              );
+              final localAtKeywordCol = puzzle.keywordColumn - startCol;
+              expect(localAtKeywordCol, row.anchorIndex);
+              verticalBuf.write(row.normalized[localAtKeywordCol]);
+            }
+            expect(verticalBuf.toString(), puzzle.keyword);
+            expect(puzzle.totalColumns, lessThanOrEqualTo(13));
+          }
+        }
+
+        final route = AppRouter.onGenerateRoute(
+          const RouteSettings(name: RouteNames.keywordChainView),
+        );
+        expect(route, isA<PageRoute<dynamic>>());
+      },
+    );
+  });
 }
 
 class _TestErrorAdapter implements ErrorReporterAdapter {

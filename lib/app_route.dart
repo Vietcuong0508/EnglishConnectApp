@@ -17,6 +17,7 @@ class RouteNames {
   static const pkArenaView = "/pk-arena";
   static const speakPictureView = "/speak-picture";
   static const wordSearchView = "/word-search";
+  static const keywordChainView = "/keyword-chain";
   static const sentenceBuilderView = "/sentence-builder";
   static const bossRushView = "/boss-rush";
   static const leaderboardView = "/leaderboard";
@@ -70,6 +71,7 @@ class AppRouter {
         normalized == RouteNames.pkArenaView ||
         normalized == RouteNames.speakPictureView ||
         normalized == RouteNames.wordSearchView ||
+        normalized == RouteNames.keywordChainView ||
         normalized == RouteNames.sentenceBuilderView ||
         normalized == RouteNames.bossRushView ||
         normalized == RouteNames.leaderboardView ||
@@ -263,6 +265,17 @@ class AppRouter {
           titleBuilder: () => Strings.modeWordSearchTitle,
           builder:
               (_) => WordSearchScreen(
+                topicName: _extractTopicName(arguments),
+                difficulty: _extractDifficulty(arguments),
+              ),
+        );
+      case RouteNames.keywordChainView:
+        return _buildSmoothRoute(
+          settings,
+          emoji: '🔑',
+          titleBuilder: () => Strings.modeKeywordChainTitle,
+          builder:
+              (_) => KeywordChainScreen(
                 topicName: _extractTopicName(arguments),
                 difficulty: _extractDifficulty(arguments),
               ),

@@ -83,6 +83,9 @@ class PlacedSearchWord {
   });
 }
 
+/// Orientation axis bucket used to guarantee horizontal, vertical & diagonal diversity.
+enum WordSearchAxis { horizontal, vertical, diagonalDown, diagonalUp }
+
 class WordSearchPuzzle {
   final int size;
   final List<List<String>> grid;
@@ -93,10 +96,34 @@ class WordSearchPuzzle {
     required this.grid,
     required this.placedWords,
   });
+
+  /// Number of distinct grid cells shared (overlapped) by 2 or more words.
+  int get intersectionCount {
+    final counts = <GridCell, int>{};
+    for (final pw in placedWords) {
+      for (final cell in pw.cells) {
+        counts[cell] = (counts[cell] ?? 0) + 1;
+      }
+    }
+    return counts.values.where((c) => c >= 2).length;
+  }
+
+  /// Set of distinct orientation axes present across all placed words.
+  Set<WordSearchAxis> get orientationAxes {
+    final axes = <WordSearchAxis>{};
+    for (final pw in placedWords) {
+      if (pw.cells.length < 2) continue;
+      final dr = (pw.cells[1].row - pw.cells[0].row).sign;
+      final dc = (pw.cells[1].col - pw.cells[0].col).sign;
+      axes.add(WordSearchGenerator.axisForDelta(dr, dc));
+    }
+    return axes;
+  }
 }
 
 /// Generates a guaranteed-solvable Word Search grid (8x8 to 10x10) with
-/// optional 8-direction reversed placements, letter intersections, and
+/// balanced horizontal/vertical/diagonal diversity, active cross-axis letter
+/// intersections (overlapping words), 8-direction reversed placements, and
 /// false-start decoy fillers so hidden words genuinely camouflage in the grid.
 class WordSearchGenerator {
   static const List<List<int>> _forwardDirections = [
@@ -106,7 +133,7 @@ class WordSearchGenerator {
     [-1, 1], // up-right
   ];
 
-  static const List<List<int>> _reverseAndDiagonalDirections = [
+  static const List<List<int>> _allEightDirections = [
     [1, 1], // down-right
     [-1, 1], // up-right
     [-1, -1], // up-left (reversed)
@@ -116,6 +143,17 @@ class WordSearchGenerator {
     [0, 1], // right
     [1, 0], // down
   ];
+
+  static WordSearchAxis axisForDelta(int dr, int dc) {
+    if (dr == 0) return WordSearchAxis.horizontal;
+    if (dc == 0) return WordSearchAxis.vertical;
+    return (dr * dc > 0)
+        ? WordSearchAxis.diagonalDown
+        : WordSearchAxis.diagonalUp;
+  }
+
+  static bool _isDiagonal(int dr, int dc) => dr != 0 && dc != 0;
+  static bool _isReversed(int dr, int dc) => dc < 0 || (dc == 0 && dr < 0);
 
   static WordSearchPuzzle generate(
     List<WordModel> pool, {
@@ -129,46 +167,75 @@ class WordSearchGenerator {
     final rng = random ?? Random();
     final grid = List.generate(size, (_) => List<String>.filled(size, ''));
 
-    // Pick eligible words that fit nicely inside the grid (3..size letters).
+    // Pick eligible words that fit inside the grid (3..size letters).
     final allCandidates =
         pool.where((w) {
           final clean = _cleanWord(w.word);
           return clean.length >= 3 && clean.length <= size;
         }).toList()..shuffle(rng);
 
-    // Sample a balanced random window first so short/medium words aren't starved
-    // by maximum-length words, then sort that window longest-first for clean packing.
-    final windowSize = min(allCandidates.length, maxWords * 4);
-    final candidates = allCandidates.take(windowSize).toList()
-      ..sort(
-        (a, b) =>
-            _cleanWord(b.word).length.compareTo(_cleanWord(a.word).length),
-      );
-    if (windowSize < allCandidates.length) {
-      candidates.addAll(allCandidates.skip(windowSize));
+    // Balance word lengths so diagonals & cross-axis overlaps have ample room:
+    // keep at most 1-2 full-span words (length >= size - 1) and fill the rest
+    // with agile 4..(size - 2) words that intersect cleanly on every axis.
+    final agile = <WordModel>[];
+    final longWords = <WordModel>[];
+    for (final w in allCandidates) {
+      final len = _cleanWord(w.word).length;
+      if (len >= size - 1) {
+        longWords.add(w);
+      } else {
+        agile.add(w);
+      }
     }
+
+    final maxLongInPrimary = maxWords >= 6 ? 2 : 1;
+    final primary = <WordModel>[
+      ...longWords.take(maxLongInPrimary),
+      ...agile.take(max(maxWords * 3, 18)),
+    ];
+    // Sort primary window with longest-first ONLY among the first 2 anchor words
+    // so intersections build out naturally, while keeping remaining words mixed.
+    primary.sort(
+      (a, b) => _cleanWord(b.word).length.compareTo(_cleanWord(a.word).length),
+    );
+    final candidates = <WordModel>[
+      ...primary,
+      ...agile.skip(max(maxWords * 3, 18)),
+      ...longWords.skip(maxLongInPrimary),
+    ];
 
     final placed = <PlacedSearchWord>[];
     final usedNormalized = <String>{};
+    final axisCounts = <WordSearchAxis, int>{
+      for (final a in WordSearchAxis.values) a: 0,
+    };
+    final cellAxes = <GridCell, Set<WordSearchAxis>>{};
 
     for (final candidate in candidates) {
       if (placed.length >= maxWords) break;
       final word = _cleanWord(candidate.word);
       if (!usedNormalized.add(word)) continue;
 
-      final placement = _tryPlaceWord(
+      final placement = _findBestPlacement(
         grid,
         word,
         size,
         rng,
         allowReverse: allowReverse,
         preferHardDirections: preferHardDirections,
-        encourageOverlap: placed.isNotEmpty,
+        placedCount: placed.length,
+        axisCounts: axisCounts,
+        cellAxes: cellAxes,
       );
       if (placement != null) {
+        final dr = (placement[1].row - placement[0].row).sign;
+        final dc = (placement[1].col - placement[0].col).sign;
+        final axis = axisForDelta(dr, dc);
+        axisCounts[axis] = (axisCounts[axis] ?? 0) + 1;
         for (int i = 0; i < word.length; i++) {
           final cell = placement[i];
           grid[cell.row][cell.col] = word[i];
+          cellAxes.putIfAbsent(cell, () => <WordSearchAxis>{}).add(axis);
         }
         placed.add(
           PlacedSearchWord(
@@ -204,7 +271,7 @@ class WordSearchGenerator {
     //    scanning only for a word's first letter creates genuine misdirection.
     if (decoyRatio > 0 && placed.isNotEmpty) {
       final decoyPairsTarget = (size * size * decoyRatio * 0.14).round();
-      final dirs = _reverseAndDiagonalDirections;
+      final dirs = _allEightDirections;
       for (int i = 0; i < decoyPairsTarget; i++) {
         final pw = placed[rng.nextInt(placed.length)];
         if (pw.normalized.length < 2) continue;
@@ -275,74 +342,110 @@ class WordSearchGenerator {
     return cells;
   }
 
-  static int _overlapCount(List<List<String>> grid, List<GridCell> cells) {
-    var count = 0;
-    for (final cell in cells) {
-      if (grid[cell.row][cell.col].isNotEmpty) count++;
-    }
-    return count;
-  }
-
-  static List<GridCell>? _tryPlaceWord(
+  /// Exhaustively evaluates all valid placements across the grid and scores
+  /// them for:
+  /// 1) Cross-axis letter intersections ("đè chữ"), rejecting parallel overlaps.
+  /// 2) Orientation diversity across horizontal, vertical, and both diagonals.
+  /// 3) Diagonal & reversed challenge weighting + randomized top-k selection.
+  static List<GridCell>? _findBestPlacement(
     List<List<String>> grid,
     String word,
     int size,
     Random rng, {
     required bool allowReverse,
     required bool preferHardDirections,
-    required bool encourageOverlap,
+    required int placedCount,
+    required Map<WordSearchAxis, int> axisCounts,
+    required Map<GridCell, Set<WordSearchAxis>> cellAxes,
   }) {
-    late final List<List<int>> dirs;
-    if (!allowReverse) {
-      dirs = List<List<int>>.from(_forwardDirections)..shuffle(rng);
-    } else if (preferHardDirections) {
-      // Keep reversed & diagonal directions prioritized before plain right/down.
-      final hardDirs = List<List<int>>.from(
-        _reverseAndDiagonalDirections.take(6),
-      )..shuffle(rng);
-      final basicDirs = List<List<int>>.from(
-        _reverseAndDiagonalDirections.skip(6),
-      )..shuffle(rng);
-      dirs = [...hardDirs, ...basicDirs];
-    } else {
-      dirs = List<List<int>>.from(_reverseAndDiagonalDirections)..shuffle(rng);
-    }
+    final dirs = allowReverse ? _allEightDirections : _forwardDirections;
+    final minAxisCount = axisCounts.values.reduce(min);
+    final center = (size - 1) / 2.0;
 
-    List<GridCell>? bestFallback;
-    final probeLimit = preferHardDirections ? 80 : 60;
-    for (int attempt = 0; attempt < probeLimit; attempt++) {
-      final dir =
-          preferHardDirections && attempt < 48
-              ? dirs[attempt % min(6, dirs.length)]
-              : dirs[attempt % dirs.length];
-      final cells = _cellsIfFits(
-        grid,
-        word,
-        size,
-        rng.nextInt(size),
-        rng.nextInt(size),
-        dir[0],
-        dir[1],
-      );
-      if (cells != null) {
-        if (!encourageOverlap || _overlapCount(grid, cells) > 0) {
-          return cells;
-        }
-        bestFallback ??= cells;
-      }
-    }
-    if (bestFallback != null) return bestFallback;
+    final scored = <({double score, List<GridCell> cells})>[];
 
-    // Deterministic fallback scan across all valid starts when random probes miss.
     for (final dir in dirs) {
+      final dr = dir[0];
+      final dc = dir[1];
+      final axis = axisForDelta(dr, dc);
+      final axisCount = axisCounts[axis] ?? 0;
+      final isDiag = _isDiagonal(dr, dc);
+      final isRev = _isReversed(dr, dc);
+
+      // Base orientation score: strongly reward unused/under-represented axes
+      // and penalize repeating the same axis (prevents all-horizontal boards).
+      double dirBase = 0;
+      if (axisCount == 0) {
+        dirBase += 78;
+      } else if (axisCount == minAxisCount) {
+        dirBase += 28;
+      } else {
+        dirBase -= 48.0 * (axisCount - minAxisCount);
+      }
+
+      if (isDiag) {
+        dirBase += preferHardDirections ? 40 : (allowReverse ? 26 : 16);
+      }
+      if (allowReverse && isRev) {
+        dirBase += preferHardDirections ? 34 : 20;
+      }
+
       for (int r = 0; r < size; r++) {
         for (int c = 0; c < size; c++) {
-          final cells = _cellsIfFits(grid, word, size, r, c, dir[0], dir[1]);
-          if (cells != null) return cells;
+          final cells = _cellsIfFits(grid, word, size, r, c, dr, dc);
+          if (cells == null) continue;
+
+          int crossOverlaps = 0;
+          int sameAxisOverlaps = 0;
+          for (final cell in cells) {
+            final axesHere = cellAxes[cell];
+            if (axesHere != null && axesHere.isNotEmpty) {
+              if (axesHere.contains(axis)) {
+                sameAxisOverlaps++;
+              } else {
+                crossOverlaps++;
+              }
+            }
+          }
+
+          // Never allow a word to run on top of an existing word along the same axis.
+          if (sameAxisOverlaps > 0) continue;
+
+          double score = dirBase;
+
+          // Strong reward for crossing existing words ("đè chữ") once at least
+          // one anchor word is on the board.
+          if (placedCount > 0 && crossOverlaps > 0) {
+            final firstBonus = preferHardDirections ? 105.0 : 85.0;
+            final extraBonus = preferHardDirections ? 60.0 : 48.0;
+            score += firstBonus + (crossOverlaps - 1) * extraBonus;
+          }
+
+          // First word prefers passing near the center so subsequent words can
+          // easily intersect it from every direction.
+          if (placedCount == 0) {
+            final mid = cells[cells.length ~/ 2];
+            final distFromCenter =
+                (mid.row - center).abs() + (mid.col - center).abs();
+            score += max(0, 18.0 - distFromCenter * 3.0);
+          }
+
+          // Add light random jitter so every generated board feels genuinely fresh.
+          score += rng.nextDouble() * 20.0;
+          scored.add((score: score, cells: cells));
         }
       }
     }
-    return null;
+
+    if (scored.isEmpty) return null;
+    scored.sort((a, b) => b.score.compareTo(a.score));
+
+    // Randomly pick from the top tier (within 14 points of the best) so the
+    // board stays unpredictable without sacrificing crossing/axis quality.
+    final topScore = scored.first.score;
+    final topTier =
+        scored.where((e) => e.score >= topScore - 14.0).take(5).toList();
+    return topTier[rng.nextInt(topTier.length)].cells;
   }
 
   /// Returns all straight-line cells (horizontal, vertical, or 45° diagonal)

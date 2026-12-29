@@ -1636,6 +1636,128 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'KeywordChainScreen solves horizontal rows, reveals hints, and unlocks early Keyword Victory on 360px phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        // Deterministic 4-row chain spelling vertical keyword "STAR" at col 1:
+        // Row 0: [U] [S] [E]  (anchor 1 -> S)
+        // Row 1: [A] [T] [E]  (anchor 1 -> T)
+        // Row 2: [C] [A] [R]  (anchor 1 -> A)
+        // Row 3: [A] [R] [T]  (anchor 1 -> R)
+        final puzzle = KeywordChainPuzzle(
+          keywordModel: WordModel(
+            id: 1,
+            word: 'Star',
+            pronunciation: '/stɑːr/',
+            meaning: 'Ngôi sao',
+            difficulty: WordDifficulty.easy,
+          ),
+          keyword: 'STAR',
+          keywordColumn: 1,
+          totalColumns: 3,
+          rows: [
+            KeywordChainRow(
+              rowIndex: 0,
+              wordModel: WordModel(
+                id: 2,
+                word: 'Use',
+                pronunciation: '/juːz/',
+                meaning: 'Sử dụng',
+              ),
+              normalized: 'USE',
+              anchorIndex: 1,
+              keywordLetter: 'S',
+            ),
+            KeywordChainRow(
+              rowIndex: 1,
+              wordModel: WordModel(
+                id: 3,
+                word: 'Ate',
+                pronunciation: '/eɪt/',
+                meaning: 'Đã ăn',
+              ),
+              normalized: 'ATE',
+              anchorIndex: 1,
+              keywordLetter: 'T',
+            ),
+            KeywordChainRow(
+              rowIndex: 2,
+              wordModel: WordModel(
+                id: 4,
+                word: 'Car',
+                pronunciation: '/kɑːr/',
+                meaning: 'Xe hơi',
+              ),
+              normalized: 'CAR',
+              anchorIndex: 1,
+              keywordLetter: 'A',
+            ),
+            KeywordChainRow(
+              rowIndex: 3,
+              wordModel: WordModel(
+                id: 5,
+                word: 'Art',
+                pronunciation: '/ɑːrt/',
+                meaning: 'Nghệ thuật',
+              ),
+              normalized: 'ART',
+              anchorIndex: 1,
+              keywordLetter: 'R',
+            ),
+          ],
+        );
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(360, 740),
+            home: KeywordChainScreen(
+              initialPuzzle: puzzle,
+              initialLevel: KeywordChainLevel.easy,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.byKey(KeywordChainScreen.gridKey), findsOneWidget);
+        expect(find.text('0/4'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // 1. Solve Row 0 ("USE") via on-screen QWERTY keyboard
+        for (final key in ['U', 'S', 'E']) {
+          await tester.tap(find.text(key).last);
+          await tester.pump(const Duration(milliseconds: 30));
+        }
+        await tester.tap(find.byIcon(Icons.check_rounded).last);
+        await tester.pump(const Duration(milliseconds: 120));
+
+        expect(find.text('1/4'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        // 2. Use Hint on Row 1 ("ATE") -> decrements remaining hints from 3 to 2
+        await tester.tap(find.byKey(KeywordChainScreen.hintButtonKey));
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(find.text('2'), findsWidgets);
+
+        // 3. Guess vertical Keyword early ("STAR", with 'S' pre-filled from Row 0!)
+        await tester.tap(find.byKey(KeywordChainScreen.guessKeywordButtonKey));
+        await tester.pump(const Duration(milliseconds: 80));
+        for (final key in ['T', 'A', 'R']) {
+          await tester.tap(find.text(key).last);
+          await tester.pump(const Duration(milliseconds: 30));
+        }
+        await tester.tap(find.byIcon(Icons.check_rounded).last);
+        await tester.pump(const Duration(milliseconds: 350));
+
+        expect(find.text('STAR'), findsOneWidget);
+        expect(find.text('Ngôi sao'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

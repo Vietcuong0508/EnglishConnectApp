@@ -127,6 +127,8 @@ class ScreenLoadingView extends StatefulWidget {
         return Icons.person_rounded;
       case '📚':
         return Icons.menu_book_rounded;
+      case '🔑':
+        return Icons.vpn_key_rounded;
       case '🇬🇧':
         return Icons.school_rounded;
       default:

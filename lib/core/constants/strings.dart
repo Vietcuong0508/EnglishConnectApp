@@ -307,4 +307,15 @@ class Strings {
   static String get restorePurchases => "restore_purchases".tr();
   static String get restorePurchasesSuccess => "restore_purchases_success".tr();
   static String get restorePurchasesNone => "restore_purchases_none".tr();
+  static String get modeKeywordChainTitle => "mode_keyword_chain_title".tr();
+  static String get modeKeywordChainDesc => "mode_keyword_chain_desc".tr();
+  static String get keywordColumnLabel => "keyword_column_label".tr();
+  static String get guessKeywordCta => "guess_keyword_cta".tr();
+  static String get guessKeywordHint => "guess_keyword_hint".tr();
+  static String get keywordWrongGuess => "keyword_wrong_guess".tr();
+  static String get keywordChainComplete => "keyword_chain_complete".tr();
+  static String get keywordEarlyBonus => "keyword_early_bonus".tr();
+  static String get keywordRowCluePrefix => "keyword_row_clue_prefix".tr();
+  static String get keywordTapRowHint => "keyword_tap_row_hint".tr();
+  static String get keywordNewChain => "keyword_new_chain".tr();
 }

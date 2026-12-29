@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:confetti/confetti.dart';
+import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
@@ -589,6 +590,21 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
             centerTitle: true,
             title: Text(Strings.modeWordSearchTitle),
             actions: [
+              IconButton(
+                tooltip: Strings.modeKeywordChainTitle,
+                icon: Icon(
+                  Icons.vpn_key_rounded,
+                  color: Colors.amber.shade800,
+                ),
+                onPressed:
+                    () => Navigator.of(context).pushReplacementNamed(
+                      RouteNames.keywordChainView,
+                      arguments: {
+                        'topicName': widget.topicName,
+                        'difficulty': widget.difficulty,
+                      },
+                    ),
+              ),
               IconButton(
                 tooltip: Strings.howToPlay,
                 icon: const Icon(Icons.help_outline_rounded),
@@ -1328,8 +1344,11 @@ class _WordSearchHighlightPainter extends CustomPainter {
     Color fillColor,
     Color borderColor,
   ) {
-    if ((start - end).distance < 0.5) {
-      final radius = strokeWidth / 2;
+    final radius = strokeWidth / 2;
+    final delta = end - start;
+    final length = delta.distance;
+
+    if (length < 0.5) {
       canvas.drawCircle(start, radius, Paint()..color = fillColor);
       canvas.drawCircle(
         start,
@@ -1337,33 +1356,44 @@ class _WordSearchHighlightPainter extends CustomPainter {
         Paint()
           ..color = borderColor
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6,
+          ..strokeWidth = 1.8,
       );
       return;
     }
 
-    final borderPaint =
-        Paint()
-          ..color = borderColor
-          ..strokeWidth = strokeWidth + 2.4
-          ..strokeCap = StrokeCap.round
-          ..style = PaintingStyle.stroke;
-    canvas.drawLine(start, end, borderPaint);
+    final angle = atan2(delta.dy, delta.dx);
+    final mid = Offset((start.dx + end.dx) / 2, (start.dy + end.dy) / 2);
+    final rect = Rect.fromCenter(
+      center: Offset.zero,
+      width: length + strokeWidth,
+      height: strokeWidth,
+    );
+    final rrect = RRect.fromRectAndRadius(rect, Radius.circular(radius));
 
-    final fillPaint =
-        Paint()
-          ..color = fillColor
-          ..strokeWidth = strokeWidth
-          ..strokeCap = StrokeCap.round
-          ..style = PaintingStyle.stroke;
-    canvas.drawLine(start, end, fillPaint);
+    canvas.save();
+    canvas.translate(mid.dx, mid.dy);
+    canvas.rotate(angle);
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..color = fillColor
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..color = borderColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
+    canvas.restore();
   }
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= 0 || gridSize <= 0) return;
     final cellExtent = size.width / gridSize;
-    final capsuleWidth = cellExtent * 0.74;
+    final capsuleWidth = cellExtent * 0.76;
 
     for (final ribbon in foundRibbons) {
       _drawCapsule(
@@ -1371,8 +1401,8 @@ class _WordSearchHighlightPainter extends CustomPainter {
         _centerOf(ribbon.start, cellExtent),
         _centerOf(ribbon.end, cellExtent),
         capsuleWidth,
-        ribbon.color.withValues(alpha: 0.28),
-        ribbon.color.withValues(alpha: 0.72),
+        ribbon.color.withValues(alpha: 0.30),
+        ribbon.color.withValues(alpha: 0.82),
       );
     }
 

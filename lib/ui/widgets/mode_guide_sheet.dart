@@ -15,6 +15,7 @@ enum GameModeType {
   pkArena,
   speakPicture,
   wordSearch,
+  keywordChain,
   sentenceBuilder,
   bossRush,
 }
@@ -200,6 +201,8 @@ class ModeGuideSheet extends StatelessWidget {
         return Colors.pink.shade600;
       case GameModeType.wordSearch:
         return Colors.blue.shade600;
+      case GameModeType.keywordChain:
+        return Colors.amber.shade700;
       case GameModeType.sentenceBuilder:
         return Colors.amber.shade800;
       case GameModeType.bossRush:
@@ -228,6 +231,8 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
         return '⚔️ ${Strings.modePkShort}';
       case GameModeType.wordSearch:
         return '🔍 ${Strings.modeWordSearchShort}';
+      case GameModeType.keywordChain:
+        return '🔑 ${Strings.keywordColumnLabel}';
       case GameModeType.sentenceBuilder:
         return '✍️ ${Strings.modeSentenceShort}';
       case GameModeType.matchPairs:
@@ -305,6 +310,7 @@ class _AllModesGuideSheetState extends State<_AllModesGuideSheet> {
                       GameModeType.speakPicture,
                       GameModeType.pkArena,
                       GameModeType.wordSearch,
+                      GameModeType.keywordChain,
                       GameModeType.sentenceBuilder,
                       GameModeType.matchPairs,
                       GameModeType.wordle,
@@ -450,6 +456,18 @@ class _ModeGuideContent extends StatelessWidget {
           tip: 'guide_word_search_tip'.tr(),
           accent: Colors.blue.shade600,
         );
+      case GameModeType.keywordChain:
+        return (
+          emoji: '🔑',
+          title: Strings.modeKeywordChainTitle,
+          steps: [
+            'guide_keyword_chain_s1'.tr(),
+            'guide_keyword_chain_s2'.tr(),
+            'guide_keyword_chain_s3'.tr(),
+          ],
+          tip: 'guide_keyword_chain_tip'.tr(),
+          accent: Colors.amber.shade700,
+        );
       case GameModeType.sentenceBuilder:
         return (
           emoji: '✍️',
@@ -500,6 +518,19 @@ class _ModeGuideContent extends StatelessWidget {
             _miniTile('X', Colors.blueGrey.shade300),
             const SizedBox(width: 8),
             const Text('🐱', style: TextStyle(fontSize: 22)),
+          ],
+        );
+      case GameModeType.keywordChain:
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            _miniTile('S', Colors.teal.shade500),
+            _miniTile('U', Colors.amber.shade700),
+            _miniTile('N', Colors.teal.shade500),
+            const SizedBox(width: 6),
+            _miniPill('🔑 ${Strings.keywordColumnLabel}', Colors.amber.shade800),
           ],
         );
       case GameModeType.sentenceBuilder:
