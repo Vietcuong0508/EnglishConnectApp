@@ -8,6 +8,7 @@ export 'liquid_glass_surface.dart';
 export 'mode_guide_sheet.dart';
 export 'music_picker_sheet.dart';
 export 'path_painter.dart';
+export 'privacy_policy_sheet.dart';
 export 'release_notes_sheet.dart';
 export 'screen_loading_view.dart';
 export 'word_suggest_field.dart';

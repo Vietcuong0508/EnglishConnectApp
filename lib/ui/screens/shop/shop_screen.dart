@@ -266,53 +266,87 @@ class _ShopScreenState extends State<ShopScreen> {
                       const SizedBox(height: 20),
                     ],
 
-                    // Section 2: Premium Store IAP Packs (VIP PRO, Remove Ads, Coins)
-                    _sectionHeader(Strings.premiumPacksSection, theme),
-                    const SizedBox(height: 10),
+                    // Section 2: Premium Store IAP Packs (only shown when real Store Billing is enabled)
+                    if (econ.storeBillingEnabled) ...[
+                      _sectionHeader(Strings.premiumPacksSection, theme),
+                      const SizedBox(height: 10),
 
-                    _buildStoreCard(
-                      emoji: '👑',
-                      title: Strings.vipPro,
-                      subtitle: Strings.vipProDesc,
-                      priceText: econ.isPro ? Strings.owned : '\$2.99 / mo',
-                      accent: Colors.purple.shade700,
-                      owned: econ.isPro,
-                      theme: theme,
-                      onBuy: () => _buyIap(StoreProductIds.proMonthly),
-                    ),
-                    if (econ.adsEnabled)
                       _buildStoreCard(
-                        emoji: '🚫',
-                        title: Strings.removeAds,
-                        subtitle: Strings.removeAdsDesc,
-                        priceText: econ.adsRemoved ? Strings.owned : '\$1.99',
-                        accent: Colors.deepOrange.shade600,
-                        owned: econ.adsRemoved,
+                        emoji: '👑',
+                        title: Strings.vipPro,
+                        subtitle: Strings.vipProDesc,
+                        priceText: econ.isPro ? Strings.owned : '\$2.99 / mo',
+                        accent: Colors.purple.shade700,
+                        owned: econ.isPro,
                         theme: theme,
-                        onBuy: () => _buyIap(StoreProductIds.removeAds),
+                        onBuy: () => _buyIap(StoreProductIds.proMonthly),
                       ),
-                    _buildStoreCard(
-                      emoji: '🪙',
-                      title: Strings.coinPack500,
-                      subtitle: '+500 ${Strings.coins}',
-                      priceText: '\$0.99',
-                      accent: Colors.amber.shade800,
-                      owned: false,
-                      theme: theme,
-                      onBuy: () => _buyIap(StoreProductIds.coinsPack500),
-                    ),
-                    _buildStoreCard(
-                      emoji: '💰',
-                      title: Strings.coinPack1500,
-                      subtitle: '+1,500 ${Strings.coins}',
-                      priceText: '\$2.49',
-                      accent: Colors.orange.shade800,
-                      owned: false,
-                      theme: theme,
-                      onBuy: () => _buyIap(StoreProductIds.coinsPack1500),
-                    ),
-
-                    const SizedBox(height: 16),
+                      if (econ.adsEnabled)
+                        _buildStoreCard(
+                          emoji: '🚫',
+                          title: Strings.removeAds,
+                          subtitle: Strings.removeAdsDesc,
+                          priceText: econ.adsRemoved ? Strings.owned : '\$1.99',
+                          accent: Colors.deepOrange.shade600,
+                          owned: econ.adsRemoved,
+                          theme: theme,
+                          onBuy: () => _buyIap(StoreProductIds.removeAds),
+                        ),
+                      _buildStoreCard(
+                        emoji: '🪙',
+                        title: Strings.coinPack500,
+                        subtitle: '+500 ${Strings.coins}',
+                        priceText: '\$0.99',
+                        accent: Colors.amber.shade800,
+                        owned: false,
+                        theme: theme,
+                        onBuy: () => _buyIap(StoreProductIds.coinsPack500),
+                      ),
+                      _buildStoreCard(
+                        emoji: '💰',
+                        title: Strings.coinPack1500,
+                        subtitle: '+1,500 ${Strings.coins}',
+                        priceText: '\$2.49',
+                        accent: Colors.orange.shade800,
+                        owned: false,
+                        theme: theme,
+                        onBuy: () => _buyIap(StoreProductIds.coinsPack1500),
+                      ),
+                      const SizedBox(height: 6),
+                      Align(
+                        alignment: Alignment.center,
+                        child: TextButton.icon(
+                          onPressed: () async {
+                            final count =
+                                await MonetizationService.instance
+                                    .restorePurchases();
+                            if (!mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  count > 0
+                                      ? Strings.restorePurchasesSuccess
+                                      : Strings.restorePurchasesNone,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.restore_rounded,
+                            size: 18,
+                            color: theme.iconColor,
+                          ),
+                          label: Text(
+                            Strings.restorePurchases,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: theme.iconColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
 
                     // Section 3: Exchange Earned Coins for Boosters
                     _sectionHeader(Strings.coinExchangeSection, theme),

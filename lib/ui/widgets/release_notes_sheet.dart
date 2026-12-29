@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.4 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.5 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.4';
+  static const String currentVersion = 'v1.2.5';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,15 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🛡️ Kiểm thử toàn diện, Bảo mật, Tối ưu 60fps & WCAG AA (Mới v1.2.4)',
+                '🚀 Chuẩn phát hành Store Giai đoạn 1 & Truy tìm từ 3 cấp độ (Mới v1.2.5)',
+                [
+                  'Nhận diện giọng nói native trên Android/iOS (speech_to_text) cho chế độ luyện nói What is this?, bổ sung đầy đủ quyền micro & iOS PrivacyInfo.xcprivacy.',
+                  'Khóa an toàn gói mua IAP demo (ẩn gói tiền thật cho đến khi gắn Google Play Billing / StoreKit, kèm nút Khôi phục giao dịch chuẩn Apple), bổ sung trang Chính sách quyền riêng tư ngay trong Cài đặt và trình bắt lỗi toàn cục ErrorReportingService.',
+                  'Nâng cấp toàn diện chế độ Truy tìm từ (Word Search): thao tác kéo chống cướp cuộn + hút góc 8 hướng mượt mà, 3 cấp độ 8×8 / 9×9 / 10×10 có từ đặt ngược & chữ nhiễu mồi nhử, giới hạn lượt gợi ý, đồng hồ bấm giờ và chuỗi Combo thưởng XP.',
+                ],
+              ),
+              (
+                '🛡️ Kiểm thử toàn diện, Bảo mật, Tối ưu 60fps & WCAG AA (v1.2.4)',
                 [
                   'Bảo mật & ổn định lõi: vá chống giả mạo IP rate-limit & CORS trên Cloud Function, sửa mã hóa kép URL từ điển phát âm, khắc phục lỗi tràn số Daily Wordle giữa Web và Mobile, chống mất chủ đề khi JSON lỗi và chống double-tap/race condition trong âm thanh BGM, Web Speech & mua vật phẩm.',
                   'Sửa lưu Theme bằng mã định danh cố định (không còn bị reset về Blue Fresh khi build release Web/APK minify), nâng cấp API RadioGroup mới của Flutter và sửa toàn bộ lỗi tương phản khi tắt Liquid Glass.',
@@ -141,7 +149,15 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🛡️ Full-Stack Audit, Security, 60fps & WCAG 2.2 AA (New v1.2.4)',
+                '🚀 Phase 1 Store Readiness & 3-Tier Word Search (New v1.2.5)',
+                [
+                  'Native Android & iOS voice recognition (speech_to_text) for "What is this?" pronunciation mode, complete with microphone permissions & Apple PrivacyInfo.xcprivacy.',
+                  'Store-safe IAP feature gate (hides demo real-money cards until real Play Billing / StoreKit is connected, plus Apple-required Restore Purchases), in-app & public Privacy Policy, and global ErrorReportingService boundary.',
+                  'Word Search overhaul: zero-scroll-hijack eager dragging with 8-way angle snapping, 3 progressive tiers (8×8 / 9×9 / 10×10) featuring reversed words & decoy fillers, limited hint quota, live timer & combo bonus XP.',
+                ],
+              ),
+              (
+                '🛡️ Full-Stack Audit, Security, 60fps & WCAG 2.2 AA (v1.2.4)',
                 [
                   'Security & Core Reliability: hardened Cloud Functions CORS/IP rate limiting, fixed double URL encoding in dictionary lookups, eliminated JS MAX_SAFE_INTEGER Daily Wordle divergence between Web & Mobile, made local topic JSON parsing fault-tolerant, and closed BGM/Web Speech/economy race conditions.',
                   'Minification-Safe Themes & Modern Flutter APIs: persisted themes via explicit stable IDs (never resetting on minified Web/APK builds), migrated deprecated Radio widgets to RadioGroup, and fixed AppBar/button contrast when Liquid Glass is OFF.',

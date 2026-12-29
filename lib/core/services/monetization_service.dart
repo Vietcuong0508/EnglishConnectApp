@@ -64,12 +64,19 @@ class MonetizationService extends ChangeNotifier {
   /// cards stay hidden so players see a clean ad-free UI.
   static const bool defaultAdsEnabled = false;
 
+  /// Flip to `true` ONLY after wiring a real Google Play Billing / StoreKit /
+  /// RevenueCat [BillingAdapter]. When `false`, real-money IAP packs are hidden
+  /// in `ShopScreen` and `purchaseProduct` refuses demo/free unlocks to comply
+  /// with Google Play Payments & Apple App Store Guideline 3.1.1.
+  static const bool defaultStoreBillingEnabled = false;
+
   static const int maxBalance = 9999999;
 
   AdNetworkAdapter adAdapter = DemoAdNetworkAdapter();
   BillingAdapter billingAdapter = DemoBillingAdapter();
 
   bool _adsEnabled = defaultAdsEnabled;
+  bool _storeBillingEnabled = defaultStoreBillingEnabled;
   int _coins = 120; // Starter welcome gift
   int _hintTokens = 3;
   int _streakFreezes = 1;
@@ -80,6 +87,7 @@ class MonetizationService extends ChangeNotifier {
   bool _isClaimingAd = false;
 
   bool get adsEnabled => _adsEnabled;
+  bool get storeBillingEnabled => _storeBillingEnabled;
   int get coins => _coins;
   int get hintTokens => _hintTokens;
   int get streakFreezes => _streakFreezes;
@@ -91,6 +99,12 @@ class MonetizationService extends ChangeNotifier {
   void setAdsEnabled(bool value) {
     if (_adsEnabled == value) return;
     _adsEnabled = value;
+    notifyListeners();
+  }
+
+  void setStoreBillingEnabled(bool value) {
+    if (_storeBillingEnabled == value) return;
+    _storeBillingEnabled = value;
     notifyListeners();
   }
 
@@ -223,6 +237,7 @@ class MonetizationService extends ChangeNotifier {
 
   /// Executes an IAP purchase through [billingAdapter] and unlocks entitlements.
   Future<bool> purchaseProduct(String productId) async {
+    if (!_storeBillingEnabled) return false;
     if (!_validProductIds.contains(productId)) return false;
 
     // Prevent duplicate non-consumable charges or repeated PRO welcome bonuses.
@@ -261,9 +276,37 @@ class MonetizationService extends ChangeNotifier {
     return true;
   }
 
+  /// Restores non-consumable / subscription entitlements via [billingAdapter]
+  /// (required by Apple App Store Guideline 3.1.1).
+  Future<int> restorePurchases() async {
+    if (!_storeBillingEnabled) return 0;
+    final owned = await billingAdapter.restorePurchases();
+    var restoredCount = 0;
+    if (owned.contains(StoreProductIds.removeAds) && !_adsRemoved) {
+      _adsRemoved = true;
+      restoredCount++;
+    }
+    if ((owned.contains(StoreProductIds.proMonthly) ||
+            owned.contains(StoreProductIds.proLifetime)) &&
+        !_isPro) {
+      _isPro = true;
+      _adsRemoved = true;
+      restoredCount++;
+    }
+    if (restoredCount > 0) {
+      notifyListeners();
+      await _persist();
+    }
+    return restoredCount;
+  }
+
   @visibleForTesting
-  Future<void> resetForTest({bool adsEnabled = defaultAdsEnabled}) async {
+  Future<void> resetForTest({
+    bool adsEnabled = defaultAdsEnabled,
+    bool storeBillingEnabled = defaultStoreBillingEnabled,
+  }) async {
     _adsEnabled = adsEnabled;
+    _storeBillingEnabled = storeBillingEnabled;
     _coins = 120;
     _hintTokens = 3;
     _streakFreezes = 1;

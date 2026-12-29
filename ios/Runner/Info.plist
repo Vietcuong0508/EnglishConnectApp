@@ -45,5 +45,9 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>English Connect uses your microphone only when you tap Speak in pronunciation practice to evaluate your spoken English words.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>English Connect uses on-device speech recognition to check your English pronunciation accuracy in What Is This? mode.</string>
 </dict>
 </plist>

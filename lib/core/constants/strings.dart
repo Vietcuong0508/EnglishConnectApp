@@ -302,4 +302,9 @@ class Strings {
   static String get classicThemesSection => "classic_themes_section".tr();
   static String get applyHolidayPack => "apply_holiday_pack".tr();
   static String get holidayPackApplied => "holiday_pack_applied".tr();
+  static String get privacyPolicyTitle => "privacy_policy_title".tr();
+  static String get privacyPolicyDesc => "privacy_policy_desc".tr();
+  static String get restorePurchases => "restore_purchases".tr();
+  static String get restorePurchasesSuccess => "restore_purchases_success".tr();
+  static String get restorePurchasesNone => "restore_purchases_none".tr();
 }

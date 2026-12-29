@@ -566,6 +566,36 @@ class SettingsScreen extends StatelessWidget {
                         onTap: () => ReleaseNotesSheet.show(context),
                       ),
                     ),
+                    _buildSettingsCard(
+                      theme: currentTheme,
+                      child: ListTile(
+                        leading: Icon(
+                          Icons.privacy_tip_outlined,
+                          color: currentTheme.iconColor,
+                        ),
+                        title: Text(
+                          Strings.privacyPolicyTitle,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: currentTheme.textColor,
+                          ),
+                        ),
+                        subtitle: Text(
+                          Strings.privacyPolicyDesc,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: currentTheme.textColor.withValues(
+                              alpha: 0.72,
+                            ),
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right_rounded,
+                          color: currentTheme.iconColor,
+                        ),
+                        onTap: () => PrivacyPolicySheet.show(context),
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -285,8 +285,9 @@ void main() {
       expect(find.text('+50 🪙'), findsNothing);
       expect(find.text('120'), findsOneWidget);
 
-      // When adsEnabled is flipped true later, AdBanner appears until VIP PRO is unlocked
+      // When adsEnabled & storeBillingEnabled are flipped true, AdBanner & VIP PRO appear
       MonetizationService.instance.setAdsEnabled(true);
+      MonetizationService.instance.setStoreBillingEnabled(true);
       await tester.pumpAndSettle();
       expect(find.text('AD'), findsOneWidget);
 
@@ -1417,6 +1418,81 @@ void main() {
 
         expect(find.text('MOUNTED_ONCE'), findsOneWidget);
         expect(mountCount, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ShopScreen hides real-money IAP packs when storeBillingEnabled is false and shows Restore Purchases when enabled',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await MonetizationService.instance.resetForTest(
+          adsEnabled: false,
+          storeBillingEnabled: false,
+        );
+        await tester.pumpWidget(_buildTestApp(home: const ShopScreen()));
+        await tester.pumpAndSettle();
+
+        // Real-money demo IAP packs must be hidden when store billing is OFF
+        expect(find.text('\$2.99 / mo'), findsNothing);
+        expect(find.text('\$0.99'), findsNothing);
+        expect(find.byIcon(Icons.restore_rounded), findsNothing);
+        // Earned-coin exchange boosters remain visible
+        expect(find.text('💡'), findsWidgets);
+
+        // Once store billing is enabled, IAP packs + Apple-required Restore Purchases button appear
+        MonetizationService.instance.setStoreBillingEnabled(true);
+        await tester.pumpAndSettle();
+        expect(find.text('\$2.99 / mo'), findsOneWidget);
+        expect(find.byIcon(Icons.restore_rounded), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PrivacyPolicySheet opens, displays public policy URL & closes cleanly on 360px phone',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: Builder(
+              builder:
+                  (ctx) => Scaffold(
+                    body: Center(
+                      child: ElevatedButton(
+                        onPressed: () => PrivacyPolicySheet.show(ctx),
+                        child: const Text('Open Privacy'),
+                      ),
+                    ),
+                  ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open Privacy'));
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 260));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PrivacyPolicySheet), findsOneWidget);
+        expect(find.text(PrivacyPolicySheet.publicPolicyUrl), findsOneWidget);
+        await tester.tap(
+          find.descendant(
+            of: find.byType(PrivacyPolicySheet),
+            matching: find.byIcon(Icons.close_rounded),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(PrivacyPolicySheet), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

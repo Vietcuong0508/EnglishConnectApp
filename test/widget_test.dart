@@ -449,6 +449,7 @@ void main() {
       expect(econ.coins, 60 + 5 * MonetizationService.rewardedAdCoins);
 
       // Purchase VIP PRO -> removes ads, grants unlimited hints & 1.5x XP
+      econ.setStoreBillingEnabled(true);
       expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isTrue);
       expect(econ.isPro, isTrue);
       expect(econ.adsRemoved, isTrue);
@@ -829,7 +830,7 @@ void main() {
       expect(econ.hintTokens, 0);
       expect(econ.remainingRewardedAdsToday, MonetizationService.maxDailyRewardedAds);
 
-      await econ.resetForTest();
+      await econ.resetForTest(storeBillingEnabled: true);
       expect(await econ.purchaseProduct('unknown_sku'), isFalse);
       expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isTrue);
       final coinsAfterFirstPro = econ.coins;
@@ -851,7 +852,7 @@ void main() {
 
       await stats.resetStats();
       final econ = MonetizationService.instance;
-      await econ.resetForTest();
+      await econ.resetForTest(storeBillingEnabled: true);
       await econ.purchaseProduct(StoreProductIds.proMonthly);
 
       final result = await stats.recordPkMatchResult(1, rewardCoins: 50);
@@ -986,4 +987,69 @@ void main() {
       expect(decoyTargetLetterCount, greaterThan(40), reason: 'Decoy fillers should scatter target starting letters across empty cells');
     });
   });
+
+  group('Phase 1 Store Readiness Tests', () {
+    test('MonetizationService disables real-money demo IAP by default until store billing is enabled', () async {
+      final econ = MonetizationService.instance;
+      await econ.resetForTest();
+      expect(MonetizationService.defaultStoreBillingEnabled, isFalse);
+      expect(econ.storeBillingEnabled, isFalse);
+
+      // Attempting real-money IAP while store billing is OFF must safely return false
+      final coinsBefore = econ.coins;
+      expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isFalse);
+      expect(await econ.purchaseProduct(StoreProductIds.coinsPack500), isFalse);
+      expect(econ.isPro, isFalse);
+      expect(econ.coins, coinsBefore);
+
+      // Earned-coin exchange still works normally
+      expect(await econ.buyHintPackWithCoins(), isTrue);
+
+      // Once store billing is explicitly enabled (with real adapter), IAP works
+      econ.setStoreBillingEnabled(true);
+      expect(await econ.purchaseProduct(StoreProductIds.proMonthly), isTrue);
+      expect(econ.isPro, isTrue);
+    });
+
+    test('ErrorReportingService caps ring buffer at 50 and isolates failing adapters', () {
+      final reporter = ErrorReportingService.instance;
+      reporter.resetForTest();
+
+      final forwarded = <String>[];
+      reporter.adapter = _TestErrorAdapter((err, _) {
+        forwarded.add(err.toString());
+        if (forwarded.length == 2) {
+          throw StateError('Simulated crash reporter outage');
+        }
+      });
+
+      for (int i = 0; i < 65; i++) {
+        reporter.recordError(
+          Exception('err-$i'),
+          StackTrace.current,
+          context: 'unit_test',
+        );
+      }
+
+      expect(reporter.recentErrors.length, ErrorReportingService.maxBufferedErrors);
+      expect(reporter.recentErrors.last.message, contains('err-64'));
+      expect(forwarded.length, 65);
+      reporter.resetForTest();
+    });
+  });
+}
+
+class _TestErrorAdapter implements ErrorReporterAdapter {
+  final void Function(Object error, StackTrace? stack) _onRecord;
+  _TestErrorAdapter(this._onRecord);
+
+  @override
+  void recordError(
+    Object error,
+    StackTrace? stackTrace, {
+    String? context,
+    bool fatal = false,
+  }) {
+    _onRecord(error, stackTrace);
+  }
 }

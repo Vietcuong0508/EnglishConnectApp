@@ -10,6 +10,7 @@ GetIt locator = GetIt.instance;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorReportingService.instance.install();
 
   final themeManager = ThemeManager();
   await Future.wait([

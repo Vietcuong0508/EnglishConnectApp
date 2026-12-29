@@ -9,3 +9,4 @@ export 'sound_effects_service.dart';
 export 'background_music_service.dart';
 export 'home_background_preloader.dart';
 export 'speech_recognition_service.dart';
+export 'error_reporting_service.dart';

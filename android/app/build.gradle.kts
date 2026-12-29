@@ -43,12 +43,27 @@ android {
         versionName = dotenv.getProperty("VER_NAME") ?: flutter.versionName
     }
 
+    val requireReleaseSigning =
+        (project.findProperty("requireReleaseSigning")?.toString()?.toBoolean() == true)
+    val releaseStoreFilePath = keystoreProperties.getProperty("storeFile")
+    val hasValidReleaseKeystore =
+        keystorePropertiesFile.exists() &&
+            !releaseStoreFilePath.isNullOrBlank() &&
+            file(releaseStoreFilePath).exists()
+
+    if (requireReleaseSigning && !hasValidReleaseKeystore) {
+        throw GradleException(
+            "Strict store release build requires android/key.properties and a valid keystore file. " +
+                "See android/key.properties.example for setup instructions.",
+        )
+    }
+
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasValidReleaseKeystore) {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+                storeFile = file(releaseStoreFilePath!!)
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
@@ -56,8 +71,8 @@ android {
 
     buildTypes {
         release {
-            // Uses android/key.properties when present; falls back to debug signing only for local builds.
-            signingConfig = if (keystorePropertiesFile.exists()) {
+            // Uses android/key.properties when present; pass -PrequireReleaseSigning=true for Store AAB builds.
+            signingConfig = if (hasValidReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")
