@@ -2,6 +2,23 @@
 
 All notable features, UI upgrades, audio additions, performance improvements, and bug fixes are documented here.
 
+## [v1.2.6] — 2026-12-29 (11-Mode Custom Spotlight Tours, Keyword Chain & Multi-Axis Word Search Overlaps)
+
+### 🪄 Custom-Colored Animated Spotlight Tours (All 11 Modes)
+- **11-Mode Non-Colliding Hue Palette (`ModeSpotlightTheme`)**: Assigned every single game mode its own distinct `accentColor` & `haloColor` spaced evenly across the 360° hue wheel (minimum circular hue separation ≥ 18°), synced with `GameModesScreen` and `ModeGuideSheet` to eliminate all color collisions.
+- **Upgraded Luminous `CoachMarkOverlay`**: Added per-step / per-overlay `accentColor` & `haloColor` driving the dual-layer luminous aura, pulsing cutout ring, directional arrow, gradient tooltip header bar, and CTA button.
+- **10 Bespoke 60fps Animated Mini-Demos + Auto-Launch & 1-Tap Replay**: Added `ModeSpotlightLauncher`, `ModeSpotlightMixin`, and 10 `RepaintBoundary` animated mini-demos (plus `AnimatedWordConnectDemo` for Classic), auto-launching once on first visit per mode (persisted in `GameSettingsService`, resettable from Settings) and replayable anytime via the `?` guide sheet.
+
+### 🔑 New Mode: Keyword Chain (`Chuỗi Từ Khóa`) & Word Search Multi-Axis Crossing Overlaps
+- **Keyword Chain (`KeywordChainScreen` / `KeywordChainGenerator` / `/keyword-chain`)**: Added the 11th game mode — staggered horizontal vocabulary rows intersecting a highlighted golden vertical **Keyword Column** across 3 tiers (Easy 4–5, Medium 6, Hard 7–8 letters), with per-row hints, early vertical Keyword guessing bonus, and 1-tap jump from Word Search & Game Modes.
+- **Multi-Axis Crossing Word Search**: Upgraded `WordSearchGenerator` to actively score cross-axis intersections (horizontal, vertical, diagonal overlaps sharing letters) with balanced word lengths and translucent hollow-stroked crossing capsules so intersecting words remain crystal-clear.
+
+### ✨ UI & Web Rendering Polish
+- **Splash & Status Bar Polish**: Fixed off-center `SplashScreen` layout and light/dark `SystemUiOverlayStyle` status bar contrast across dark gradient Splash/Onboarding and pastel game screens.
+- **Tofu-Free Web Chrome & Smooth Image Loading**: Replaced raw emoji UI chrome in `ScreenLoadingView` & `HomeScreen` HUD with bundled app icon and Material vector icons, pre-warmed Web CanvasKit `Noto Color Emoji` glyphs, and added smooth fade-in vector placeholders to `WordVisualCard` (87/87 automated tests passing).
+
+---
+
 ## [v1.2.5] — 2026-12-29 (Phase 1 — Store Release Readiness)
 
 ### 🚀 Store Compliance, Native Speech, Crash Reporting & CI/CD

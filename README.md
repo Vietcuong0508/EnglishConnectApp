@@ -5,13 +5,13 @@ Interactive bilingual (VI / EN) English vocabulary, listening, pronunciation, an
 - **Live Web App**: https://vietcuong0508.github.io/EnglishConnectApp/
 - **Product Landing Page**: https://vietcuong0508.github.io/EnglishConnectApp/landing/
 - **Privacy Policy & Terms**: https://vietcuong0508.github.io/EnglishConnectApp/landing/privacy.html
-- **Latest Android ARM64 APK**: https://vietcuong0508.github.io/EnglishConnectApp/downloads/EnglishConnect-v1.2.5-arm64.apk
+- **Latest Android ARM64 APK**: https://vietcuong0508.github.io/EnglishConnectApp/downloads/EnglishConnect-v1.2.6-arm64.apk
 
 ## Features
 
-- **10 Game Modes**: Classic Word Connect, 60s Speed Blitz, Listening Quiz, Daily Wordle, Match Pairs, PK Arena (Bot AI 1v1), *What is this?* Voice Pronunciation, Word Search (`8×8` / `9×9` / `10×10` with 8 directions & decoys), Sentence Builder, and Boss Rush Tower.
+- **11 Game Modes**: Classic Word Connect, 60s Speed Blitz, Listening Quiz, Daily Wordle, Match Pairs, PK Arena (Bot AI 1v1), *What is this?* Voice Pronunciation, Word Search (`8×8` / `9×9` / `10×10` with multi-axis crossing overlaps & decoys), **Keyword Chain (`Chuỗi Từ Khóa`)**, Sentence Builder, and Boss Rush Tower.
 - **480 CEFR-Graded Words (A1–C1)** across 16 built-in topics + **Custom Topics** with encrypted HTTPS dictionary & IPA suggestions.
-- **Visual & Audio Craft**: 7-layer optical **Liquid Glass UI** (toggleable ON/OFF), 11 themes (including 6 seasonal holiday packs), 13 built-in royalty-free BGM tracks, and interactive Spotlight Walkthroughs.
+- **Visual & Audio Craft**: 7-layer optical **Liquid Glass UI** (toggleable ON/OFF), 11 themes (including 6 seasonal holiday packs), 13 built-in royalty-free BGM tracks, and **custom-colored animated Spotlight Walkthroughs** across all 11 modes.
 - **Local-First Privacy**: Progress, settings, and custom vocabulary are stored locally on-device with zero cross-app tracking.
 
 ## Local Development

@@ -4,9 +4,9 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// Bilingual Liquid Glass modal displaying full v1.2.5 Update Notes (features & fixes).
+/// Bilingual Liquid Glass modal displaying full v1.2.6 Update Notes (features & fixes).
 class ReleaseNotesSheet extends StatelessWidget {
-  static const String currentVersion = 'v1.2.5';
+  static const String currentVersion = 'v1.2.6';
 
   const ReleaseNotesSheet({super.key});
 
@@ -36,7 +36,16 @@ class ReleaseNotesSheet extends StatelessWidget {
         isVi
             ? const [
               (
-                '🚀 Chuẩn phát hành Store Giai đoạn 1 & Truy tìm từ 3 cấp độ (Mới v1.2.5)',
+                '🪄 Spotlight 11 Màu Riêng, Chuỗi Từ Khóa & Đè Chữ Đa Trục (Mới v1.2.6)',
+                [
+                  'Hướng dẫn động Spotlight cho toàn bộ 11 chế độ chơi với 11 tông màu Accent + Halo tách biệt trên vòng màu 360° (không trùng lặp), kèm 10 demo hoạt hình 60fps, tự động chạy lần đầu và xem lại 1 chạm từ nút ?.',
+                  'Ra mắt chế độ thứ 11 — Chuỗi Từ Khóa (Keyword Chain): giải chuỗi nhiều từ hàng ngang giao cắt để mở dần cột Từ Khóa dọc vàng kim (3 cấp độ 4–8 chữ), hỗ trợ gợi ý từng hàng và đoán sớm cột Từ Khóa nhận thưởng lớn.',
+                  'Nâng cấp Truy Tìm Từ (Word Search) đa trục ngang / dọc / chéo có đè chữ chia sẻ ký tự thông minh cùng dải chọn bán trong suốt giúp dễ đọc giao điểm.',
+                  'Tối ưu hiển thị Splash, thanh trạng thái sáng/tối, chuyển toàn bộ HUD/Loading sang icon vector sắc nét hết lỗi ô vuông emoji trên Web và thêm hiệu ứng tải ảnh mượt mà.',
+                ],
+              ),
+              (
+                '🚀 Chuẩn phát hành Store Giai đoạn 1 & Truy tìm từ 3 cấp độ (v1.2.5)',
                 [
                   'Nhận diện giọng nói native trên Android/iOS (speech_to_text) cho chế độ luyện nói What is this?, bổ sung đầy đủ quyền micro & iOS PrivacyInfo.xcprivacy.',
                   'Khóa an toàn gói mua IAP demo (ẩn gói tiền thật cho đến khi gắn Google Play Billing / StoreKit, kèm nút Khôi phục giao dịch chuẩn Apple), bổ sung trang Chính sách quyền riêng tư ngay trong Cài đặt và trình bắt lỗi toàn cục ErrorReportingService.',
@@ -149,7 +158,16 @@ class ReleaseNotesSheet extends StatelessWidget {
             ]
             : const [
               (
-                '🚀 Phase 1 Store Readiness & 3-Tier Word Search (New v1.2.5)',
+                '🪄 11-Color Spotlights, Keyword Chain & Multi-Axis Overlaps (New v1.2.6)',
+                [
+                  'Custom-colored animated Spotlight guides for all 11 game modes using 11 distinct hue-separated accent & halo palettes across the 360° color wheel (zero collisions), paired with 10 bespoke 60fps animated demos, automatic first-visit launch & 1-tap ? replay.',
+                  'Brand-new 11th mode — Keyword Chain: solve staggered horizontal clues to unlock a glowing vertical golden Keyword column across 3 tiers (4–8 letters), with row hints and early Keyword guessing bonuses.',
+                  'Multi-Axis Crossing Word Search: horizontal, vertical & diagonal words now actively intersect and share letters with translucent hollow-stroked crossing capsules.',
+                  'Polished Splash & status bar contrast, replaced emoji HUD/loading chrome with crisp vector icons (zero Web tofu boxes), and added smooth image fade-in placeholders.',
+                ],
+              ),
+              (
+                '🚀 Phase 1 Store Readiness & 3-Tier Word Search (v1.2.5)',
                 [
                   'Native Android & iOS voice recognition (speech_to_text) for "What is this?" pronunciation mode, complete with microphone permissions & Apple PrivacyInfo.xcprivacy.',
                   'Store-safe IAP feature gate (hides demo real-money cards until real Play Billing / StoreKit is connected, plus Apple-required Restore Purchases), in-app & public Privacy Policy, and global ErrorReportingService boundary.',
