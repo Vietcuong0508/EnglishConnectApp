@@ -153,6 +153,29 @@ class WordVisualCard extends StatelessWidget {
             fit: BoxFit.cover,
             filterQuality: FilterQuality.medium,
             semanticLabel: word,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded) return child;
+              final loaded = frame != null;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (!loaded)
+                    Center(
+                      child: Icon(
+                        Icons.auto_stories_rounded,
+                        size: dim * 0.42,
+                        color: visual.primaryColor.withValues(alpha: 0.45),
+                      ),
+                    ),
+                  AnimatedOpacity(
+                    opacity: loaded ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOut,
+                    child: child,
+                  ),
+                ],
+              );
+            },
             errorBuilder: (_, __, ___) => Center(
               child: Text(
                 visual.symbol,

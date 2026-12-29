@@ -70,6 +70,8 @@ class RouteReadinessScope extends InheritedWidget {
 /// flickers and Web shader compilation stutter).
 class ScreenLoadingView extends StatefulWidget {
   final String emoji;
+  final IconData? icon;
+  final bool useAppIcon;
   final String? title;
   final String? subtitle;
   final bool fullScreen;
@@ -78,11 +80,59 @@ class ScreenLoadingView extends StatefulWidget {
   const ScreenLoadingView({
     super.key,
     this.emoji = '✨',
+    this.icon,
+    this.useAppIcon = false,
     this.title,
     this.subtitle,
     this.fullScreen = false,
     this.isOverlayCover = false,
   });
+
+  static IconData iconForEmoji(String emoji) {
+    switch (emoji.trim()) {
+      case '🎯':
+        return Icons.gps_fixed_rounded;
+      case '🧭':
+        return Icons.explore_rounded;
+      case '⚡':
+        return Icons.bolt_rounded;
+      case '🎧':
+        return Icons.headphones_rounded;
+      case '🧩':
+        return Icons.extension_rounded;
+      case '🃏':
+        return Icons.style_rounded;
+      case '⚔️':
+      case '⚔':
+        return Icons.sports_martial_arts_rounded;
+      case '🎙️':
+      case '🎙':
+        return Icons.record_voice_over_rounded;
+      case '🔍':
+        return Icons.search_rounded;
+      case '✍️':
+      case '✍':
+        return Icons.edit_note_rounded;
+      case '🐉':
+        return Icons.local_fire_department_rounded;
+      case '🏆':
+        return Icons.emoji_events_rounded;
+      case '🛍️':
+      case '🛍':
+        return Icons.storefront_rounded;
+      case '⚙️':
+      case '⚙':
+        return Icons.settings_rounded;
+      case '👤':
+        return Icons.person_rounded;
+      case '📚':
+        return Icons.menu_book_rounded;
+      case '🇬🇧':
+        return Icons.school_rounded;
+      default:
+        return Icons.auto_awesome_rounded;
+    }
+  }
 
   @override
   State<ScreenLoadingView> createState() => _ScreenLoadingViewState();
@@ -123,15 +173,22 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
     super.dispose();
   }
 
-  String _pickTip() {
+  (IconData, String) _pickTip() {
     final tips = [
-      Strings.loadingTip1,
-      Strings.loadingTip2,
-      Strings.loadingTip3,
-      Strings.loadingTip4,
+      (Icons.lightbulb_rounded, Strings.loadingTip1),
+      (Icons.local_fire_department_rounded, Strings.loadingTip2),
+      (Icons.music_note_rounded, Strings.loadingTip3),
+      (Icons.auto_awesome_rounded, Strings.loadingTip4),
     ];
     final seed = (widget.title?.hashCode ?? 0) ^ widget.emoji.hashCode;
-    return tips[seed.abs() % tips.length];
+    final selected = tips[seed.abs() % tips.length];
+    // Strip leading decorative emoji (e.g. "💡 ", "🔥 ", "🎵 ", "✨ ") so the
+    // loading screen never renders CanvasKit tofu boxes before emoji fonts load.
+    final cleaned = selected.$2.replaceFirst(
+      RegExp(r'^[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]+\s*', unicode: true),
+      '',
+    );
+    return (selected.$1, cleaned.isNotEmpty ? cleaned : selected.$2);
   }
 
   @override
@@ -149,6 +206,72 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
             ? widget.title!
             : Strings.loadingScreenTitle;
     final displaySubtitle = widget.subtitle ?? Strings.loadingScreenSubtitle;
+    final badgeIcon = widget.icon ?? ScreenLoadingView.iconForEmoji(widget.emoji);
+    final (tipIcon, tipText) = _pickTip();
+
+    final Widget badge =
+        widget.useAppIcon
+            ? Container(
+              width: 84,
+              height: 84,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.78),
+                  width: 2.2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.iconColor.withValues(alpha: 0.24),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(21.8),
+                child: Image.asset(
+                  'assets/icons/app_icon.png',
+                  width: 84,
+                  height: 84,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: theme.cardColor.withValues(alpha: 0.92),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      badgeIcon,
+                      size: 38,
+                      color: theme.iconColor,
+                    ),
+                  ),
+                ),
+              ),
+            )
+            : Container(
+              width: 82,
+              height: 82,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: theme.cardColor.withValues(alpha: 0.88),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.iconColor.withValues(alpha: 0.22),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                badgeIcon,
+                size: 38,
+                color: theme.iconColor,
+              ),
+            );
 
     final content = Center(
       child: ConstrainedBox(
@@ -158,27 +281,7 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 82,
-                height: 82,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: theme.cardColor.withValues(alpha: 0.88),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.72),
-                    width: 2,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.iconColor.withValues(alpha: 0.22),
-                      blurRadius: 22,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Text(widget.emoji, style: const TextStyle(fontSize: 38)),
-              ),
+              badge,
               const SizedBox(height: 18),
               Text(
                 displayTitle,
@@ -230,15 +333,31 @@ class _ScreenLoadingViewState extends State<ScreenLoadingView> {
                     width: 1,
                   ),
                 ),
-                child: Text(
-                  _pickTip(),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1.35,
-                    fontWeight: FontWeight.w600,
-                    color: theme.textColor.withValues(alpha: 0.84),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1.5, right: 6),
+                      child: Icon(
+                        tipIcon,
+                        size: 15,
+                        color: theme.iconColor,
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        tipText,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.35,
+                          fontWeight: FontWeight.w600,
+                          color: theme.textColor.withValues(alpha: 0.84),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

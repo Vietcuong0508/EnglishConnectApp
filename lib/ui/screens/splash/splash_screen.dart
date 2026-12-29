@@ -4,6 +4,7 @@ import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/holiday_effect_overlay.dart';
 import 'package:english_connect/ui/widgets/release_notes_sheet.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -137,6 +138,25 @@ class _SplashScreenState extends State<SplashScreen>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
+                  if (kIsWeb)
+                    // Pre-warm CanvasKit's lazy Noto Color Emoji woff2 subsets
+                    // during the 1.45s splash so avatars & emoji badges render
+                    // cleanly on frame 0 without tofu boxes on Home/Onboarding.
+                    const Positioned(
+                      left: 0,
+                      top: 0,
+                      child: IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: Opacity(
+                            opacity: 0.01,
+                            child: Text(
+                              '🦊🦉🐼🦁🐨🦄🐸🚀🪙🔥👑✨💡🎵🎯🏆🎨🍎🐶🚗⚽🌍📚🎧🧩🃏⚔🎙🔍✍🐉🛍⚙👤🇬🇧🇻🇳',
+                              style: TextStyle(fontSize: 1),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   Positioned.fill(
                     child: HolidayEffectOverlay(
                       mode: GameSettingsService.instance.holidayEffectMode,

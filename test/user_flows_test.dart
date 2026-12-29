@@ -1585,6 +1585,57 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'ScreenLoadingView and HomeScreen HUD use vector icons & app icon instead of raw emojis (zero Web tofu boxes)',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        // 1. Route loading screen uses crisp Material vector icons (never raw emoji)
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(360, 740),
+            home: const ScreenLoadingView(
+              emoji: '⚡',
+              title: 'Speed Blitz',
+              fullScreen: true,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+        expect(find.text('⚡'), findsNothing);
+        expect(find.byType(Icon), findsAtLeastNWidgets(2)); // badge + tip icon
+        expect(tester.takeException(), isNull);
+
+        // 2. HomeScreen loading curtain uses bundled app icon (never 🇬🇧) & HUD uses vector coin/streak icons
+        await PlayerStatsService.instance.recordCorrectWord(
+          'apple',
+          difficulty: WordDifficulty.easy,
+        );
+        await GameSettingsService.instance.resetForTest(
+          hasSeenOnboarding: true,
+          hasSeenHomeTour: true,
+        );
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(360, 740),
+            home: const HomeScreen(),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(find.text('🇬🇧'), findsNothing);
+        expect(find.byIcon(Icons.monetization_on_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.local_fire_department_rounded), findsOneWidget);
+        expect(find.textContaining('🪙'), findsNothing);
+        expect(find.textContaining('🔥'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

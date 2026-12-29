@@ -467,9 +467,26 @@ class _HomeScreenState extends State<HomeScreen>
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  stats.avatarEmoji,
-                                  style: const TextStyle(fontSize: 22),
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: theme.primaryColor.withValues(
+                                      alpha: 0.22,
+                                    ),
+                                    border: Border.all(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.55,
+                                      ),
+                                      width: 1.2,
+                                    ),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    stats.avatarEmoji,
+                                    style: const TextStyle(fontSize: 19),
+                                  ),
                                 ),
                                 const SizedBox(width: 8),
                                 Flexible(
@@ -495,21 +512,68 @@ class _HomeScreenState extends State<HomeScreen>
                                           ),
                                           if (econ.isPro) ...[
                                             const SizedBox(width: 4),
-                                            const Text(
-                                              '👑',
-                                              style: TextStyle(fontSize: 12),
+                                            const Icon(
+                                              Icons.workspace_premium_rounded,
+                                              size: 14,
+                                              color: Color(0xFFD97706),
                                             ),
                                           ],
                                         ],
                                       ),
-                                      Text(
-                                        'LV ${stats.level} • 🪙 ${econ.coins}${stats.currentStreak > 0 ? ' • 🔥${stats.currentStreak}' : ''}',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w700,
-                                          color: theme.iconColor,
+                                      FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'LV ${stats.level} • ',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: theme.iconColor,
+                                              ),
+                                            ),
+                                            const Icon(
+                                              Icons.monetization_on_rounded,
+                                              size: 13,
+                                              color: Color(0xFFD97706),
+                                            ),
+                                            const SizedBox(width: 2),
+                                            Text(
+                                              '${econ.coins}',
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: theme.iconColor,
+                                              ),
+                                            ),
+                                            if (stats.currentStreak > 0) ...[
+                                              Text(
+                                                ' • ',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: theme.iconColor,
+                                                ),
+                                              ),
+                                              const Icon(
+                                                Icons
+                                                    .local_fire_department_rounded,
+                                                size: 13,
+                                                color: Color(0xFFEA580C),
+                                              ),
+                                              const SizedBox(width: 1),
+                                              Text(
+                                                '${stats.currentStreak}',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: theme.iconColor,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                       ),
                                     ],
@@ -635,7 +699,7 @@ class _HomeScreenState extends State<HomeScreen>
                       }
                     },
                     child: ScreenLoadingView(
-                      emoji: '🇬🇧',
+                      useAppIcon: true,
                       title: Strings.appName,
                       fullScreen: true,
                       isOverlayCover: true,
