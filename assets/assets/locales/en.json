@@ -400,5 +400,21 @@
     "privacy_policy_desc": "Local-first data safety, dictionary lookups & microphone permissions",
     "restore_purchases": "Restore Purchases",
     "restore_purchases_success": "Previous purchases restored successfully!",
-    "restore_purchases_none": "No previous store purchases found."
+    "restore_purchases_none": "No previous store purchases found.",
+    "mode_keyword_chain_title": "Keyword Chain (Crossword)",
+    "mode_keyword_chain_desc": "Solve a chain of horizontal clue words to uncover the secret vertical Keyword column!",
+    "keyword_column_label": "KEYWORD",
+    "guess_keyword_cta": "Guess Keyword",
+    "guess_keyword_hint": "Type the secret vertical keyword to win early + bonus XP!",
+    "keyword_wrong_guess": "Not quite — solve more horizontal clues!",
+    "keyword_chain_complete": "Secret Keyword Unlocked!",
+    "keyword_early_bonus": "Early Solve Bonus",
+    "keyword_row_clue_prefix": "Row",
+    "keyword_tap_row_hint": "Tap any row to solve or tap Guess Keyword",
+    "keyword_new_chain": "New Chain",
+    "guide_keyword_chain_goal": "Solve a chain of horizontal words to reveal the hidden vertical Keyword column!",
+    "guide_keyword_chain_s1": "Tap any horizontal row — the clue card displays its visual illustration, Vietnamese meaning, and letter count.",
+    "guide_keyword_chain_s2": "Type the matching English word on the keyboard. Each solved row illuminates 1 golden letter in the vertical Keyword column!",
+    "guide_keyword_chain_s3": "Spotted the vertical Keyword early? Tap 'Guess Keyword' to unlock the whole board for an early-solve XP bonus!",
+    "guide_keyword_chain_tip": "Golden-bordered cells align vertically to spell the secret Keyword. Use Hint 💡 to reveal a letter whenever stuck."
 }

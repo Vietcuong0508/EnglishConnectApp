@@ -400,5 +400,21 @@
     "privacy_policy_desc": "Lưu dữ liệu cục bộ, tra từ điển HTTPS & quyền micro tùy chọn",
     "restore_purchases": "Khôi phục giao dịch",
     "restore_purchases_success": "Đã khôi phục thành công giao dịch trước đó!",
-    "restore_purchases_none": "Không tìm thấy giao dịch nào trên cửa hàng."
+    "restore_purchases_none": "Không tìm thấy giao dịch nào trên cửa hàng.",
+    "mode_keyword_chain_title": "Chuỗi Từ Khóa (Keyword Chain)",
+    "mode_keyword_chain_desc": "Giải dải chuỗi nhiều từ hàng ngang để mở khóa cột chữ Từ Khóa bí mật theo chiều dọc!",
+    "keyword_column_label": "TỪ KHÓA",
+    "guess_keyword_cta": "Đoán từ khóa",
+    "guess_keyword_hint": "Nhập từ khóa dọc bí mật để thắng sớm + thưởng XP!",
+    "keyword_wrong_guess": "Chưa đúng từ khóa — giải thêm hàng ngang nhé!",
+    "keyword_chain_complete": "Đã mở khóa Từ Khóa bí mật!",
+    "keyword_early_bonus": "Thưởng giải sớm",
+    "keyword_row_clue_prefix": "Hàng",
+    "keyword_tap_row_hint": "Chạm hàng ngang bất kỳ để nhập từ hoặc bấm Đoán từ khóa",
+    "keyword_new_chain": "Chuỗi mới",
+    "guide_keyword_chain_goal": "Giải dải chuỗi các từ hàng ngang để tìm ra cột Từ Khóa bí mật theo chiều dọc!",
+    "guide_keyword_chain_s1": "Chọn một hàng ngang bất kỳ — thẻ gợi ý sẽ hiện hình ảnh minh họa, nghĩa tiếng Việt và số chữ cái.",
+    "guide_keyword_chain_s2": "Gõ từ tiếng Anh tương ứng bằng bàn phím. Mỗi hàng giải đúng sẽ thắp sáng 1 chữ cái vàng trên cột Từ Khóa dọc!",
+    "guide_keyword_chain_s3": "Nếu đã đoán ra Từ Khóa dọc trước khi giải hết hàng ngang, bấm 'Đoán từ khóa' để mở toàn bộ bảng & nhận thưởng giải sớm!",
+    "guide_keyword_chain_tip": "Các ô viền vàng thẳng hàng theo chiều dọc tạo thành Từ Khóa bí mật. Dùng Gợi ý 💡 để mở 1 chữ cái khi bị kẹt."
 }
