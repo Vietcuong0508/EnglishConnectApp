@@ -73,9 +73,14 @@ class _GameModesScreenState extends State<GameModesScreen> {
     final stats = context.watch<PlayerStatsService>();
     final ui = ResponsiveUi.of(context);
 
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.45);
+    final double cardHeight = (118.0 * textScale).roundToDouble();
+
     final modeCards = <Widget>[
       // 1. What is this called? Viral Voice Pronunciation Challenge
       _ModeCard(
+        key: const ValueKey<String>('mode_card_speakPicture'),
         emoji: '🎙️',
         title: Strings.modeSpeakTitle,
         description: Strings.modeSpeakDesc,
@@ -93,6 +98,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 2. 1v1 PK Arena
       _ModeCard(
+        key: const ValueKey<String>('mode_card_pkArena'),
         emoji: '⚔️',
         title: Strings.modePkTitle,
         description: Strings.modePkDesc,
@@ -109,6 +115,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 3. Word Search 8x8..10x10 (Top Store)
       _ModeCard(
+        key: const ValueKey<String>('mode_card_wordSearch'),
         emoji: '🔍',
         title: Strings.modeWordSearchTitle,
         description: Strings.modeWordSearchDesc,
@@ -125,6 +132,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 4. Keyword Chain Crossword (Multi-phrase -> Vertical Keyword Column)
       _ModeCard(
+        key: const ValueKey<String>('mode_card_keywordChain'),
         emoji: '🔑',
         title: Strings.modeKeywordChainTitle,
         description: Strings.modeKeywordChainDesc,
@@ -141,6 +149,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 5. Sentence Context Builder (Top Store)
       _ModeCard(
+        key: const ValueKey<String>('mode_card_sentenceBuilder'),
         emoji: '✍️',
         title: Strings.modeSentenceTitle,
         description: Strings.modeSentenceDesc,
@@ -158,6 +167,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 6. Match Pairs Madness
       _ModeCard(
+        key: const ValueKey<String>('mode_card_matchPairs'),
         emoji: '🃏',
         title: Strings.modeMatchTitle,
         description: Strings.modeMatchDesc,
@@ -177,6 +187,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 7. Daily Wordle Challenge
       _ModeCard(
+        key: const ValueKey<String>('mode_card_wordle'),
         emoji: '🧩',
         title: Strings.modeWordleTitle,
         description: Strings.modeWordleDesc,
@@ -202,6 +213,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 8. 60s Speed Blitz
       _ModeCard(
+        key: const ValueKey<String>('mode_card_speedBlitz'),
         emoji: '⚡',
         title: Strings.modeBlitzTitle,
         description: Strings.modeBlitzDesc,
@@ -221,6 +233,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 9. Listening Quiz (3 Hearts)
       _ModeCard(
+        key: const ValueKey<String>('mode_card_listening'),
         emoji: '🎧',
         title: Strings.modeListeningTitle,
         description: Strings.modeListeningDesc,
@@ -237,6 +250,7 @@ class _GameModesScreenState extends State<GameModesScreen> {
 
       // 10. Classic Word Connect
       _ModeCard(
+        key: const ValueKey<String>('mode_card_classic'),
         emoji: '🎯',
         title: Strings.modeClassicTitle,
         description: Strings.modeClassicDesc,
@@ -365,35 +379,38 @@ class _GameModesScreenState extends State<GameModesScreen> {
                           const SizedBox(height: 16),
 
                           // FEATURED SPECIAL MODE HERO BANNER: Boss Rush Tower!
-                          _buildSpecialBossBanner(context, stats, ui),
-                          const SizedBox(height: 16),
+                          _buildSpecialBossBanner(
+                            context,
+                            stats,
+                            ui,
+                            cardHeight,
+                          ),
+                          const SizedBox(height: 12),
 
-                          // Responsive 1-col (phone) or 2-col (tablet/desktop) grid
+                          // Responsive 1-col (phone) or 2-col (tablet/desktop) uniform grid
                           if (ui.modeGridColumns > 1)
-                            LayoutBuilder(
-                              builder: (context, constraints) {
-                                final colWidth =
-                                    ((constraints.maxWidth - 14) / 2).clamp(
-                                      260.0,
-                                      520.0,
-                                    );
-                                return Wrap(
-                                  spacing: 14,
-                                  runSpacing: 0,
-                                  children:
-                                      modeCards
-                                          .map(
-                                            (card) => SizedBox(
-                                              width: colWidth,
-                                              child: card,
-                                            ),
-                                          )
-                                          .toList(),
-                                );
-                              },
+                            GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: modeCards.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                    mainAxisExtent: cardHeight,
+                                  ),
+                              itemBuilder: (_, index) => modeCards[index],
                             )
                           else
-                            ...modeCards,
+                            for (final card in modeCards)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: SizedBox(
+                                  height: cardHeight,
+                                  child: card,
+                                ),
+                              ),
                         ],
                       ),
                     ),
@@ -412,8 +429,11 @@ class _GameModesScreenState extends State<GameModesScreen> {
     BuildContext context,
     PlayerStatsService stats,
     ResponsiveUi ui,
+    double cardHeight,
   ) {
     return Container(
+      key: const ValueKey<String>('mode_card_bossRush'),
+      height: cardHeight,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -444,51 +464,55 @@ class _GameModesScreenState extends State<GameModesScreen> {
             );
           },
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
             child: Row(
               children: [
                 Container(
-                  width: 64,
-                  height: 64,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   alignment: Alignment.center,
-                  child: const Text('🐉', style: TextStyle(fontSize: 36)),
+                  child: const Text('🐉', style: TextStyle(fontSize: 30)),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
+                      Row(
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.amber.shade300,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              '✨ ${Strings.specialModeBadge}',
-                              style: const TextStyle(
-                                color: Colors.black87,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w900,
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.amber.shade300,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                '✨ ${Strings.specialModeBadge}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.black87,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w900,
+                                ),
                               ),
                             ),
                           ),
-                          if (stats.bestBossStage > 0)
+                          if (stats.bestBossStage > 0) ...[
+                            const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 8,
-                                vertical: 2.5,
+                                vertical: 2,
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.black26,
@@ -496,6 +520,8 @@ class _GameModesScreenState extends State<GameModesScreen> {
                               ),
                               child: Text(
                                 '${Strings.bossStage} ${stats.bestBossStage}/10',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 10.5,
@@ -503,13 +529,17 @@ class _GameModesScreenState extends State<GameModesScreen> {
                                 ),
                               ),
                             ),
+                          ],
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         Strings.modeBossTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: ui.fontSize(17.5),
+                          fontSize: ui.fontSize(16),
+                          height: 1.2,
                           fontWeight: FontWeight.w900,
                           color: Colors.white,
                         ),
@@ -517,8 +547,11 @@ class _GameModesScreenState extends State<GameModesScreen> {
                       const SizedBox(height: 3),
                       Text(
                         Strings.modeBossDesc,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
+                          height: 1.25,
                           color: Colors.white70,
                         ),
                       ),
@@ -530,9 +563,15 @@ class _GameModesScreenState extends State<GameModesScreen> {
                   icon: const Icon(
                     Icons.help_outline_rounded,
                     color: Colors.white,
+                    size: 22,
                   ),
                   onPressed:
                       () => ModeGuideSheet.show(context, GameModeType.bossRush),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: Colors.white,
+                  size: 26,
                 ),
               ],
             ),
@@ -554,6 +593,7 @@ class _ModeCard extends StatelessWidget {
   final VoidCallback onHelp;
 
   const _ModeCard({
+    super.key,
     required this.emoji,
     required this.title,
     required this.description,
@@ -567,7 +607,6 @@ class _ModeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 14),
       decoration: LiquidGlassSurface.decoration(
         context,
         theme,
@@ -581,7 +620,7 @@ class _ModeCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 6, 14),
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
             child: Row(
               children: [
                 Container(
@@ -597,46 +636,49 @@ class _ModeCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            title,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: theme.textColor,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2.5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: accentColor.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: accentColor,
-                              ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          height: 1.2,
+                          fontWeight: FontWeight.bold,
+                          color: theme.textColor,
+                        ),
                       ),
-                      const SizedBox(height: 5),
+                      const SizedBox(height: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: accentColor.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          badgeText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.bold,
+                            color: accentColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
                       Text(
                         description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 12,
+                          height: 1.25,
                           color: theme.textColor.withValues(alpha: 0.75),
                         ),
                       ),

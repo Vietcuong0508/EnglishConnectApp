@@ -578,6 +578,89 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'GameModesScreen renders all 11 mode cards with uniform equal sizes on both phone (360px) and desktop (1200px)',
+      (tester) async {
+        const gridModeIds = [
+          'speakPicture',
+          'pkArena',
+          'wordSearch',
+          'keywordChain',
+          'sentenceBuilder',
+          'matchPairs',
+          'wordle',
+          'speedBlitz',
+          'listening',
+          'classic',
+        ];
+
+        // 1. Compact 360px phone (1-column): all 11 cards share identical width & height
+        tester.view.physicalSize = const Size(360, 2200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(360, 2200),
+            home: const GameModesScreen(),
+          ),
+        );
+        await _flushAsyncLoad(tester);
+        await tester.pumpAndSettle();
+
+        final bossPhoneSize = tester.getSize(
+          find.byKey(const ValueKey<String>('mode_card_bossRush')),
+        );
+        for (final id in gridModeIds) {
+          final size = tester.getSize(
+            find.byKey(ValueKey<String>('mode_card_$id')),
+          );
+          expect(
+            size.height,
+            bossPhoneSize.height,
+            reason: 'Card $id height differed on 360px phone',
+          );
+          expect(
+            size.width,
+            bossPhoneSize.width,
+            reason: 'Card $id width differed on 360px phone',
+          );
+        }
+        expect(tester.takeException(), isNull);
+
+        // 2. Wide 1200px desktop (2-column grid): all 10 grid cards share identical width & height,
+        // and Boss Rush hero banner shares the exact same height
+        tester.view.physicalSize = const Size(1200, 1400);
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(1200, 1400),
+            home: const GameModesScreen(),
+          ),
+        );
+        await _flushAsyncLoad(tester);
+        await tester.pumpAndSettle();
+
+        final bossDesktopSize = tester.getSize(
+          find.byKey(const ValueKey<String>('mode_card_bossRush')),
+        );
+        final firstGridSize = tester.getSize(
+          find.byKey(ValueKey<String>('mode_card_${gridModeIds.first}')),
+        );
+        expect(firstGridSize.height, bossDesktopSize.height);
+        for (final id in gridModeIds) {
+          final size = tester.getSize(
+            find.byKey(ValueKey<String>('mode_card_$id')),
+          );
+          expect(
+            size,
+            firstGridSize,
+            reason: 'Desktop 2-col grid card $id size differed',
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('ProfileScreen renders stats, PRO badge, and achievements cleanly on 360px phone', (
       tester,
     ) async {
