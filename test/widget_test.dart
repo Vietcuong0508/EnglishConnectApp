@@ -1269,6 +1269,34 @@ void main() {
         expect(settings.hasSeenGameTour, isFalse);
       },
     );
+
+    test(
+      'Holiday themes return proper English names in EN locale and Vietnamese names in VI locale',
+      () {
+        final vietnameseDiacritics = RegExp(
+          r'[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]',
+          caseSensitive: false,
+        );
+        expect(ThemeManager.holidayThemes.length, 6);
+        for (final theme in ThemeManager.holidayThemes) {
+          final enName = theme.displayName(isVietnamese: false);
+          final viName = theme.displayName(isVietnamese: true);
+          expect(enName.isNotEmpty, isTrue);
+          expect(viName.isNotEmpty, isTrue);
+          expect(
+            vietnameseDiacritics.hasMatch(enName),
+            isFalse,
+            reason:
+                'Holiday theme ${theme.id} leaked Vietnamese text "$enName" in English mode',
+          );
+          expect(
+            enName,
+            isNot(viName),
+            reason: 'Holiday theme ${theme.id} should localize between EN and VI',
+          );
+        }
+      },
+    );
   });
 }
 

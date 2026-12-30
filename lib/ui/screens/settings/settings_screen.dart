@@ -35,7 +35,9 @@ class SettingsScreen extends StatelessWidget {
                     // Theme selector
                     CustomButton(
                       title: Strings.chooseTheme,
-                      description: currentTheme.name,
+                      description: currentTheme.displayName(
+                        isVietnamese: isVietnamese,
+                      ),
                       onPressed: () => _showThemeSelection(context),
                       icon: Icons.color_lens_rounded,
                     ),
@@ -662,6 +664,7 @@ class SettingsScreen extends StatelessWidget {
   void _showThemeSelection(BuildContext context) {
     final themeManager = context.read<ThemeManager>();
     final current = themeManager.currentTheme;
+    final isVietnamese = context.locale.languageCode == 'vi';
 
     showModalBottomSheet<void>(
       context: context,
@@ -745,7 +748,7 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  theme.name,
+                                  theme.displayName(isVietnamese: isVietnamese),
                                   textAlign: TextAlign.center,
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,

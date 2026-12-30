@@ -5,6 +5,9 @@ abstract class ThemeColors {
   /// Stable storage identifier safe under dart2js minification & `--obfuscate`.
   String get id;
   String get name;
+  String get nameVi => name;
+  String displayName({required bool isVietnamese}) =>
+      isVietnamese ? nameVi : name;
   String get emoji => '🎨';
   bool get isHoliday => false;
   HolidayEffectMode? get linkedHoliday => null;
@@ -203,7 +206,9 @@ class ChristmasTheme extends ThemeColors {
   @override
   String get id => "christmas";
   @override
-  String get name => "Noel Giáng Sinh";
+  String get name => "Christmas";
+  @override
+  String get nameVi => "Noel Giáng Sinh";
   @override
   String get emoji => "🎄";
   @override
@@ -243,7 +248,9 @@ class LunarNewYearTheme extends ThemeColors {
   @override
   String get id => "lunar_new_year";
   @override
-  String get name => "Tết Nguyên Đán";
+  String get name => "Lunar New Year";
+  @override
+  String get nameVi => "Tết Nguyên Đán";
   @override
   String get emoji => "🌸";
   @override
@@ -283,7 +290,9 @@ class NewYearTheme extends ThemeColors {
   @override
   String get id => "new_year";
   @override
-  String get name => "Pháo Hoa Năm Mới";
+  String get name => "New Year Gala";
+  @override
+  String get nameVi => "Pháo Hoa Năm Mới";
   @override
   String get emoji => "🎆";
   @override
@@ -323,7 +332,9 @@ class ValentineTheme extends ThemeColors {
   @override
   String get id => "valentine";
   @override
-  String get name => "Valentine Ngọt Ngào";
+  String get name => "Valentine Rose";
+  @override
+  String get nameVi => "Valentine Ngọt Ngào";
   @override
   String get emoji => "💖";
   @override
@@ -363,7 +374,9 @@ class MidAutumnTheme extends ThemeColors {
   @override
   String get id => "mid_autumn";
   @override
-  String get name => "Đêm Trăng Trung Thu";
+  String get name => "Mid-Autumn Moon";
+  @override
+  String get nameVi => "Đêm Trăng Trung Thu";
   @override
   String get emoji => "🏮";
   @override
@@ -403,7 +416,9 @@ class HalloweenTheme extends ThemeColors {
   @override
   String get id => "halloween";
   @override
-  String get name => "Đêm Hội Halloween";
+  String get name => "Halloween Night";
+  @override
+  String get nameVi => "Đêm Hội Halloween";
   @override
   String get emoji => "🎃";
   @override
