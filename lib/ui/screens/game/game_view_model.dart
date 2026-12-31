@@ -1,131 +1,134 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:audioplayers/audioplayers.dart';
-import 'package:path_provider/path_provider.dart';
 
 final class GameViewModel extends BaseViewModel {
   final FlutterTts tts = FlutterTts();
-  final AudioPlayer audioPlayer = AudioPlayer();
   final RandomWordService _randomService = RandomWordService();
 
+  bool _ttsConfigured = false;
+  bool isLoading = true;
   List<WordModel> words = [];
   int currentLevel = 0;
+
+  // Session gameplay state
+  int sessionScore = 0;
+  int sessionSolvedCount = 0;
+  int sessionCurrentStreak = 0;
+  int sessionBestStreak = 0;
+  bool usedHintOnCurrentWord = false;
+  int revealedHintCount = 0;
+  final Set<int> _solvedLevels = {};
 
   WordModel? get currentWord =>
       words.isNotEmpty && currentLevel < words.length
           ? words[currentLevel]
           : null;
 
+  /// Strips spaces and hyphens so multi-word vocabulary entries (e.g. "Land Rover")
+  /// produce playable letter circles without blank tiles.
+  String get targetPlayableWord =>
+      currentWord?.word.replaceAll(RegExp(r'[\s\-]'), '') ?? '';
+
+  bool get isLastLevel => words.isNotEmpty && currentLevel >= words.length - 1;
+
   List<String> letters = [];
   final List<Offset> points = [];
   final List<int> selectedIndexes = [];
-  Offset? currentDragPosition;
   final Map<int, GlobalKey> keyMap = {};
 
+  WordDifficulty? activeDifficulty;
+
   /// Hàm khởi tạo chính cho màn chơi
-  Future<void> initGame(String? topicName) async {
-    // 1. Reset toàn bộ dữ liệu cũ
+  Future<void> initGame(
+    String? topicName, {
+    WordDifficulty? difficulty,
+  }) async {
+    isLoading = true;
+    activeDifficulty = difficulty;
     resetGameData();
+    notifyListeners();
 
-    // 2. Load dữ liệu mới
-    await _loadWords(topicName);
+    await _loadWords(topicName, difficulty: difficulty);
 
-    // 3. Chuẩn bị level đầu tiên
     initializeLevel();
+    isLoading = false;
     notifyListeners();
   }
 
   void resetGameData() {
     words.clear();
     currentLevel = 0;
+    sessionScore = 0;
+    sessionSolvedCount = 0;
+    sessionCurrentStreak = 0;
+    sessionBestStreak = 0;
+    usedHintOnCurrentWord = false;
+    revealedHintCount = 0;
+    _solvedLevels.clear();
     letters.clear();
     selectedIndexes.clear();
     points.clear();
     keyMap.clear();
-    currentDragPosition = null;
   }
 
-  Future<void> _loadWords(String? topicName) async {
+  Future<void> _loadWords(
+    String? topicName, {
+    WordDifficulty? difficulty,
+  }) async {
     List<WordModel> loadedWords = [];
 
     try {
-      if (topicName != null && topicName.isNotEmpty) {
-        // --- CASE A: CHƠI THEO CHỦ ĐỀ ---
-        loadedWords = await _loadFromTopic(topicName);
+      if (topicName != null && topicName.trim().isNotEmpty) {
+        loadedWords = await _loadFromTopic(topicName, difficulty: difficulty);
+        // Fallback to all words of the topic if no custom words match the selected tier.
+        if (loadedWords.isEmpty && difficulty != null) {
+          loadedWords = await _loadFromTopic(topicName);
+        }
       } else {
-        // --- CASE B: CHƠI RANDOM ---
-        // Gọi service lấy từ hỗn hợp
-        loadedWords = await _randomService.getMixedWords();
+        loadedWords = await _randomService.getMixedWords(
+          difficulty: difficulty,
+        );
       }
 
       if (loadedWords.isEmpty) return;
 
-      // --- LOGIC GIỚI HẠN SỐ TỪ ---
-      // Xáo trộn lần nữa cho chắc chắn
       loadedWords.shuffle();
-      // Chỉ lấy tối đa 15 từ
       words = loadedWords.take(15).toList();
     } catch (e) {
-      debugPrint('❌ Lỗi load game: $e');
+      debugPrint('Lỗi load game: $e');
     }
   }
 
-  Future<List<WordModel>> _loadFromTopic(String topicName) async {
-    try {
-      // Thử load từ Asset trước
-      final jsonString = await rootBundle.loadString(
-        'lib/data/${topicName.toLowerCase()}.json',
-      );
-      final List<dynamic> jsonList = jsonDecode(jsonString);
-      return jsonList.map((json) => WordModel.fromJson(json)).toList();
-    } catch (_) {
-      // Nếu không có asset, thử load từ local storage
-      try {
-        final directory = await getApplicationDocumentsDirectory();
-        final file = File('${directory.path}/topics.json');
-        if (await file.exists()) {
-          final localJson = await file.readAsString();
-          final List<dynamic> localList = jsonDecode(localJson);
-          final topics = localList.map((e) => TopicModel.fromJson(e)).toList();
-
-          final topic = topics.firstWhere(
-            (t) =>
-                t.name.trim().toLowerCase() == topicName.trim().toLowerCase(),
-          );
-          return topic.listWord
-                  ?.map(
-                    (w) => WordModel(
-                      id: w.id,
-                      word: w.word,
-                      pronunciation: w.pronunciation,
-                      meaning: w.meaning,
-                    ),
-                  )
-                  .toList() ??
-              [];
-        }
-      } catch (e) {
-        debugPrint("Topic not found: $e");
-      }
-    }
-    return [];
+  Future<List<WordModel>> _loadFromTopic(
+    String topicName, {
+    WordDifficulty? difficulty,
+  }) async {
+    return _randomService.getWordPool(
+      topicName: topicName,
+      difficulty: difficulty,
+    );
   }
 
   void initializeLevel() {
     if (currentWord == null) return;
 
-    letters = currentWord!.word.split('')..shuffle();
+    final playable = targetPlayableWord;
+    letters = playable.split('')..shuffle();
+    // Avoid trivial identical order when possible for words > 2 chars.
+    if (letters.length > 2 &&
+        letters.join().toLowerCase() == playable.toLowerCase()) {
+      letters = letters.reversed.toList();
+    }
+
     selectedIndexes.clear();
     points.clear();
     keyMap.clear();
-    currentDragPosition = null;
+    usedHintOnCurrentWord = false;
+    revealedHintCount = 0;
 
     for (int i = 0; i < letters.length; i++) {
       keyMap[i] = GlobalKey();
@@ -134,12 +137,70 @@ final class GameViewModel extends BaseViewModel {
 
   void resetLevel() {
     if (currentWord == null) return;
-    // Xáo trộn lại chữ cái khi chơi lại level này
-    letters = currentWord!.word.split('')..shuffle();
+    letters = targetPlayableWord.split('')..shuffle();
     selectedIndexes.clear();
     points.clear();
-    currentDragPosition = null;
+    revealedHintCount = 0;
     notifyListeners();
+  }
+
+  void shuffleLetters() {
+    if (letters.length <= 1) return;
+    letters.shuffle();
+    selectedIndexes.clear();
+    points.clear();
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    selectedIndexes.clear();
+    points.clear();
+    notifyListeners();
+  }
+
+  /// Toggles letter selection in tap mode (tap last letter to undo, or tap new letter to append).
+  void tapLetter(int index, Offset letterCenter) {
+    if (index < 0 || index >= letters.length) return;
+    if (selectedIndexes.isNotEmpty && selectedIndexes.last == index) {
+      selectedIndexes.removeLast();
+      if (points.isNotEmpty) points.removeLast();
+    } else if (!selectedIndexes.contains(index)) {
+      selectedIndexes.add(index);
+      points.add(letterCenter);
+    }
+    if (GameSettingsService.instance.hapticsEnabled) {
+      HapticFeedback.selectionClick();
+    }
+    notifyListeners();
+  }
+
+  /// Reveals the next prefix letter of the answer and selects matching letters on the circle.
+  /// Returns true if a new letter was revealed.
+  bool revealNextLetter(Offset Function(int index) centerForIndex) {
+    final target = targetPlayableWord;
+    if (target.isEmpty || revealedHintCount >= target.length) return false;
+
+    usedHintOnCurrentWord = true;
+    revealedHintCount++;
+
+    selectedIndexes.clear();
+    points.clear();
+
+    final used = <int>{};
+    for (int pos = 0; pos < revealedHintCount; pos++) {
+      final expectedChar = target[pos].toLowerCase();
+      for (int i = 0; i < letters.length; i++) {
+        if (!used.contains(i) && letters[i].toLowerCase() == expectedChar) {
+          used.add(i);
+          selectedIndexes.add(i);
+          points.add(centerForIndex(i));
+          break;
+        }
+      }
+    }
+
+    notifyListeners();
+    return true;
   }
 
   void nextLevel() {
@@ -159,30 +220,79 @@ final class GameViewModel extends BaseViewModel {
   }
 
   String getSelectedWord() {
-    return selectedIndexes.map((i) => letters[i]).join();
+    return selectedIndexes
+        .where((i) => i >= 0 && i < letters.length)
+        .map((i) => letters[i])
+        .join();
   }
 
   bool isCorrectAnswer() {
-    return currentWord != null &&
-        getSelectedWord().toLowerCase() == currentWord!.word.toLowerCase();
+    final target = targetPlayableWord;
+    return target.isNotEmpty &&
+        getSelectedWord().toLowerCase() == target.toLowerCase();
   }
 
-  Future<void> playSoundCorrect() async {
-    await audioPlayer.setSource(AssetSource('sounds/correct.mp3'));
-    await audioPlayer.resume();
-    HapticFeedback.lightImpact();
+  /// Records a solved word into PlayerStatsService & session score, and auto-speaks if enabled.
+  Future<int> handleCorrectAnswer() async {
+    int earnedXp = 0;
+    if (currentWord != null && _solvedLevels.add(currentLevel)) {
+      earnedXp = await PlayerStatsService.instance.recordCorrectWord(
+        currentWord!.word,
+        usedHint: usedHintOnCurrentWord,
+        difficulty: currentWord!.difficulty,
+      );
+      sessionScore += earnedXp;
+      sessionSolvedCount++;
+      sessionCurrentStreak++;
+      if (sessionCurrentStreak > sessionBestStreak) {
+        sessionBestStreak = sessionCurrentStreak;
+      }
+      notifyListeners();
+    }
+
+    if (GameSettingsService.instance.autoPronounce) {
+      speakWord();
+    }
+    return earnedXp;
   }
 
-  Future<void> playSoundWrong() async {
-    await audioPlayer.setSource(AssetSource('sounds/wrong.mp3'));
-    await audioPlayer.resume();
-    HapticFeedback.heavyImpact();
+  Future<void> handleWrongAnswer() async {
+    sessionCurrentStreak = 0;
+    notifyListeners();
+    await PlayerStatsService.instance.recordWrongAttempt();
   }
+
+  Future<void> completeRound() async {
+    await PlayerStatsService.instance.recordRoundCompleted();
+    sessionScore += 30;
+    notifyListeners();
+  }
+
+  Future<void> playSoundCorrect() =>
+      SoundEffectsService.instance.playFeedback(correct: true);
+
+  Future<void> playSoundWrong() =>
+      SoundEffectsService.instance.playFeedback(correct: false);
 
   Future<void> speakWord() async {
-    if (currentWord == null) return;
-    await tts.setLanguage('en-US');
-    await tts.setPitch(1.0);
-    await tts.speak(currentWord!.word);
+    final word = currentWord?.word;
+    if (word == null || word.isEmpty) return;
+    try {
+      if (!_ttsConfigured) {
+        await tts.setLanguage('en-US');
+        await tts.setPitch(1.0);
+        _ttsConfigured = true;
+      }
+      await tts.setSpeechRate(GameSettingsService.instance.speechRate);
+      await tts.speak(word);
+    } catch (e) {
+      debugPrint('TTS error: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    tts.stop().catchError((_) => null);
+    super.dispose();
   }
 }

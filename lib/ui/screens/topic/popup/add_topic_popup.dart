@@ -15,21 +15,23 @@ class AddTopicPopup extends StatefulWidget {
 class _AddTopicPopupState extends State<AddTopicPopup> {
   late TextEditingController nameController;
   late TextEditingController descController;
+  bool _isSaving = false;
+  String? _errorText;
+
+  bool get _isValid {
+    final name = nameController.text.trim();
+    final desc = descController.text.trim();
+    return name.isNotEmpty &&
+        name.length <= TopicViewModel.maxTopicNameLength &&
+        desc.isNotEmpty &&
+        desc.length <= TopicViewModel.maxTopicDescLength;
+  }
 
   @override
   void initState() {
     super.initState();
-    // Khởi tạo controller để quản lý text
     nameController = TextEditingController();
     descController = TextEditingController();
-
-    // Reset dữ liệu cũ trong ViewModel (nếu có) khi mở popup
-    // Dùng addPostFrameCallback để gọi sau khi widget build xong
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final vm = context.read<TopicViewModel>();
-      vm.setTopicName("");
-      vm.setDescription("");
-    });
   }
 
   @override
@@ -42,72 +44,83 @@ class _AddTopicPopupState extends State<AddTopicPopup> {
   @override
   Widget build(BuildContext context) {
     final theme = context.watch<ThemeManager>().currentTheme;
+    final viewModel = context.read<TopicViewModel>();
 
-    // ✅ SỬA LỖI: Thay BaseView bằng Consumer
-    // Vì ViewModel đã được truyền từ TopicScreen vào rồi
-    return Consumer<TopicViewModel>(
-      builder: (context, viewModel, _) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          backgroundColor: theme.cardColor,
-          title: Text(Strings.addNewTopic),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                decoration: InputDecoration(labelText: Strings.topicName),
-                // Vẫn gọi hàm này để ViewModel cập nhật biến isValid()
-                onChanged: viewModel.setTopicName,
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: descController,
-                decoration: InputDecoration(
-                  labelText: Strings.topicDescription,
-                ),
-                onChanged: viewModel.setDescription,
-              ),
-            ],
-          ),
-          actions: [
-            OutlinedButton(
-              style: TextButton.styleFrom(
-                foregroundColor: theme.buttonColor,
-                side: BorderSide(color: theme.buttonColor, width: 1.5),
-              ),
-              onPressed: () => Navigator.pop(context),
-              child: Text(Strings.cancel),
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      backgroundColor: theme.cardColor,
+      title: Text(Strings.addNewTopic, style: TextStyle(color: theme.textColor)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: nameController,
+            maxLength: TopicViewModel.maxTopicNameLength,
+            decoration: InputDecoration(
+              labelText: Strings.topicName,
+              errorText: _errorText,
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.buttonColor,
-                foregroundColor: Colors.white,
-              ),
-              // Nút Add sẽ enable/disable dựa trên isValid() của ViewModel
-              onPressed:
-                  viewModel.isValid()
-                      ? () async {
-                        // Lấy giá trị trực tiếp từ controller cho chính xác
-                        final name = nameController.text.trim();
-                        final desc = descController.text.trim();
-
-                        final newTopic = await viewModel.addTopic(name, desc);
-
-                        if (context.mounted) {
-                          Navigator.pop(context, true); // Đóng popup Add Topic
-                          // Gọi callback để mở tiếp popup Add Word
-                          widget.onTopicAdded(newTopic);
-                        }
+            onChanged: (_) => setState(() => _errorText = null),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: descController,
+            maxLength: TopicViewModel.maxTopicDescLength,
+            decoration: InputDecoration(labelText: Strings.topicDescription),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: [
+        OutlinedButton(
+          style: TextButton.styleFrom(
+            foregroundColor: theme.textColor,
+            side: BorderSide(color: theme.iconColor, width: 1.5),
+          ),
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: Text(Strings.cancel),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: theme.iconColor,
+            foregroundColor: Colors.white,
+          ),
+          onPressed:
+              (_isValid && !_isSaving)
+                  ? () async {
+                    setState(() {
+                      _isSaving = true;
+                      _errorText = null;
+                    });
+                    try {
+                      final name = nameController.text.trim();
+                      final desc = descController.text.trim();
+                      final newTopic = await viewModel.addTopic(name, desc);
+                      if (context.mounted) {
+                        Navigator.pop(context, true);
+                        widget.onTopicAdded(newTopic);
                       }
-                      : null,
-              child: Text(Strings.add),
-            ),
-          ],
-        );
-      },
+                    } on ArgumentError catch (e) {
+                      if (mounted) {
+                        setState(() {
+                          _isSaving = false;
+                          _errorText = e.message?.toString() ??
+                              Strings.pleaseEnterFullInformation;
+                        });
+                      }
+                    } catch (_) {
+                      if (mounted) {
+                        setState(() {
+                          _isSaving = false;
+                          _errorText = Strings.pleaseEnterFullInformation;
+                        });
+                      }
+                    }
+                  }
+                  : null,
+          child: Text(Strings.add),
+        ),
+      ],
     );
   }
 }
