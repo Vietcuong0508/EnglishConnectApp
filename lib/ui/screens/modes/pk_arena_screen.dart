@@ -9,6 +9,7 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -235,6 +236,8 @@ class _PkArenaScreenState extends State<PkArenaScreen>
   int _rivalScore = 0;
   int _remainingMs = _secondsPerRound * 1000;
   final ValueNotifier<double> _timeProgressNotifier = ValueNotifier<double>(1.0);
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _wrongShake = 0;
   bool _isStartingMatch = false;
 
   int? _mySelectedIndex;
@@ -273,6 +276,7 @@ class _PkArenaScreenState extends State<PkArenaScreen>
   void dispose() {
     _cancelTimers();
     _timeProgressNotifier.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -431,7 +435,14 @@ class _PkArenaScreenState extends State<PkArenaScreen>
       _mySelectedIndex = idx;
       _myRoundGain = gain;
       _myScore += gain;
+      if (!isCorrect) _wrongShake++;
     });
+    if (isCorrect) {
+      _juiceController.burst(
+        label: gain >= 130 ? '⚡ FAST +$gain!' : '⚔️ +$gain',
+        color: const Color(0xFF9333EA),
+      );
+    }
 
     if (_rivalAnswered) {
       _concludeRound();
@@ -551,6 +562,7 @@ class _PkArenaScreenState extends State<PkArenaScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -954,48 +966,58 @@ class _PkArenaScreenState extends State<PkArenaScreen>
               const SizedBox(height: 14),
 
               // Question Prompt Card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 20,
-                ),
-                decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+              JuiceShake(
+                trigger: _wrongShake,
+                child: JuiceCardSwitcher(
+                  child: Container(
+                    key: ValueKey<int>(_roundIndex),
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 20,
+                    ),
+                    decoration: LiquidGlassSurface.decoration(
+                      context,
+                      theme,
+                      borderRadius: 22,
+                    ),
+                    child: Column(
                       children: [
-                        Flexible(
-                          child: Text(
-                            q.target.word,
-                            textAlign: TextAlign.center,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                q.target.word,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w900,
+                                  color: theme.textColor,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: Strings.pronounce,
+                              icon: Icon(
+                                Icons.volume_up_rounded,
+                                color: _tier.color,
+                              ),
+                              onPressed: () => _speakWord(q.target.word),
+                            ),
+                          ],
+                        ),
+                        if (q.target.pronunciation.isNotEmpty)
+                          Text(
+                            q.target.pronunciation,
                             style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w900,
-                              color: theme.textColor,
+                              fontSize: 14,
+                              color: theme.textColor.withValues(alpha: 0.65),
                             ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: Strings.pronounce,
-                          icon: Icon(
-                            Icons.volume_up_rounded,
-                            color: _tier.color,
-                          ),
-                          onPressed: () => _speakWord(q.target.word),
-                        ),
                       ],
                     ),
-                    if (q.target.pronunciation.isNotEmpty)
-                      Text(
-                        q.target.pronunciation,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: theme.textColor.withValues(alpha: 0.65),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(height: 14),

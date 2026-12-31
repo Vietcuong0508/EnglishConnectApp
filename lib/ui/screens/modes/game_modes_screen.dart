@@ -3,6 +3,7 @@ import 'package:english_connect/core/core.dart';
 import 'package:english_connect/core/data/built_in_vocabulary.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
@@ -431,149 +432,154 @@ class _GameModesScreenState extends State<GameModesScreen> {
     ResponsiveUi ui,
     double cardHeight,
   ) {
-    return Container(
+    return SizedBox(
       key: const ValueKey<String>('mode_card_bossRush'),
       height: cardHeight,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.red.shade700,
-            Colors.deepOrange.shade700,
-            Colors.amber.shade800,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.red.withValues(alpha: 0.38),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
+      child: JuiceTactileCard(
+        pressedScale: 0.975,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.red.shade700,
+                Colors.deepOrange.shade700,
+                Colors.amber.shade800,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.red.withValues(alpha: 0.38),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: () {
-            _openRoute(
-              RouteNames.bossRushView,
-              arguments: _navArgs,
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Text('🐉', style: TextStyle(fontSize: 30)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(22),
+              onTap: () {
+                _openRoute(
+                  RouteNames.bossRushView,
+                  arguments: _navArgs,
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text('🐉', style: TextStyle(fontSize: 30)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.amber.shade300,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '✨ ${Strings.specialModeBadge}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.black87,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w900,
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.amber.shade300,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '✨ ${Strings.specialModeBadge}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.black87,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
                                 ),
                               ),
+                              if (stats.bestBossStage > 0) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black26,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '${Strings.bossStage} ${stats.bestBossStage}/10',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            Strings.modeBossTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: ui.fontSize(16),
+                              height: 1.2,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
                             ),
                           ),
-                          if (stats.bestBossStage > 0) ...[
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.black26,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                '${Strings.bossStage} ${stats.bestBossStage}/10',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
+                          const SizedBox(height: 3),
+                          Text(
+                            Strings.modeBossDesc,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              height: 1.25,
+                              color: Colors.white70,
                             ),
-                          ],
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        Strings.modeBossTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: ui.fontSize(16),
-                          height: 1.2,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
+                    ),
+                    IconButton(
+                      tooltip: Strings.howToPlay,
+                      icon: const Icon(
+                        Icons.help_outline_rounded,
+                        color: Colors.white,
+                        size: 22,
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        Strings.modeBossDesc,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          height: 1.25,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
+                      onPressed:
+                          () => ModeGuideSheet.show(context, GameModeType.bossRush),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: Strings.howToPlay,
-                  icon: const Icon(
-                    Icons.help_outline_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                  onPressed:
-                      () => ModeGuideSheet.show(context, GameModeType.bossRush),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: Colors.white,
-                  size: 26,
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -606,14 +612,16 @@ class _ModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: LiquidGlassSurface.decoration(
-        context,
-        theme,
-        borderRadius: 22,
-        borderColor: accentColor.withValues(alpha: 0.45),
-        borderWidth: 1.6,
-      ),
+    return JuiceTactileCard(
+      pressedScale: 0.975,
+      child: Container(
+        decoration: LiquidGlassSurface.decoration(
+          context,
+          theme,
+          borderRadius: 22,
+          borderColor: accentColor.withValues(alpha: 0.45),
+          borderWidth: 1.6,
+        ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -699,6 +707,7 @@ class _ModeCard extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

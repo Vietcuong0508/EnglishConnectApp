@@ -7,6 +7,7 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -46,6 +47,9 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
   int _hearts = _maxHearts;
   int _correctCount = 0;
   int _earnedXp = 0;
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _wrongShake = 0;
+  int _audioPulseTrigger = 0;
   List<WordModel> _options = [];
   int? _selectedOptionIndex;
 
@@ -65,6 +69,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
   @override
   void dispose() {
     _advanceTimer?.cancel();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -137,6 +142,9 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
   Future<void> _speakCurrentWord({bool slow = false}) async {
     final word = _currentWord?.word;
     if (word == null || word.isEmpty) return;
+    if (mounted) {
+      setState(() => _audioPulseTrigger++);
+    }
     try {
       await _tts.stop();
       await _tts.setLanguage('en-US');
@@ -175,11 +183,18 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
           _correctCount++;
           _earnedXp += xp;
         });
+        _juiceController.burst(
+          label: '🎧 +$xp XP',
+          color: const Color(0xFF4F46E5),
+        );
       }
     } else {
       await PlayerStatsService.instance.recordWrongAttempt();
       if (mounted) {
-        setState(() => _hearts = (_hearts - 1).clamp(0, _maxHearts));
+        setState(() {
+          _wrongShake++;
+          _hearts = (_hearts - 1).clamp(0, _maxHearts);
+        });
       }
     }
 
@@ -273,6 +288,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -305,19 +321,14 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: LinearProgressIndicator(
-                          minHeight: 8,
-                          value:
-                              _questions.isEmpty
-                                  ? 0
-                                  : (_currentIndex + 1) / _questions.length,
-                          backgroundColor: Colors.black12,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            theme.iconColor,
-                          ),
-                        ),
+                      child: JuiceSmoothProgressBar(
+                        minHeight: 8,
+                        value:
+                            _questions.isEmpty
+                                ? 0
+                                : (_currentIndex + 1) / _questions.length,
+                        backgroundColor: Colors.black12,
+                        color: theme.iconColor,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -338,58 +349,65 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
               ),
               const SizedBox(height: 18),
 
-              // Audio Player Card
-              Container(
-                key: spotlightStep1Key,
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 22,
-                ),
-                decoration: BoxDecoration(
-                  color: theme.cardColor.withValues(alpha: 0.96),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: theme.borderColor.withValues(alpha: 0.55),
-                    width: 2,
+              // Audio Player Card with concentric pulse ripples & wrong shake
+              JuiceShake(
+                trigger: _wrongShake,
+                child: Container(
+                  key: spotlightStep1Key,
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 18,
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: theme.shadowColor,
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
+                  decoration: BoxDecoration(
+                    color: theme.cardColor.withValues(alpha: 0.96),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: theme.borderColor.withValues(alpha: 0.55),
+                      width: 2,
                     ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    Semantics(
-                      button: true,
-                      label: Strings.tapToListen,
-                      child: GestureDetector(
-                        onTap: () => _speakCurrentWord(),
-                        child: Container(
-                          width: 84,
-                          height: 84,
-                          decoration: BoxDecoration(
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.shadowColor,
+                        blurRadius: 12,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Semantics(
+                        button: true,
+                        label: Strings.tapToListen,
+                        child: GestureDetector(
+                          onTap: () => _speakCurrentWord(),
+                          child: JuiceAudioPulseOrb(
+                            pulseTrigger: _audioPulseTrigger,
                             color: theme.iconColor,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: theme.shadowColor,
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                            size: 84,
+                            child: Container(
+                              width: 84,
+                              height: 84,
+                              decoration: BoxDecoration(
+                                color: theme.iconColor,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: theme.shadowColor,
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.volume_up_rounded,
-                            color: Colors.white,
-                            size: 42,
+                              child: const Icon(
+                                Icons.volume_up_rounded,
+                                color: Colors.white,
+                                size: 42,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     const SizedBox(height: 12),
                     Text(
                       _locked && _currentWord != null
@@ -431,6 +449,7 @@ class _ListeningQuizScreenState extends State<ListeningQuizScreen>
                     ),
                   ],
                 ),
+              ),
               ),
               const SizedBox(height: 18),
 

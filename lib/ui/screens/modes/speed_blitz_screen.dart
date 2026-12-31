@@ -7,6 +7,7 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -49,6 +50,9 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
 
   int _secondsLeft = _initialSeconds;
   final ValueNotifier<int> _secondsNotifier = ValueNotifier<int>(_initialSeconds);
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _wrongShake = 0;
+  int _questionSeq = 0;
   int _score = 0;
   int _correctCount = 0;
   int _combo = 0;
@@ -69,6 +73,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
     _countdownTimer?.cancel();
     _feedbackTimer?.cancel();
     _secondsNotifier.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -199,6 +204,14 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
           _showBonusBanner = true;
         }
       });
+      _juiceController.burst(
+        label:
+            earnedTimeBonus
+                ? '⚡ +$points  ⏱️ +2s!'
+                : '⚡ +$points${_multiplier > 1 ? ' • x$_multiplier' : ''}',
+        color:
+            earnedTimeBonus ? Colors.amber.shade700 : const Color(0xFFEA580C),
+      );
 
       PlayerStatsService.instance.recordCorrectWord(
         _currentWord!.word,
@@ -207,6 +220,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
     } else {
       setState(() {
         _combo = 0;
+        _wrongShake++;
         _showBonusBanner = false;
       });
       PlayerStatsService.instance.recordWrongAttempt();
@@ -215,7 +229,10 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
     _feedbackTimer?.cancel();
     _feedbackTimer = Timer(Duration(milliseconds: isCorrect ? 380 : 680), () {
       if (!mounted || _isFinished) return;
-      setState(() => _showBonusBanner = false);
+      setState(() {
+        _showBonusBanner = false;
+        _questionSeq++;
+      });
       _nextQuestion();
     });
   }
@@ -305,6 +322,7 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -433,83 +451,89 @@ class _SpeedBlitzScreenState extends State<SpeedBlitzScreen>
               // Question Word Card
               Expanded(
                 flex: 4,
-                child: Container(
+                child: JuiceShake(
                   key: spotlightStep1Key,
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: theme.cardColor.withValues(alpha: 0.96),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: theme.borderColor.withValues(alpha: 0.55),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: theme.shadowColor,
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                  trigger: _wrongShake,
+                  child: JuiceCardSwitcher(
+                    duration: const Duration(milliseconds: 190),
+                    child: Container(
+                      key: ValueKey<int>(_questionSeq),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: theme.cardColor.withValues(alpha: 0.96),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: theme.borderColor.withValues(alpha: 0.55),
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.shadowColor,
+                            blurRadius: 14,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (_currentWord != null)
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _currentWord!.difficulty.color.withValues(
-                              alpha: 0.14,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_currentWord != null)
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _currentWord!.difficulty.color
+                                    .withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                _currentWord!.difficulty.cefrLabel,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: _currentWord!.difficulty.color,
+                                ),
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            _currentWord!.difficulty.cefrLabel,
+                          Text(
+                            _currentWord?.word ?? '',
+                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 34,
                               fontWeight: FontWeight.bold,
-                              color: _currentWord!.difficulty.color,
+                              color: theme.textColor,
                             ),
                           ),
-                        ),
-                      Text(
-                        _currentWord?.word ?? '',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold,
-                          color: theme.textColor,
-                        ),
-                      ),
-                      if ((_currentWord?.pronunciation ?? '').isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          _currentWord!.pronunciation,
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: theme.textColor.withValues(alpha: 0.65),
+                          if ((_currentWord?.pronunciation ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              _currentWord!.pronunciation,
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: theme.textColor.withValues(alpha: 0.65),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: theme.iconColor,
+                              side: BorderSide(color: theme.iconColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                            ),
+                            icon: const Icon(Icons.volume_up_rounded),
+                            label: Text(Strings.pronounce),
+                            onPressed: _speakCurrentWord,
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: theme.iconColor,
-                          side: BorderSide(color: theme.iconColor),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        ),
-                        icon: const Icon(Icons.volume_up_rounded),
-                        label: Text(Strings.pronounce),
-                        onPressed: _speakCurrentWord,
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),

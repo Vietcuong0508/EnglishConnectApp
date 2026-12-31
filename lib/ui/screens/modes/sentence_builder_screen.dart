@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -50,6 +51,8 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
   int? _selectedIndex;
   int _correctCount = 0;
   int _earnedXp = 0;
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _wrongShake = 0;
 
   WordModel? get _currentWord =>
       _questions.isNotEmpty && _currentIndex < _questions.length
@@ -67,6 +70,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
   @override
   void dispose() {
     _advanceTimer?.cancel();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -157,6 +161,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
     setState(() {
       _locked = true;
       _selectedIndex = index;
+      if (!isCorrect) _wrongShake++;
     });
     _playFeedback(isCorrect);
 
@@ -174,6 +179,10 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
           _correctCount++;
           _earnedXp += xp;
         });
+        _juiceController.burst(
+          label: '✍️ +$xp XP',
+          color: const Color(0xFF65A30D),
+        );
       }
     } else {
       await PlayerStatsService.instance.recordWrongAttempt();
@@ -268,6 +277,7 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -316,16 +326,11 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: LinearProgressIndicator(
-                                minHeight: 8,
-                                value: (_currentIndex + 1) / _questions.length,
-                                backgroundColor: Colors.black12,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.amber.shade800,
-                                ),
-                              ),
+                            child: JuiceSmoothProgressBar(
+                              minHeight: 8,
+                              value: (_currentIndex + 1) / _questions.length,
+                              backgroundColor: Colors.black12,
+                              color: Colors.amber.shade800,
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -342,79 +347,98 @@ class _SentenceBuilderScreenState extends State<SentenceBuilderScreen>
                     const SizedBox(height: 16),
 
                     // Sentence Context Card with Visual Cue
-                    Container(
+                    JuiceShake(
                       key: spotlightStep1Key,
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 24, borderColor: Colors.amber.shade600.withValues(alpha: 0.55), borderWidth: 2),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                      trigger: _wrongShake,
+                      child: JuiceCardSwitcher(
+                        child: Container(
+                          key: ValueKey<int>(_currentIndex),
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: LiquidGlassSurface.decoration(
+                            context,
+                            theme,
+                            borderRadius: 24,
+                            borderColor: Colors.amber.shade600.withValues(
+                              alpha: 0.55,
+                            ),
+                            borderWidth: 2,
+                          ),
+                          child: Column(
                             children: [
-                              WordVisualCard(
-                                word: target.word,
-                                meaning: target.meaning,
-                                size: WordVisualSize.medium,
-                              ),
-                              const SizedBox(width: 12),
-                              Flexible(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: target.difficulty.color
-                                            .withValues(alpha: 0.16),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        target.difficulty.cefrLabel,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: target.difficulty.color,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  WordVisualCard(
+                                    word: target.word,
+                                    meaning: target.meaning,
+                                    size: WordVisualSize.medium,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: target.difficulty.color
+                                                .withValues(alpha: 0.16),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            target.difficulty.cefrLabel,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.bold,
+                                              color: target.difficulty.color,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          target.meaning,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: theme.textColor,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      target.meaning,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: theme.textColor,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                '“$displaySentence”',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: ui.fontSize(20),
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textColor,
                                 ),
                               ),
+                              if (_locked &&
+                                  (target.example ?? '').isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                OutlinedButton.icon(
+                                  onPressed:
+                                      () => _speakSentence(target.example!),
+                                  icon: const Icon(Icons.volume_up_rounded),
+                                  label: Text(Strings.pronounce),
+                                ),
+                              ],
                             ],
                           ),
-                          const SizedBox(height: 16),
-                          Text(
-                            '“$displaySentence”',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: ui.fontSize(20),
-                              height: 1.4,
-                              fontWeight: FontWeight.w700,
-                              color: theme.textColor,
-                            ),
-                          ),
-                          if (_locked && (target.example ?? '').isNotEmpty) ...[
-                            const SizedBox(height: 10),
-                            OutlinedButton.icon(
-                              onPressed: () => _speakSentence(target.example!),
-                              icon: const Icon(Icons.volume_up_rounded),
-                              label: Text(Strings.pronounce),
-                            ),
-                          ],
-                        ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),

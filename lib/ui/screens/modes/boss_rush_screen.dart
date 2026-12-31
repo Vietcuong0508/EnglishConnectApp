@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -73,6 +74,9 @@ class _BossRushScreenState extends State<BossRushScreen>
   int _remainingMs = 12000;
   int _stageDurationMs = 12000;
   final ValueNotifier<double> _timeProgressNotifier = ValueNotifier<double>(1.0);
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _bossHitShake = 0;
+  int _wrongShake = 0;
   int? _selectedOption;
 
   int _rewardCoins = 0;
@@ -109,6 +113,7 @@ class _BossRushScreenState extends State<BossRushScreen>
     _stageTimer?.cancel();
     _advanceTimer?.cancel();
     _timeProgressNotifier.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -292,10 +297,16 @@ class _BossRushScreenState extends State<BossRushScreen>
       final isCrit = elapsedMs <= 3000 || _combo >= 2;
       setState(() {
         _combo++;
+        _bossHitShake++;
         _lastHitWasCrit = isCrit;
         if (isCrit) _critCount++;
         _bossHp = (_bossHp - 100).clamp(0, _totalStages * 100);
       });
+      _juiceController.burst(
+        label: isCrit ? '💥 CRIT! -100 (+5 🪙)' : '⚔️ -100 HP',
+        color: isCrit ? Colors.amber.shade700 : const Color(0xFFDC2626),
+        alignment: const Alignment(0, -0.42),
+      );
 
       await PlayerStatsService.instance.recordCorrectWord(
         stage.target.word,
@@ -344,9 +355,16 @@ class _BossRushScreenState extends State<BossRushScreen>
     setState(() {
       _locked = true;
       _combo = 0;
+      _wrongShake++;
       _hearts = nextHearts.clamp(0, _maxHearts);
       _showShieldBanner = shieldTriggered;
     });
+    _juiceController.burst(
+      label: shieldTriggered ? '🛡️ SHIELD!' : '💔 -1 ❤️',
+      color: shieldTriggered ? Colors.teal.shade600 : Colors.red.shade700,
+      alignment: const Alignment(0, -0.25),
+      showParticles: shieldTriggered,
+    );
 
     _advanceTimer = Timer(
       Duration(milliseconds: shieldTriggered ? 1600 : 1050),
@@ -462,6 +480,7 @@ class _BossRushScreenState extends State<BossRushScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -489,63 +508,61 @@ class _BossRushScreenState extends State<BossRushScreen>
                 ),
                 child: Column(
                   children: [
-                    // Boss HUD Card
-                    Container(
-                      key: spotlightStep1Key,
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            boss.color,
-                            Color.lerp(boss.color, Colors.black, 0.35)!,
+                    // Boss HUD Card (recoils on hit + smoothly drains HP)
+                    JuiceShake(
+                      trigger: _bossHitShake,
+                      amplitude: 7.5,
+                      child: Container(
+                        key: spotlightStep1Key,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              boss.color,
+                              Color.lerp(boss.color, Colors.black, 0.35)!,
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: boss.color.withValues(alpha: 0.38),
+                              blurRadius: 12,
+                              offset: const Offset(0, 5),
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: boss.color.withValues(alpha: 0.38),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                boss.emoji,
-                                style: const TextStyle(fontSize: 34),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      '${boss.name} • ${Strings.bossStage} ${_stageIndex + 1}/$_totalStages',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 14.5,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: LinearProgressIndicator(
-                                        minHeight: 9,
-                                        value: hpFraction,
-                                        backgroundColor: Colors.white24,
-                                        valueColor:
-                                            const AlwaysStoppedAnimation<Color>(
-                                              Color(0xFFFACC15),
-                                            ),
-                                      ),
-                                    ),
-                                  ],
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  boss.emoji,
+                                  style: const TextStyle(fontSize: 34),
                                 ),
-                              ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${boss.name} • ${Strings.bossStage} ${_stageIndex + 1}/$_totalStages',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 14.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      JuiceSmoothProgressBar(
+                                        value: hpFraction,
+                                        minHeight: 9,
+                                        backgroundColor: Colors.white24,
+                                        color: const Color(0xFFFACC15),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               const SizedBox(width: 10),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -585,6 +602,7 @@ class _BossRushScreenState extends State<BossRushScreen>
                           ),
                         ],
                       ),
+                    ),
                     ),
 
                     if (_lastHitWasCrit)
@@ -637,34 +655,46 @@ class _BossRushScreenState extends State<BossRushScreen>
                     const SizedBox(height: 12),
 
                     // Dynamic Hybrid Challenge Prompt Card
-                    Container(
+                    JuiceShake(
                       key: spotlightStep3Key,
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: LiquidGlassSurface.decoration(context, theme, borderRadius: 22, borderColor: boss.color.withValues(alpha: 0.45), borderWidth: 1.8),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: boss.color.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              _skillBanner(stage.skill),
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: boss.color,
-                              ),
-                            ),
+                      trigger: _wrongShake,
+                      child: JuiceCardSwitcher(
+                        child: Container(
+                          key: ValueKey<int>(_stageIndex),
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: LiquidGlassSurface.decoration(
+                            context,
+                            theme,
+                            borderRadius: 22,
+                            borderColor: boss.color.withValues(alpha: 0.45),
+                            borderWidth: 1.8,
                           ),
-                          const SizedBox(height: 12),
-                          _buildPromptBySkill(stage, theme, ui),
-                        ],
+                          child: Column(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: boss.color.withValues(alpha: 0.14),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  _skillBanner(stage.skill),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: boss.color,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              _buildPromptBySkill(stage, theme, ui),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 12),

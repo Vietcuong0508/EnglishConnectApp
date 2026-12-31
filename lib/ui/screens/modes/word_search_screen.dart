@@ -6,6 +6,7 @@ import 'package:english_connect/app_route.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
@@ -71,6 +72,7 @@ class _WordSearchScreenState extends State<WordSearchScreen>
   final RandomWordService _wordService = RandomWordService();
   final FlutterTts _tts = FlutterTts();
   final ValueNotifier<int> _elapsedSeconds = ValueNotifier<int>(0);
+  final JuiceBurstController _juiceController = JuiceBurstController();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
 
@@ -100,6 +102,7 @@ class _WordSearchScreenState extends State<WordSearchScreen>
   int _combo = 0;
   int _bestCombo = 0;
   int _earnedXp = 0;
+  int _missedShake = 0;
 
   int get _gridSize => _puzzle?.size ?? _level.gridSize;
 
@@ -138,6 +141,7 @@ class _WordSearchScreenState extends State<WordSearchScreen>
     _feedbackTimer?.cancel();
     _hintClearTimer?.cancel();
     _elapsedSeconds.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -530,6 +534,18 @@ class _WordSearchScreenState extends State<WordSearchScreen>
           '✓ ${matched.wordModel.word}$comboTag',
           _SelectionFlashState.matched,
         );
+        _juiceController.burst(
+          label:
+              nextCombo >= 2
+                  ? '🔍 ${matched.wordModel.word} • x$nextCombo 🔥'
+                  : '🔍 ${matched.wordModel.word}!',
+          color: color,
+        );
+      } else {
+        _juiceController.burst(
+          label: '🏆 +${_level.completionBonusXp} XP!',
+          color: const Color(0xFF0284C7),
+        );
       }
 
       _triggerSuccessHaptic();
@@ -554,7 +570,10 @@ class _WordSearchScreenState extends State<WordSearchScreen>
         _rightConfetti.play();
       }
     } else {
-      setState(() => _combo = 0);
+      setState(() {
+        _combo = 0;
+        _missedShake++;
+      });
       _showSelectionFlash(cells, forward, _SelectionFlashState.missed);
       _playFeedback(false);
     }
@@ -651,6 +670,7 @@ class _WordSearchScreenState extends State<WordSearchScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -669,8 +689,9 @@ class _WordSearchScreenState extends State<WordSearchScreen>
       child: _buildHud(theme, puzzle),
     );
     final previewBar = _buildSelectionPreviewBar(theme, puzzle, boardSide);
-    final gridWidget = KeyedSubtree(
+    final gridWidget = JuiceShake(
       key: spotlightStep2Key,
+      trigger: _missedShake,
       child: _buildInteractiveGrid(theme, puzzle, boardSide),
     );
     final cluesWrap = KeyedSubtree(
@@ -1085,8 +1106,9 @@ class _WordSearchScreenState extends State<WordSearchScreen>
                             return Expanded(
                               child: Center(
                                 child: AnimatedScale(
-                                  duration: const Duration(milliseconds: 90),
-                                  scale: isHighlighted || isAnchor ? 1.14 : 1.0,
+                                  duration: const Duration(milliseconds: 110),
+                                  curve: Curves.easeOutBack,
+                                  scale: isHighlighted || isAnchor ? 1.15 : 1.0,
                                   child: Text(
                                     puzzle.grid[r][c],
                                     style: TextStyle(

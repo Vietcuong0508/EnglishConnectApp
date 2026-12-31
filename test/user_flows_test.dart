@@ -2074,6 +2074,114 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'Game Juice FX widgets (burst, shake, card switcher, progress bar, tactile card, audio pulse) animate & settle cleanly',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        final burstController = JuiceBurstController();
+        addTearDown(burstController.dispose);
+
+        int shakeTrigger = 0;
+        int cardIndex = 0;
+        double progress = 0.25;
+        int audioPulse = 0;
+        bool cardTapped = false;
+
+        late StateSetter rebuild;
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                rebuild = setState;
+                return Scaffold(
+                  body: Stack(
+                    children: [
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: JuiceSmoothProgressBar(
+                              value: progress,
+                              color: Colors.indigo,
+                              minHeight: 10,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          JuiceShake(
+                            trigger: shakeTrigger,
+                            child: JuiceCardSwitcher(
+                              child: Container(
+                                key: ValueKey<int>(cardIndex),
+                                padding: const EdgeInsets.all(16),
+                                child: Text('Card #$cardIndex'),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          JuiceAudioPulseOrb(
+                            pulseTrigger: audioPulse,
+                            color: Colors.teal,
+                            size: 84,
+                            child: const SizedBox(
+                              width: 84,
+                              height: 84,
+                              child: Icon(Icons.volume_up_rounded),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          JuiceTactileCard(
+                            child: InkWell(
+                              onTap: () => cardTapped = true,
+                              child: const Padding(
+                                padding: EdgeInsets.all(14),
+                                child: Text('Tap Mode'),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      JuiceBurstOverlay(controller: burstController),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Trigger every finite FX animation simultaneously
+        burstController.burst(
+          label: '💥 CRIT! -100',
+          color: Colors.deepOrange,
+        );
+        rebuild(() {
+          shakeTrigger++;
+          cardIndex = 1;
+          progress = 0.85;
+          audioPulse++;
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 140));
+
+        // Burst pill visible mid-flight and tactile tap works without interference
+        expect(find.text('💥 CRIT! -100'), findsOneWidget);
+        await tester.tap(find.text('Tap Mode'));
+        expect(cardTapped, isTrue);
+
+        // Every FX animation is finite and must settle cleanly with 0 active tickers
+        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        expect(find.text('Card #1'), findsOneWidget);
+        expect(find.text('💥 CRIT! -100'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
 

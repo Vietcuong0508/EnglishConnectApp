@@ -5,6 +5,7 @@ import 'package:confetti/confetti.dart';
 import 'package:english_connect/core/core.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
@@ -63,6 +64,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
   final FlutterTts _tts = FlutterTts();
   final FocusNode _keyboardFocusNode = FocusNode();
   final ValueNotifier<int> _elapsedSeconds = ValueNotifier<int>(0);
+  final JuiceBurstController _juiceController = JuiceBurstController();
   late ConfettiController _leftConfetti;
   late ConfettiController _rightConfetti;
 
@@ -81,6 +83,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
   int _combo = 0;
   int _earnedXp = 0;
   int _earnedCoins = 0;
+  int _wrongShake = 0;
 
   bool _isGuessingKeyword = false;
   List<String> _keywordGuessLetters = [];
@@ -121,6 +124,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
     _clockTimer?.cancel();
     _feedbackTimer?.cancel();
     _elapsedSeconds.dispose();
+    _juiceController.dispose();
     _keyboardFocusNode.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
@@ -369,6 +373,10 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
         _earnedCoins += 4;
       });
       _showFeedback('✓ ${row.wordModel.word} (${row.wordModel.meaning})');
+      _juiceController.burst(
+        label: '🔑 "${row.keywordLetter}" +$rowXp XP!',
+        color: const Color(0xFFCA8A04),
+      );
 
       if (_solvedRows.length >= puzzle.rows.length) {
         await _completeChain(earlySolve: false);
@@ -391,6 +399,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
       final locked = _revealedHintsByRow[_selectedRow]!;
       setState(() {
         _combo = 0;
+        _wrongShake++;
         for (int i = 0; i < inputs.length; i++) {
           if (!locked.contains(i) && inputs[i] != row.normalized[i]) {
             inputs[i] = '';
@@ -406,6 +415,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
     if (puzzle == null || _isFinished) return;
     final guess = _keywordGuessLetters.join();
     if (guess.length < puzzle.keyword.length) {
+      setState(() => _wrongShake++);
       _showFeedback(Strings.guessKeywordHint, isError: true);
       return;
     }
@@ -428,6 +438,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
       }
       setState(() {
         _combo = 0;
+        _wrongShake++;
         for (int i = 0; i < _keywordGuessLetters.length; i++) {
           if (!_solvedRows.contains(i)) {
             _keywordGuessLetters[i] = '';
@@ -525,6 +536,13 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
       _earnedXp += bonusXp;
       _earnedCoins += bonusCoins;
     });
+    _juiceController.burst(
+      label:
+          earlySolve
+              ? '👑 EARLY SOLVE! ${puzzle.keyword}'
+              : '👑 ${puzzle.keyword}!',
+      color: Colors.amber.shade700,
+    );
     _leftConfetti.play();
     _rightConfetti.play();
   }
@@ -614,6 +632,7 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
             leftController: _leftConfetti,
             rightController: _rightConfetti,
           ),
+          JuiceBurstOverlay(controller: _juiceController),
         ],
       ),
     );
@@ -642,8 +661,9 @@ class _KeywordChainScreenState extends State<KeywordChainScreen>
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Column(
                           children: [
-                            KeyedSubtree(
+                            JuiceShake(
                               key: spotlightStep2Key,
+                              trigger: _wrongShake,
                               child: _buildCrosswordChainBoard(
                                 theme,
                                 puzzle,

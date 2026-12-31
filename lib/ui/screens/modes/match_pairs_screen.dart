@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -63,6 +64,8 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
   int _mistakes = 0;
   int _elapsedSeconds = 0;
   final ValueNotifier<int> _elapsedNotifier = ValueNotifier<int>(0);
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _mismatchShake = 0;
   bool _isTransitioningWave = false;
   Timer? _waveTimer;
 
@@ -80,6 +83,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
     _mismatchTimer?.cancel();
     _waveTimer?.cancel();
     _elapsedNotifier.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -233,6 +237,10 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
         if (_combo > _bestCombo) _bestCombo = _combo;
         _score += pts;
       });
+      _juiceController.burst(
+        label: mult > 1 ? '🃏 +$pts • x$mult 🔥' : '🃏 +$pts',
+        color: const Color(0xFF0D9488),
+      );
 
       PlayerStatsService.instance.recordCorrectWord(
         matchedModel.word,
@@ -259,6 +267,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
       setState(() {
         _combo = 0;
         _mistakes++;
+        _mismatchShake++;
         _mismatchLeftKey = left;
         _mismatchRightKey = right;
         _selectedLeftKey = null;
@@ -358,6 +367,7 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -425,35 +435,41 @@ class _MatchPairsScreenState extends State<MatchPairsScreen>
                     ),
                     const SizedBox(height: 12),
 
-                    // Two-column Match Grid
+                    // Two-column Match Grid (shakes smoothly on mismatch)
                     Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Expanded(
-                            child: ListView.separated(
-                              key: spotlightStep1Key,
-                              itemCount: _leftWords.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: 10),
-                              itemBuilder: (_, index) {
-                                final item = _leftWords[index];
-                                return _buildWordTile(item, theme);
-                              },
+                      child: JuiceShake(
+                        trigger: _mismatchShake,
+                        amplitude: 7.5,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: ListView.separated(
+                                key: spotlightStep1Key,
+                                itemCount: _leftWords.length,
+                                separatorBuilder:
+                                    (_, __) => const SizedBox(height: 10),
+                                itemBuilder: (_, index) {
+                                  final item = _leftWords[index];
+                                  return _buildWordTile(item, theme);
+                                },
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: ListView.separated(
-                              key: spotlightStep2Key,
-                              itemCount: _rightMeanings.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: 10),
-                              itemBuilder: (_, index) {
-                                final item = _rightMeanings[index];
-                                return _buildMeaningTile(item, theme);
-                              },
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ListView.separated(
+                                key: spotlightStep2Key,
+                                itemCount: _rightMeanings.length,
+                                separatorBuilder:
+                                    (_, __) => const SizedBox(height: 10),
+                                itemBuilder: (_, index) {
+                                  final item = _rightMeanings[index];
+                                  return _buildMeaningTile(item, theme);
+                                },
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

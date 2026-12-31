@@ -6,6 +6,7 @@ import 'package:english_connect/ui/widgets/liquid_glass_surface.dart';
 import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -59,6 +60,8 @@ class _WordGuessScreenState extends State<WordGuessScreen>
   final List<String> _submittedGuesses = [];
   final List<List<LetterMatchState>> _submittedStates = [];
   final Map<String, LetterMatchState> _keyStates = {};
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _rowShake = 0;
   String _currentInput = '';
 
   @override
@@ -73,6 +76,7 @@ class _WordGuessScreenState extends State<WordGuessScreen>
   @override
   void dispose() {
     _hardwareKeyboardFocus.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -147,6 +151,7 @@ class _WordGuessScreenState extends State<WordGuessScreen>
   Future<void> _onSubmit() async {
     if (_isFinished || _targetWord.isEmpty) return;
     if (_currentInput.length < _targetWord.length) {
+      setState(() => _rowShake++);
       ScaffoldMessenger.of(context).removeCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -199,6 +204,10 @@ class _WordGuessScreenState extends State<WordGuessScreen>
         _didWin = true;
         _earnedXp = xp;
       });
+      _juiceController.burst(
+        label: '🧩 +$xp XP!',
+        color: const Color(0xFF15803D),
+      );
       _leftConfetti.play();
       _rightConfetti.play();
     } else if (outOfTries) {
@@ -206,11 +215,15 @@ class _WordGuessScreenState extends State<WordGuessScreen>
       await PlayerStatsService.instance.recordWrongAttempt();
       if (!mounted) return;
       setState(() {
+        _rowShake++;
         _isFinished = true;
         _didWin = false;
       });
-    } else if (GameSettingsService.instance.hapticsEnabled) {
-      HapticFeedback.lightImpact();
+    } else {
+      setState(() => _rowShake++);
+      if (GameSettingsService.instance.hapticsEnabled) {
+        HapticFeedback.lightImpact();
+      }
     }
   }
 
@@ -396,17 +409,20 @@ class _WordGuessScreenState extends State<WordGuessScreen>
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: 12,
                                         ),
-                                        child: Column(
+                                        child: JuiceShake(
                                           key: spotlightStep2Key,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: List.generate(
-                                            _maxAttempts,
-                                            (rowIndex) {
-                                              return _buildGridRow(
-                                                rowIndex,
-                                                theme,
-                                              );
-                                            },
+                                          trigger: _rowShake,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: List.generate(
+                                              _maxAttempts,
+                                              (rowIndex) {
+                                                return _buildGridRow(
+                                                  rowIndex,
+                                                  theme,
+                                                );
+                                              },
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -431,6 +447,7 @@ class _WordGuessScreenState extends State<WordGuessScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -458,31 +475,37 @@ class _WordGuessScreenState extends State<WordGuessScreen>
           final double tileSize = wordLen >= 7 ? 42 : (wordLen == 6 ? 46 : 50);
           final isFilled = state != LetterMatchState.empty;
 
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: tileSize,
-            height: tileSize,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: _tileColor(state, theme),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color:
-                    isFilled
-                        ? Colors.transparent
-                        : (char.isNotEmpty
-                            ? theme.borderColor
-                            : theme.borderColor.withValues(alpha: 0.35)),
-                width: char.isNotEmpty ? 2 : 1.3,
+          return AnimatedScale(
+            scale: char.isNotEmpty && isCurrent ? 1.06 : 1.0,
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOutBack,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: tileSize,
+              height: tileSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _tileColor(state, theme),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color:
+                      isFilled
+                          ? Colors.transparent
+                          : (char.isNotEmpty
+                              ? theme.borderColor
+                              : theme.borderColor.withValues(alpha: 0.35)),
+                  width: char.isNotEmpty ? 2 : 1.3,
+                ),
               ),
-            ),
-            child: Text(
-              char,
-              style: TextStyle(
-                fontSize: tileSize * 0.48,
-                fontWeight: FontWeight.bold,
-                color: isFilled ? Colors.white : theme.textColor,
+              child: Text(
+                char,
+                style: TextStyle(
+                  fontSize: tileSize * 0.48,
+                  fontWeight: FontWeight.bold,
+                  color: isFilled ? Colors.white : theme.textColor,
+                ),
               ),
             ),
           );

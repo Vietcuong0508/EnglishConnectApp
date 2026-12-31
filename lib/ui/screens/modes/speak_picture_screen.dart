@@ -8,6 +8,7 @@ import 'package:english_connect/ui/widgets/screen_loading_view.dart';
 import 'package:english_connect/models/model.dart';
 import 'package:english_connect/ui/widgets/ad_banner_placeholder.dart';
 import 'package:english_connect/ui/widgets/firework_effect.dart';
+import 'package:english_connect/ui/widgets/game_juice_fx.dart';
 import 'package:english_connect/ui/widgets/mode_guide_sheet.dart';
 import 'package:english_connect/ui/widgets/mode_spotlight_demos.dart';
 import 'package:english_connect/ui/widgets/word_visual_card.dart';
@@ -58,6 +59,8 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
 
   String _spokenTranscript = '';
   int? _lastAccuracy;
+  final JuiceBurstController _juiceController = JuiceBurstController();
+  int _wrongShake = 0;
 
   WordModel? get _currentWord =>
       _questions.isNotEmpty && _currentIndex < _questions.length
@@ -93,6 +96,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
     BackgroundMusicService.instance.setVoiceRecordingActive(false);
     _speech.dispose();
     _pulseController.dispose();
+    _juiceController.dispose();
     _tts.stop().catchError((_) => null);
     _leftConfetti.dispose();
     _rightConfetti.dispose();
@@ -275,6 +279,10 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
           _correctCount++;
           _earnedXp += xp;
         });
+        _juiceController.burst(
+          label: '🎙️ ${result.scorePercent}% • +$xp XP!',
+          color: const Color(0xFFDB2777),
+        );
         if (GameSettingsService.instance.autoPronounce) {
           _speakText('It is called ${target.word}!');
         }
@@ -282,6 +290,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
         _isEvaluating = false;
       }
     } else {
+      setState(() => _wrongShake++);
       _playFeedback(false);
     }
   }
@@ -376,6 +385,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
           leftController: _leftConfetti,
           rightController: _rightConfetti,
         ),
+        JuiceBurstOverlay(controller: _juiceController),
       ],
     );
   }
@@ -417,16 +427,11 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: LinearProgressIndicator(
-                              minHeight: 8,
-                              value: (_currentIndex + 1) / _questions.length,
-                              backgroundColor: Colors.black12,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Colors.pink.shade600,
-                              ),
-                            ),
+                          child: JuiceSmoothProgressBar(
+                            value: (_currentIndex + 1) / _questions.length,
+                            color: Colors.pink.shade600,
+                            backgroundColor: Colors.black12,
+                            minHeight: 8,
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -443,138 +448,146 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                   const SizedBox(height: 14),
 
                   // Hero Visual Card + "What is this?" prompt
-                  Container(
+                  JuiceShake(
                     key: spotlightStep1Key,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: theme.cardColor.withValues(alpha: 0.96),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color:
-                            _roundPassed
-                                ? Colors.green.shade500
-                                : Colors.pink.shade300,
-                        width: 2,
+                    trigger: _wrongShake,
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: theme.cardColor.withValues(alpha: 0.96),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color:
+                              _roundPassed
+                                  ? Colors.green.shade500
+                                  : Colors.pink.shade300,
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.shadowColor.withValues(alpha: 0.28),
+                            blurRadius: 12,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: theme.shadowColor.withValues(alpha: 0.28),
-                          blurRadius: 12,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                Colors.pink.shade600,
-                                Colors.deepOrange.shade500,
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: const Text(
-                            '🔥 VOICE CHALLENGE',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.7,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        // Question pill with speaker
-                        InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _speakText('What is this called?'),
-                          child: Container(
+                      child: Column(
+                        children: [
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                              horizontal: 10,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.pink.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.pink.shade600,
+                                  Colors.deepOrange.shade500,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.record_voice_over_rounded,
-                                  color: Colors.pink.shade700,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    Strings.whatIsThisQuestion,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: ui.fontSize(20),
-                                      fontWeight: FontWeight.w900,
-                                      color: Colors.pink.shade800,
+                            child: const Text(
+                              '🔥 VOICE CHALLENGE',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.7,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          // Question pill with speaker
+                          InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: () => _speakText('What is this called?'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.pink.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.record_voice_over_rounded,
+                                    color: Colors.pink.shade700,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      Strings.whatIsThisQuestion,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: ui.fontSize(20),
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.pink.shade800,
+                                      ),
                                     ),
                                   ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+
+                          // Smoothly animated Hero Associative Picture + Meaning Cue
+                          JuiceCardSwitcher(
+                            child: Column(
+                              key: ValueKey<int>(_currentIndex),
+                              children: [
+                                WordVisualCard(
+                                  word: target.word,
+                                  meaning: target.meaning,
+                                  size: WordVisualSize.hero,
+                                ),
+                                const SizedBox(height: 12),
+
+                                // Vietnamese meaning cue + difficulty badge
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: target.difficulty.color
+                                            .withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        target.difficulty.cefrLabel,
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: target.difficulty.color,
+                                        ),
+                                      ),
+                                    ),
+                                    Text(
+                                      target.meaning,
+                                      style: TextStyle(
+                                        fontSize: ui.fontSize(17),
+                                        fontWeight: FontWeight.bold,
+                                        color: theme.textColor,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Hero Associative Picture
-                        WordVisualCard(
-                          word: target.word,
-                          meaning: target.meaning,
-                          size: WordVisualSize.hero,
-                        ),
-                        const SizedBox(height: 12),
-
-                        // Vietnamese meaning cue + difficulty badge
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: target.difficulty.color.withValues(
-                                  alpha: 0.16,
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                target.difficulty.cefrLabel,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                  color: target.difficulty.color,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              target.meaning,
-                              style: TextStyle(
-                                fontSize: ui.fontSize(17),
-                                fontWeight: FontWeight.bold,
-                                color: theme.textColor,
-                              ),
-                            ),
-                          ],
-                        ),
 
                         // Revealed Word + IPA (when solved OR hint toggled)
                         if (_showWordHint || _roundPassed) ...[
@@ -677,6 +690,7 @@ class _SpeakPictureScreenState extends State<SpeakPictureScreen>
                         ),
                       ],
                     ),
+                  ),
                   ),
                   const SizedBox(height: 16),
 
