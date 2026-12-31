@@ -472,7 +472,10 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   Future<void> _evaluateSubmission(GameViewModel viewModel) async {
     if (_isEvaluating) return;
     final String result = viewModel.getSelectedWord();
-    if (result.isEmpty) return;
+    final targetLength = viewModel.targetPlayableWord.length;
+    if (result.isEmpty || targetLength == 0 || result.length < targetLength) {
+      return;
+    }
 
     _isEvaluating = true;
     try {
@@ -937,20 +940,37 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         viewModel,
                         details.position,
                       );
-                      if (hitIdx != null &&
-                          !viewModel.selectedIndexes.contains(hitIdx)) {
-                        final letterCenter = _letterCenterAt(
-                          bodySize,
-                          viewModel.letters.length,
+                      if (hitIdx != null) {
+                        if (viewModel.selectedIndexes.length >= 2 &&
+                            viewModel.selectedIndexes[
+                                    viewModel.selectedIndexes.length - 2] ==
+                                hitIdx) {
+                          // Smooth backtracking: gliding back onto the previous tile undoes the last step.
+                          if (GameSettingsService.instance.hapticsEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          setState(() {
+                            viewModel.selectedIndexes.removeLast();
+                            if (viewModel.points.isNotEmpty) {
+                              viewModel.points.removeLast();
+                            }
+                          });
+                        } else if (!viewModel.selectedIndexes.contains(
                           hitIdx,
-                        );
-                        if (GameSettingsService.instance.hapticsEnabled) {
-                          HapticFeedback.selectionClick();
+                        )) {
+                          final letterCenter = _letterCenterAt(
+                            bodySize,
+                            viewModel.letters.length,
+                            hitIdx,
+                          );
+                          if (GameSettingsService.instance.hapticsEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          setState(() {
+                            viewModel.selectedIndexes.add(hitIdx);
+                            viewModel.points.add(letterCenter);
+                          });
                         }
-                        setState(() {
-                          viewModel.selectedIndexes.add(hitIdx);
-                          viewModel.points.add(letterCenter);
-                        });
                       }
                       _dragPositionNotifier.value = localPosition;
                     },
@@ -970,7 +990,11 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       _dragPositionNotifier.value = null;
 
                       if (wasDragging) {
-                        if (viewModel.selectedIndexes.isNotEmpty) {
+                        // Only evaluate once every letter of the target word is connected;
+                        // releasing early keeps partial progress without triggering a wrong-answer penalty.
+                        if (viewModel.targetPlayableWord.isNotEmpty &&
+                            viewModel.selectedIndexes.length ==
+                                viewModel.targetPlayableWord.length) {
                           await _evaluateSubmission(viewModel);
                         }
                       } else if (tappedTile != null) {
@@ -981,8 +1005,9 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           tappedTile,
                         );
                         viewModel.tapLetter(tappedTile, letterCenter);
-                        if (viewModel.selectedIndexes.length ==
-                            viewModel.targetPlayableWord.length) {
+                        if (viewModel.targetPlayableWord.isNotEmpty &&
+                            viewModel.selectedIndexes.length ==
+                                viewModel.targetPlayableWord.length) {
                           await _evaluateSubmission(viewModel);
                         }
                       }

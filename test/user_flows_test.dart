@@ -7,6 +7,7 @@ import 'package:english_connect/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -1972,6 +1973,100 @@ void main() {
         await tester.pump(const Duration(milliseconds: 450));
         expect(find.byType(CoachMarkOverlay), findsOneWidget);
         expect(find.text('1/3'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Classic GameScreen keeps partial drag without error popup, supports drag backtracking, and evaluates only when full word is connected',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        if (!GetIt.instance.isRegistered<GameViewModel>()) {
+          GetIt.instance.registerFactory<GameViewModel>(() => GameViewModel());
+          addTearDown(() => GetIt.instance.unregister<GameViewModel>());
+        }
+
+        await tester.pumpWidget(
+          _buildTestApp(
+            surfaceSize: const Size(390, 844),
+            home: const GameScreen(topicName: 'Animals'),
+          ),
+        );
+        await _flushAsyncLoad(tester);
+        await tester.pump(const Duration(milliseconds: 200));
+
+        final vm = Provider.of<GameViewModel>(
+          tester.element(find.byType(LayoutBuilder).first),
+          listen: false,
+        );
+        expect(vm.targetPlayableWord.length, greaterThanOrEqualTo(3));
+
+        Offset tileCenter(int index) =>
+            tester.getCenter(find.byKey(vm.keyMap[index]!));
+
+        // 1. Drag across only 2 letters (< target length) and release early
+        final g1 = await tester.startGesture(tileCenter(0));
+        await tester.pump();
+        await g1.moveTo(tileCenter(1));
+        await tester.pump();
+        await g1.up();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        // Must NOT trigger wrong-answer popup or clear partial progress
+        expect(find.byType(CustomPopup), findsNothing);
+        expect(vm.selectedIndexes, [0, 1]);
+        expect(tester.takeException(), isNull);
+
+        // 2. Continue dragging to tile 2, then backtrack onto tile 1 and release
+        final g2 = await tester.startGesture(tileCenter(1));
+        await tester.pump();
+        await g2.moveTo(tileCenter(2));
+        await tester.pump();
+        expect(vm.selectedIndexes, [0, 1, 2]);
+        await g2.moveTo(tileCenter(1));
+        await tester.pump();
+        await g2.up();
+        await tester.pump(const Duration(milliseconds: 250));
+
+        expect(vm.selectedIndexes, [0, 1]);
+        expect(find.byType(CustomPopup), findsNothing);
+        expect(tester.takeException(), isNull);
+
+        // 3. Clear & drag through ALL letters in exact target order -> evaluates & shows success popup
+        vm.clearSelection();
+        await tester.pump();
+
+        final target = vm.targetPlayableWord.toLowerCase();
+        final used = <int>{};
+        final orderedIndices = <int>[];
+        for (int pos = 0; pos < target.length; pos++) {
+          for (int i = 0; i < vm.letters.length; i++) {
+            if (!used.contains(i) && vm.letters[i].toLowerCase() == target[pos]) {
+              used.add(i);
+              orderedIndices.add(i);
+              break;
+            }
+          }
+        }
+        expect(orderedIndices.length, target.length);
+
+        final g3 = await tester.startGesture(tileCenter(orderedIndices.first));
+        await tester.pump();
+        for (int k = 1; k < orderedIndices.length; k++) {
+          await g3.moveTo(tileCenter(orderedIndices[k]));
+          await tester.pump();
+        }
+        await g3.up();
+        // Flush async recordCorrectWord() before celebration animation (900ms) opens success popup
+        await _flushAsyncLoad(tester);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 1000));
+        await tester.pump(const Duration(milliseconds: 300));
+
+        expect(find.byType(CustomPopup), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
