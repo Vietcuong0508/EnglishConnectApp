@@ -898,10 +898,16 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       );
                     },
                     onPointerCancel: (_) {
+                      final wasDragging = _isDragging;
                       _isDragging = false;
                       _pointerDownPosition = null;
                       _pointerDownTileIndex = null;
                       _dragPositionNotifier.value = null;
+                      if (wasDragging &&
+                          viewModel.selectedIndexes.length <
+                              viewModel.targetPlayableWord.length) {
+                        viewModel.clearSelection();
+                      }
                     },
                     onPointerMove: (details) {
                       if (_isEvaluating || _isInIgnoredArea(details.position)) {
@@ -976,9 +982,16 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                     },
                     onPointerUp: (details) async {
                       if (_isInIgnoredArea(details.position)) {
+                        final wasDragging = _isDragging;
                         _pointerDownPosition = null;
                         _pointerDownTileIndex = null;
                         _isDragging = false;
+                        _dragPositionNotifier.value = null;
+                        if (wasDragging &&
+                            viewModel.selectedIndexes.length <
+                                viewModel.targetPlayableWord.length) {
+                          viewModel.clearSelection();
+                        }
                         return;
                       }
 
@@ -990,12 +1003,14 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       _dragPositionNotifier.value = null;
 
                       if (wasDragging) {
-                        // Only evaluate once every letter of the target word is connected;
-                        // releasing early keeps partial progress without triggering a wrong-answer penalty.
+                        // Evaluate only when every letter is connected; releasing early
+                        // silently clears the incomplete drag with zero wrong-answer penalty.
                         if (viewModel.targetPlayableWord.isNotEmpty &&
                             viewModel.selectedIndexes.length ==
                                 viewModel.targetPlayableWord.length) {
                           await _evaluateSubmission(viewModel);
+                        } else if (viewModel.selectedIndexes.isNotEmpty) {
+                          viewModel.clearSelection();
                         }
                       } else if (tappedTile != null) {
                         // Tap-to-select mode for effortless mobile/desktop play!

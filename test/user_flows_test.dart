@@ -1978,7 +1978,7 @@ void main() {
     );
 
     testWidgets(
-      'Classic GameScreen keeps partial drag without error popup, supports drag backtracking, and evaluates only when full word is connected',
+      'Classic GameScreen auto-clears incomplete drag without error popup, supports drag backtracking, and evaluates only when full word is connected',
       (tester) async {
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1.0;
@@ -2007,35 +2007,39 @@ void main() {
         Offset tileCenter(int index) =>
             tester.getCenter(find.byKey(vm.keyMap[index]!));
 
-        // 1. Drag across only 2 letters (< target length) and release early
+        // 1. Drag across only 2 letters (< target length) and release early -> silently auto-clears!
         final g1 = await tester.startGesture(tileCenter(0));
         await tester.pump();
         await g1.moveTo(tileCenter(1));
         await tester.pump();
+        expect(vm.selectedIndexes, [0, 1]);
         await g1.up();
         await tester.pump(const Duration(milliseconds: 250));
 
-        // Must NOT trigger wrong-answer popup or clear partial progress
         expect(find.byType(CustomPopup), findsNothing);
-        expect(vm.selectedIndexes, [0, 1]);
+        expect(vm.selectedIndexes, isEmpty);
+        expect(vm.points, isEmpty);
         expect(tester.takeException(), isNull);
 
-        // 2. Continue dragging to tile 2, then backtrack onto tile 1 and release
-        final g2 = await tester.startGesture(tileCenter(1));
+        // 2. Drag across 3 tiles, backtrack to tile 1 while holding -> undoes tile 2, then release -> auto-clears!
+        final g2 = await tester.startGesture(tileCenter(0));
+        await tester.pump();
+        await g2.moveTo(tileCenter(1));
         await tester.pump();
         await g2.moveTo(tileCenter(2));
         await tester.pump();
         expect(vm.selectedIndexes, [0, 1, 2]);
         await g2.moveTo(tileCenter(1));
         await tester.pump();
+        expect(vm.selectedIndexes, [0, 1]);
         await g2.up();
         await tester.pump(const Duration(milliseconds: 250));
 
-        expect(vm.selectedIndexes, [0, 1]);
+        expect(vm.selectedIndexes, isEmpty);
         expect(find.byType(CustomPopup), findsNothing);
         expect(tester.takeException(), isNull);
 
-        // 3. Clear & drag through ALL letters in exact target order -> evaluates & shows success popup
+        // 3. Drag through ALL letters in exact target order -> evaluates & shows success popup
         vm.clearSelection();
         await tester.pump();
 

@@ -971,9 +971,8 @@
       if (!dragged && dist > 8) {
         dragged = true;
         isDragging = true;
-        if (!selectedIndices.includes(downTile)) {
-          selectTile(downTile);
-        }
+        selectedIndices = [];
+        selectTile(downTile);
       }
       if (!dragged) return;
       pointerPos = { x: hit.x, y: hit.y };
@@ -1011,9 +1010,14 @@
       if (dragged) {
         isDragging = false;
         pointerPos = null;
-        renderWheelPath();
         if (selectedIndices.length === MINI_WORDS[miniIndex].word.length) {
+          renderWheelPath();
           evaluateMiniWord();
+        } else {
+          selectedIndices = [];
+          renderMiniSlots(false);
+          renderWheelPath();
+          updateTileHighlights();
         }
       } else {
         isDragging = false;
