@@ -969,6 +969,7 @@
       const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
       const hit = hitTile(e.clientX, e.clientY, 36);
       if (!dragged && dist > 8) {
+        cancelRetractAnim();
         dragged = true;
         isDragging = true;
         selectedIndices = [];
@@ -994,6 +995,62 @@
       }
     });
 
+    let retractRafId = null;
+    function cancelRetractAnim() {
+      if (retractRafId !== null) {
+        cancelAnimationFrame(retractRafId);
+        retractRafId = null;
+      }
+      if (wheelPathEl) {
+        wheelPathEl.style.opacity = '';
+        wheelPathEl.style.strokeDasharray = '';
+        wheelPathEl.style.strokeDashoffset = '';
+      }
+    }
+
+    function animateSmoothCancel() {
+      cancelRetractAnim();
+      const snapshotD = wheelPathEl ? wheelPathEl.getAttribute('d') : '';
+      selectedIndices = [];
+      pointerPos = null;
+      renderMiniSlots(false);
+      updateTileHighlights();
+
+      if (!wheelPathEl || !snapshotD || typeof wheelPathEl.getTotalLength !== 'function') {
+        renderWheelPath();
+        return;
+      }
+
+      wheelPathEl.setAttribute('d', snapshotD);
+      const totalLen = wheelPathEl.getTotalLength();
+      if (totalLen < 2) {
+        renderWheelPath();
+        return;
+      }
+
+      const duration = 220;
+      const startTime = performance.now();
+      wheelPathEl.style.strokeDasharray = `${totalLen} ${totalLen}`;
+
+      function step(now) {
+        const rawT = Math.min(1, (now - startTime) / duration);
+        // easeInOutCubic
+        const t = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+        wheelPathEl.style.strokeDashoffset = String(totalLen * t);
+        wheelPathEl.style.opacity = String(Math.max(0, 1 - t * 0.92));
+        if (rawT < 1) {
+          retractRafId = requestAnimationFrame(step);
+        } else {
+          retractRafId = null;
+          wheelPathEl.setAttribute('d', '');
+          wheelPathEl.style.opacity = '';
+          wheelPathEl.style.strokeDasharray = '';
+          wheelPathEl.style.strokeDashoffset = '';
+        }
+      }
+      retractRafId = requestAnimationFrame(step);
+    }
+
     function finishPointer(e) {
       if (downTile < 0) return;
       if (
@@ -1009,18 +1066,16 @@
       activePointerId = null;
       if (dragged) {
         isDragging = false;
-        pointerPos = null;
         if (selectedIndices.length === MINI_WORDS[miniIndex].word.length) {
+          pointerPos = null;
           renderWheelPath();
           evaluateMiniWord();
         } else {
-          selectedIndices = [];
-          renderMiniSlots(false);
-          renderWheelPath();
-          updateTileHighlights();
+          animateSmoothCancel();
         }
       } else {
         isDragging = false;
+        cancelRetractAnim();
         selectTile(tapped);
       }
       dragged = false;
@@ -1028,12 +1083,17 @@
 
     wheel.addEventListener('pointerup', finishPointer);
     wheel.addEventListener('pointercancel', () => {
+      const wasDragging = dragged;
       downTile = -1;
       activePointerId = null;
       dragged = false;
       isDragging = false;
-      pointerPos = null;
-      renderWheelPath();
+      if (wasDragging && selectedIndices.length < MINI_WORDS[miniIndex].word.length) {
+        animateSmoothCancel();
+      } else {
+        pointerPos = null;
+        renderWheelPath();
+      }
     });
 
     resetBtn?.addEventListener('click', () => {

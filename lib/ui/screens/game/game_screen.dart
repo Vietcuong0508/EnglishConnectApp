@@ -18,8 +18,10 @@ class GameScreen extends StatefulWidget {
 class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
   late AnimationController _celebrationController;
   late AnimationController _shakeController;
+  late AnimationController _retractController;
   late Animation<double> _celebrationAnimation;
   late Animation<double> _shakeAnimation;
+  late Animation<double> _retractAnimation;
   late ConfettiController _leftController;
   late ConfettiController _rightController;
 
@@ -32,6 +34,8 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
     null,
   );
 
+  List<Offset> _retractPoints = const [];
+  Offset? _retractDragEnd;
   bool _isDragging = false;
   bool _isEvaluating = false;
   bool _tourScheduled = false;
@@ -121,18 +125,51 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 450),
       vsync: this,
     );
+    _retractController = AnimationController(
+      duration: const Duration(milliseconds: 240),
+      vsync: this,
+    )..addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _retractPoints = const [];
+        _retractDragEnd = null;
+      }
+    });
     _celebrationAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _celebrationController, curve: Curves.elasticOut),
     );
     _shakeAnimation = Tween<double>(begin: 0.0, end: 10.0).animate(
       CurvedAnimation(parent: _shakeController, curve: Curves.elasticInOut),
     );
+    _retractAnimation = CurvedAnimation(
+      parent: _retractController,
+      curve: Curves.easeInOutCubic,
+    );
+  }
+
+  void _triggerSmoothCancel(GameViewModel viewModel) {
+    if (viewModel.points.isNotEmpty) {
+      _retractPoints = List<Offset>.of(viewModel.points);
+      _retractDragEnd = _dragPositionNotifier.value;
+      _retractController.forward(from: 0.0);
+    }
+    _dragPositionNotifier.value = null;
+    viewModel.clearSelection();
+  }
+
+  void _stopRetractAnimation() {
+    if (_retractController.isAnimating || _retractPoints.isNotEmpty) {
+      _retractController.stop();
+      _retractController.reset();
+      _retractPoints = const [];
+      _retractDragEnd = null;
+    }
   }
 
   @override
   void dispose() {
     _celebrationController.dispose();
     _shakeController.dispose();
+    _retractController.dispose();
     _leftController.dispose();
     _rightController.dispose();
     _dragPositionNotifier.dispose();
@@ -202,18 +239,31 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
         _isInKeyArea(_controlsBarKey, globalPosition);
   }
 
-  int? _hitTestTileIndex(GameViewModel viewModel, Offset globalPosition) {
+  int? _hitTestTileIndex(
+    GameViewModel viewModel,
+    Offset globalPosition, {
+    double radiusScale = 0.60,
+  }) {
+    int? bestIdx;
+    double bestDist = double.infinity;
     for (int i = 0; i < viewModel.letters.length; i++) {
       final key = viewModel.keyMap[i];
       final box = key?.currentContext?.findRenderObject() as RenderBox?;
       if (box != null) {
         final pos = box.localToGlobal(Offset.zero);
-        if ((pos & box.size).contains(globalPosition)) {
-          return i;
+        final center = Offset(
+          pos.dx + box.size.width / 2,
+          pos.dy + box.size.height / 2,
+        );
+        final hitRadius = box.size.width * radiusScale;
+        final dist = (globalPosition - center).distance;
+        if (dist <= hitRadius && dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
         }
       }
     }
-    return null;
+    return bestIdx;
   }
 
   List<Widget> _buildLetterCircle(
@@ -271,7 +321,8 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
             final char = hasChar ? selectedWord[i] : '';
             final isHinted = i < viewModel.revealedHintCount;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 140),
+              duration: const Duration(milliseconds: 170),
+              curve: Curves.easeOutCubic,
               width: slotSize,
               height: slotSize,
               alignment: Alignment.center,
@@ -303,12 +354,28 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         ]
                         : null,
               ),
-              child: Text(
-                char,
-                style: TextStyle(
-                  fontSize: slotSize * 0.52,
-                  fontWeight: FontWeight.bold,
-                  color: themeColor.textColor,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 150),
+                switchInCurve: Curves.easeOutBack,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder:
+                    (child, anim) => FadeTransition(
+                      opacity: anim,
+                      child: ScaleTransition(
+                        scale: Tween<double>(begin: 0.65, end: 1.0).animate(
+                          anim,
+                        ),
+                        child: child,
+                      ),
+                    ),
+                child: Text(
+                  char,
+                  key: ValueKey<String>('$i-$char'),
+                  style: TextStyle(
+                    fontSize: slotSize * 0.52,
+                    fontWeight: FontWeight.bold,
+                    color: themeColor.textColor,
+                  ),
                 ),
               ),
             );
@@ -342,6 +409,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                 label: Strings.shuffle,
                 themeColor: themeColor,
                 onTap: () {
+                  _stopRetractAnimation();
                   _dragPositionNotifier.value = null;
                   viewModel.shuffleLetters();
                 },
@@ -363,10 +431,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                   icon: Icons.backspace_outlined,
                   label: Strings.clear,
                   themeColor: themeColor,
-                  onTap: () {
-                    _dragPositionNotifier.value = null;
-                    viewModel.clearSelection();
-                  },
+                  onTap: () => _triggerSmoothCancel(viewModel),
                 ),
             ],
           ),
@@ -890,6 +955,7 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       if (_isEvaluating || _isInIgnoredArea(details.position)) {
                         return;
                       }
+                      _stopRetractAnimation();
                       _isDragging = false;
                       _pointerDownPosition = details.position;
                       _pointerDownTileIndex = _hitTestTileIndex(
@@ -902,11 +968,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       _isDragging = false;
                       _pointerDownPosition = null;
                       _pointerDownTileIndex = null;
-                      _dragPositionNotifier.value = null;
                       if (wasDragging &&
                           viewModel.selectedIndexes.length <
                               viewModel.targetPlayableWord.length) {
-                        viewModel.clearSelection();
+                        _triggerSmoothCancel(viewModel);
+                      } else {
+                        _dragPositionNotifier.value = null;
                       }
                     },
                     onPointerMove: (details) {
@@ -917,7 +984,8 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       if (downPos == null) return;
 
                       if (!_isDragging &&
-                          (details.position - downPos).distance > 12) {
+                          (details.position - downPos).distance > 8) {
+                        _stopRetractAnimation();
                         _isDragging = true;
                         // Start a fresh drag gesture from the initial tile if touched.
                         if (_pointerDownTileIndex != null) {
@@ -942,28 +1010,35 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       if (!_isDragging) return;
 
                       final localPosition = details.localPosition;
-                      final hitIdx = _hitTestTileIndex(
+                      // Slightly tighter core radius for backtracking avoids edge bounce;
+                      // generous outer magnetic radius makes forward connecting effortless.
+                      final backtrackIdx = _hitTestTileIndex(
                         viewModel,
                         details.position,
+                        radiusScale: 0.48,
                       );
-                      if (hitIdx != null) {
-                        if (viewModel.selectedIndexes.length >= 2 &&
-                            viewModel.selectedIndexes[
-                                    viewModel.selectedIndexes.length - 2] ==
-                                hitIdx) {
-                          // Smooth backtracking: gliding back onto the previous tile undoes the last step.
-                          if (GameSettingsService.instance.hapticsEnabled) {
-                            HapticFeedback.selectionClick();
+                      if (backtrackIdx != null &&
+                          viewModel.selectedIndexes.length >= 2 &&
+                          viewModel.selectedIndexes[
+                                  viewModel.selectedIndexes.length - 2] ==
+                              backtrackIdx) {
+                        if (GameSettingsService.instance.hapticsEnabled) {
+                          HapticFeedback.selectionClick();
+                        }
+                        setState(() {
+                          viewModel.selectedIndexes.removeLast();
+                          if (viewModel.points.isNotEmpty) {
+                            viewModel.points.removeLast();
                           }
-                          setState(() {
-                            viewModel.selectedIndexes.removeLast();
-                            if (viewModel.points.isNotEmpty) {
-                              viewModel.points.removeLast();
-                            }
-                          });
-                        } else if (!viewModel.selectedIndexes.contains(
-                          hitIdx,
-                        )) {
+                        });
+                      } else {
+                        final hitIdx = _hitTestTileIndex(
+                          viewModel,
+                          details.position,
+                          radiusScale: 0.62,
+                        );
+                        if (hitIdx != null &&
+                            !viewModel.selectedIndexes.contains(hitIdx)) {
                           final letterCenter = _letterCenterAt(
                             bodySize,
                             viewModel.letters.length,
@@ -986,11 +1061,12 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         _pointerDownPosition = null;
                         _pointerDownTileIndex = null;
                         _isDragging = false;
-                        _dragPositionNotifier.value = null;
                         if (wasDragging &&
                             viewModel.selectedIndexes.length <
                                 viewModel.targetPlayableWord.length) {
-                          viewModel.clearSelection();
+                          _triggerSmoothCancel(viewModel);
+                        } else {
+                          _dragPositionNotifier.value = null;
                         }
                         return;
                       }
@@ -1000,19 +1076,22 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                       _isDragging = false;
                       _pointerDownPosition = null;
                       _pointerDownTileIndex = null;
-                      _dragPositionNotifier.value = null;
 
                       if (wasDragging) {
                         // Evaluate only when every letter is connected; releasing early
-                        // silently clears the incomplete drag with zero wrong-answer penalty.
+                        // smoothly retracts & clears the ribbon with zero penalty.
                         if (viewModel.targetPlayableWord.isNotEmpty &&
                             viewModel.selectedIndexes.length ==
                                 viewModel.targetPlayableWord.length) {
+                          _dragPositionNotifier.value = null;
                           await _evaluateSubmission(viewModel);
                         } else if (viewModel.selectedIndexes.isNotEmpty) {
-                          viewModel.clearSelection();
+                          _triggerSmoothCancel(viewModel);
+                        } else {
+                          _dragPositionNotifier.value = null;
                         }
                       } else if (tappedTile != null) {
+                        _dragPositionNotifier.value = null;
                         // Tap-to-select mode for effortless mobile/desktop play!
                         final letterCenter = _letterCenterAt(
                           bodySize,
@@ -1025,6 +1104,8 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                                 viewModel.targetPlayableWord.length) {
                           await _evaluateSubmission(viewModel);
                         }
+                      } else {
+                        _dragPositionNotifier.value = null;
                       }
                     },
                     child: Stack(
@@ -1041,15 +1122,34 @@ class GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                         Positioned.fill(
                           child: IgnorePointer(
                             child: RepaintBoundary(
-                              child: ValueListenableBuilder<Offset?>(
-                                valueListenable: _dragPositionNotifier,
-                                builder: (_, dragPosition, __) {
+                              child: AnimatedBuilder(
+                                animation: Listenable.merge([
+                                  _dragPositionNotifier,
+                                  _retractController,
+                                ]),
+                                builder: (_, __) {
+                                  final isRetracting =
+                                      viewModel.points.isEmpty &&
+                                      _retractPoints.isNotEmpty &&
+                                      _retractController.isAnimating;
+                                  final activePoints =
+                                      isRetracting
+                                          ? _retractPoints
+                                          : List<Offset>.unmodifiable(
+                                            viewModel.points,
+                                          );
+                                  final activeDrag =
+                                      isRetracting
+                                          ? _retractDragEnd
+                                          : _dragPositionNotifier.value;
                                   return CustomPaint(
                                     painter: PathPainter(
-                                      List<Offset>.unmodifiable(
-                                        viewModel.points,
-                                      ),
-                                      dragPosition,
+                                      activePoints,
+                                      activeDrag,
+                                      retractProgress:
+                                          isRetracting
+                                              ? _retractAnimation.value
+                                              : 0.0,
                                       lineColor: themeColor.primaryColor,
                                       shadowColor: themeColor.shadowColor,
                                       dotColor: themeColor.primaryColor

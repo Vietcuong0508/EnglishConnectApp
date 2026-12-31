@@ -30,31 +30,50 @@ extension LetterCircleWidget on GameScreenState {
     final double circleSize = max(42.0, baseSize);
     final double letterSize = max(18.0, baseLetterSize);
 
-    // Built once and passed via AnimatedBuilder.child to avoid rebuilding each frame.
-    final letterTile = Container(
-      key: keyWidget,
-      width: circleSize,
-      height: circleSize,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color:
-            selected ? backgroundColor : backgroundColor.withValues(alpha: 0.7),
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            spreadRadius: selected ? 3 : 1,
-            blurRadius: selected ? 8 : 4,
-            offset: const Offset(0, 2),
+    // Elastic pop + glowing ring on selection, smoothly easing back on backtrack/cancel.
+    final letterTile = AnimatedScale(
+      scale: selected ? 1.12 : 1.0,
+      duration: Duration(milliseconds: selected ? 170 : 210),
+      curve: selected ? Curves.easeOutBack : Curves.easeOutCubic,
+      child: AnimatedContainer(
+        key: keyWidget,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+        width: circleSize,
+        height: circleSize,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color:
+              selected
+                  ? backgroundColor
+                  : backgroundColor.withValues(alpha: 0.72),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color:
+                selected
+                    ? Colors.white.withValues(alpha: 0.92)
+                    : Colors.white.withValues(alpha: 0.35),
+            width: selected ? 2.6 : 1.2,
           ),
-        ],
-      ),
-      child: Text(
-        letter.toUpperCase(),
-        style: TextStyle(
-          fontSize: letterSize,
-          fontWeight: FontWeight.bold,
-          color: textColor,
+          boxShadow: [
+            BoxShadow(
+              color:
+                  selected
+                      ? backgroundColor.withValues(alpha: 0.48)
+                      : Colors.black.withValues(alpha: 0.18),
+              spreadRadius: selected ? 4 : 1,
+              blurRadius: selected ? 12 : 4,
+              offset: Offset(0, selected ? 3 : 2),
+            ),
+          ],
+        ),
+        child: Text(
+          letter.toUpperCase(),
+          style: TextStyle(
+            fontSize: letterSize,
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
         ),
       ),
     );
